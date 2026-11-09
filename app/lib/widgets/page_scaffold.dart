@@ -113,7 +113,7 @@ class _Header extends StatelessWidget {
 
   /// Breite des Sprachmenüs; links wird gleich viel Platz freigehalten,
   /// damit der Titel mittig bleibt.
-  static const double _langWidth = 72;
+  static const double _langWidth = 88;
 
   @override
   Widget build(BuildContext context) {
