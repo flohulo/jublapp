@@ -623,4 +623,36 @@ void main() {
       expect(called, 1);
     });
   });
+
+  group('Computer-Ansicht', () {
+    testWidgets('breites Fenster zeigt Seitenleiste mit Navigation', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(
+        tester,
+        initialLocation: Routes.overview,
+        size: const Size(1280, 900),
+      );
+      await settle(tester);
+
+      // Seitenleiste: vier Ziele plus Abmelden.
+      expect(find.text('Übersicht'), findsWidgets);
+      expect(find.text('Abmelden'), findsOneWidget);
+
+      await tester.tap(find.text('Links').first);
+      await settle(tester);
+      expect(find.text('Notfall & Krise'), findsOneWidget);
+      // Sprachwahl nur einmal (in der Seitenleiste).
+      expect(find.text('DE'), findsOneWidget);
+    });
+
+    testWidgets('schmales Fenster hat keine Seitenleiste', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: Routes.overview);
+      await settle(tester);
+      expect(find.text('Abmelden'), findsNothing);
+      expect(find.text('DE'), findsOneWidget);
+    });
+  });
 }
