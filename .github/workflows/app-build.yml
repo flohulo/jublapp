@@ -69,13 +69,16 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           flutter pub get
-          flutter build apk --release
-          cp build/app/outputs/flutter-apk/app-release.apk ../JUBLAPP.apk
+          # Eine APK pro CPU-Architektur statt einer grossen Sammel-APK.
+          flutter build apk --release --split-per-abi
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk ../JUBLAPP-arm64-v8a.apk
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk ../JUBLAPP-armeabi-v7a.apk
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk ../JUBLAPP-x86_64.apk
 
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
-          path: JUBLAPP.apk
+          path: JUBLAPP-*.apk
 
   windows:
     runs-on: windows-latest
