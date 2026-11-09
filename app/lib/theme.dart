@@ -22,6 +22,16 @@ class AppTheme {
   /// Maximale Breite der "Handy-Spalte" auf grossen Bildschirmen.
   static const double maxContentWidth = 400;
 
+  /// Ab dieser Fensterbreite zeigt die App die Computer-Ansicht mit
+  /// Seitenleiste.
+  static const double desktopBreakpoint = 900;
+
+  /// Breite der Seitenleiste in der Computer-Ansicht.
+  static const double sidebarWidth = 250;
+
+  /// Maximale Breite des Inhalts in der Computer-Ansicht.
+  static const double desktopContentWidth = 760;
+
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,

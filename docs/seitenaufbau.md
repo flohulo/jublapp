@@ -1,6 +1,6 @@
 # Aufbau und Bedienung der App
 
-Die JUBL(A)PP ist für die Bedienung auf dem Smartphone ausgelegt. Die meisten Seiten folgen demselben Grundprinzip: Eine Kopfzeile zeigt, wo du bist und welche Aktionen verfügbar sind; darunter findest du Formulare oder direkt anwählbare Bereiche.
+Die JUBL(A)PP ist für die Bedienung auf dem Smartphone ausgelegt und passt sich auf dem Computer an. Die meisten Seiten folgen demselben Grundprinzip: Eine Kopfzeile zeigt, wo du bist und welche Aktionen verfügbar sind; darunter findest du Formulare oder direkt anwählbare Bereiche.
 
 ## Navigation
 
@@ -10,6 +10,16 @@ Der typische Weg zu einer Funktion ist:
 2. Wähle auf der **Übersicht** den Bereich **Gruppenstunde**, **Links** oder **Lager**.
 3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike** oder **Ereignis melden**.
 4. Nutze das **X** in der Kopfzeile, um zur vorherigen Bereichsseite zurückzukehren.
+
+## Ansicht auf dem Computer
+
+Auf breiten Fenstern (ab 900 Pixel Breite) erscheint links eine rote Seitenleiste. Sie enthält:
+
+- die Bereiche **Übersicht**, **Gruppenstunde**, **Links** und **Lager**; der aktuelle Bereich ist hervorgehoben,
+- die Sprachwahl,
+- **Abmelden**.
+
+Der Inhalt steht rechts daneben in einer breiteren Spalte, Kacheln werden zu dritt nebeneinander gezeigt. Auf dem Smartphone und in schmalen Fenstern bleibt alles wie gewohnt, mit Sprachwahl in der Kopfzeile.
 
 ## Die wichtigsten Seitenelemente
 
