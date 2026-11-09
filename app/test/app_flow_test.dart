@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jublapp/config.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
+import 'package:jublapp/widgets/lang_switcher.dart';
 import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/platform_services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -549,16 +550,20 @@ void main() {
         await env.pumpApp(tester);
         expect(find.text('Gruppenstunde'), findsOneWidget);
         for (final (code, label) in [
-          ('EN', 'Group meeting'),
-          ('FR', 'Heure de groupe'),
-          ('IT', 'Incontro di gruppo'),
-          ('DE', 'Gruppenstunde'),
+          ('English', 'Group meeting'),
+          ('Français', 'Heure de groupe'),
+          ('Italiano', 'Incontro di gruppo'),
+          ('Deutsch', 'Gruppenstunde'),
         ]) {
+          await tester.tap(find.byKey(LangSwitcher.menuKey));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(code));
           await tester.pumpAndSettle();
           expect(find.text(label), findsOneWidget, reason: code);
         }
-        await tester.tap(find.text('FR'));
+        await tester.tap(find.byKey(LangSwitcher.menuKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Français'));
         await tester.pumpAndSettle();
         expect(env.prefs.getString('lang'), 'fr');
       },
