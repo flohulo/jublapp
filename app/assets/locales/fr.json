@@ -6,6 +6,9 @@
   "common.developed_by": "Développé par : Florian",
   "common.please_select": "Veuillez choisir...",
   "common.logout": "Se déconnecter",
+  "common.cancel": "Annuler",
+  "common.logout_title": "Se déconnecter ?",
+  "common.logout_text": "Veux-tu vraiment te déconnecter ?",
   "common.remove": "Supprimer",
   "common.open_failed": "Le lien n'a pas pu être ouvert.",
   "login.greeting": "Bonjour",
@@ -173,5 +176,6 @@
   "lang.de": "Deutsch",
   "lang.fr": "Français",
   "lang.it": "Italiano",
-  "lang.en": "English"
+  "lang.en": "English",
+  "lang.label": "Langue"
 }

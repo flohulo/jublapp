@@ -6,6 +6,9 @@
   "common.developed_by": "Entwickelt von: Florian",
   "common.please_select": "Bitte wählen...",
   "common.logout": "Abmelden",
+  "common.cancel": "Abbrechen",
+  "common.logout_title": "Abmelden?",
+  "common.logout_text": "Möchtest du dich wirklich abmelden?",
   "common.remove": "Entfernen",
   "common.open_failed": "Link konnte nicht geöffnet werden.",
   "login.greeting": "Grüezi",
@@ -173,5 +176,6 @@
   "lang.de": "Deutsch",
   "lang.fr": "Français",
   "lang.it": "Italiano",
-  "lang.en": "English"
+  "lang.en": "English",
+  "lang.label": "Sprache"
 }
