@@ -138,9 +138,27 @@ void main() {
       await env.pumpApp(tester);
       await tester.tap(find.byTooltip('Abmelden'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('logout-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('logout-confirm')));
+      await tester.pumpAndSettle();
       expect(env.where('/api/logout'), hasLength(1));
       expect(env.prefs.getString('auth_token'), isNull);
       expect(find.byKey(const Key('pin-field')), findsOneWidget);
+    });
+
+    testWidgets('Abbrechen im Logout-Dialog behält die Sitzung', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester);
+      await tester.tap(find.byTooltip('Abmelden'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('logout-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('logout-dialog')), findsNothing);
+      expect(env.where('/api/logout'), isEmpty);
+      expect(env.prefs.getString('auth_token'), isNotNull);
+      expect(find.byKey(const Key('pin-field')), findsNothing);
     });
 
     testWidgets('abgelaufene Sitzung (401) führt zurück zum Login', (

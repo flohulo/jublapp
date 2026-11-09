@@ -19,7 +19,7 @@ Die Kopfzeile steht oben auf der Seite und enthält den Seitentitel. Je nach Sei
 
 - **X**: Formular- oder Bereichsseite verlassen und zur übergeordneten Seite zurückkehren.
 - **Häkchen**: Formular absenden. Vor dem Absenden Pflichtfelder kontrollieren.
-- **Abmelden-Symbol** auf der Übersicht: Sitzung beenden und zum Login zurückkehren.
+- **Abmelden-Symbol** auf der Übersicht: Sitzung beenden und zum Login zurückkehren. Vorher erscheint ein Bestätigungsdialog (Abbrechen / Abmelden).
 
 ### Inhalt
 
