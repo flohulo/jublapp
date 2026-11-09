@@ -61,18 +61,8 @@ class PageScaffold extends StatelessWidget {
                     leadingTooltip: leadingTooltip,
                     onLeading: onLeading,
                     action: action,
+                    showLangSwitcher: showLangSwitcher,
                   ),
-                  if (showLangSwitcher)
-                    const ColoredBox(
-                      color: AppColors.primary,
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: Padding(
-                          padding: EdgeInsets.only(bottom: 6),
-                          child: LangSwitcher(),
-                        ),
-                      ),
-                    ),
                   Expanded(
                     child: SafeArea(
                       top: false,
@@ -111,6 +101,7 @@ class _Header extends StatelessWidget {
     this.leadingTooltip,
     this.onLeading,
     this.action,
+    this.showLangSwitcher = true,
   });
 
   final String title;
@@ -118,9 +109,15 @@ class _Header extends StatelessWidget {
   final String? leadingTooltip;
   final VoidCallback? onLeading;
   final Widget? action;
+  final bool showLangSwitcher;
+
+  /// Breite des Sprachmenüs; links wird gleich viel Platz freigehalten,
+  /// damit der Titel mittig bleibt.
+  static const double _langWidth = 88;
 
   @override
   Widget build(BuildContext context) {
+    final double sideWidth = 48 + (showLangSwitcher ? _langWidth : 0.0);
     return ColoredBox(
       color: AppColors.primary,
       child: SafeArea(
@@ -132,17 +129,20 @@ class _Header extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 48,
+                  width: sideWidth,
                   height: 48,
                   child: onLeading == null
                       ? null
-                      : IconButton(
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
                           tooltip: leadingTooltip,
                           onPressed: onLeading,
                           icon: FaIcon(
                             leadingIcon,
                             color: Colors.white,
                             size: 24,
+                          ),
                           ),
                         ),
                 ),
@@ -157,7 +157,17 @@ class _Header extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: 48, height: 48, child: action),
+                SizedBox(
+                  width: sideWidth,
+                  height: 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (showLangSwitcher) const LangSwitcher(),
+                      SizedBox(width: 48, height: 48, child: action),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

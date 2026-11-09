@@ -98,7 +98,7 @@ jobs:
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
           files=(
-            artifacts/android-apk/JUBLAPP.apk
+            artifacts/android-apk/JUBLAPP-*.apk
             artifacts/windows-exe/JUBLAPP-windows.zip
             artifacts/windows-msix/JUBLAPP.msix
             artifacts/web/JUBLAPP-web.zip
