@@ -46,18 +46,41 @@ class PageScaffold extends StatelessWidget {
         MediaQuery.sizeOf(context).width >= AppTheme.desktopBreakpoint &&
         context.watch<AuthService>().loggedIn;
 
-    final page = _Page(
-      title: title,
-      body: body,
-      leadingIcon: leadingIcon,
-      leadingTooltip: leadingTooltip,
-      onLeading: onLeading,
-      action: action,
-      // In der Computer-Ansicht steckt die Sprachwahl in der Seitenleiste.
-      showLangSwitcher: showLangSwitcher && !wide,
-      padBody: padBody,
-      fillBody: fillBody,
-      backgroundColor: backgroundColor,
+    final page = Material(
+      color: backgroundColor,
+      elevation: 4,
+      shadowColor: Colors.black26,
+      child: Column(
+        children: [
+          _Header(
+            title: title,
+            leadingIcon: leadingIcon,
+            leadingTooltip: leadingTooltip,
+            onLeading: onLeading,
+            action: action,
+            // In der Computer-Ansicht steckt die Sprachwahl in der Seitenleiste.
+            showLangSwitcher: showLangSwitcher && !wide,
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: fillBody
+                  ? SizedBox.expand(child: body)
+                  : SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: padBody
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 20,
+                            )
+                          : EdgeInsets.zero,
+                      child: SizedBox(width: double.infinity, child: body),
+                    ),
+            ),
+          ),
+        ],
+      ),
     );
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
@@ -95,81 +118,6 @@ class PageScaffold extends StatelessWidget {
   }
 }
 
-class _Page extends StatelessWidget {
-  const _Page({
-    required this.title,
-    required this.body,
-    required this.leadingIcon,
-    required this.leadingTooltip,
-    required this.onLeading,
-    required this.action,
-    required this.showLangSwitcher,
-    required this.padBody,
-    required this.fillBody,
-    required this.backgroundColor,
-  });
-
-  final String title;
-  final Widget body;
-  final FaIconData leadingIcon;
-  final String? leadingTooltip;
-  final VoidCallback? onLeading;
-  final Widget? action;
-  final bool showLangSwitcher;
-  final bool padBody;
-  final bool fillBody;
-  final Color backgroundColor;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: backgroundColor,
-      elevation: 4,
-      shadowColor: Colors.black26,
-      child: Column(
-        children: [
-          _Header(
-            title: title,
-            leadingIcon: leadingIcon,
-            leadingTooltip: leadingTooltip,
-            onLeading: onLeading,
-            action: action,
-          ),
-          if (showLangSwitcher)
-            const ColoredBox(
-              color: AppColors.primary,
-              child: SizedBox(
-                width: double.infinity,
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: 6),
-                  child: LangSwitcher(),
-                ),
-              ),
-            ),
-          Expanded(
-            child: SafeArea(
-              top: false,
-              child: fillBody
-                  ? SizedBox.expand(child: body)
-                  : SingleChildScrollView(
-                      keyboardDismissBehavior:
-                          ScrollViewKeyboardDismissBehavior.onDrag,
-                      padding: padBody
-                          ? const EdgeInsets.symmetric(
-                              horizontal: 15,
-                              vertical: 20,
-                            )
-                          : EdgeInsets.zero,
-                      child: SizedBox(width: double.infinity, child: body),
-                    ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
 class _Header extends StatelessWidget {
   const _Header({
     required this.title,
@@ -177,6 +125,7 @@ class _Header extends StatelessWidget {
     this.leadingTooltip,
     this.onLeading,
     this.action,
+    this.showLangSwitcher = true,
   });
 
   final String title;
@@ -184,9 +133,15 @@ class _Header extends StatelessWidget {
   final String? leadingTooltip;
   final VoidCallback? onLeading;
   final Widget? action;
+  final bool showLangSwitcher;
+
+  /// Breite des Sprachmenüs; links wird gleich viel Platz freigehalten,
+  /// damit der Titel mittig bleibt.
+  static const double _langWidth = 88;
 
   @override
   Widget build(BuildContext context) {
+    final double sideWidth = 48 + (showLangSwitcher ? _langWidth : 0.0);
     return ColoredBox(
       color: AppColors.primary,
       child: SafeArea(
@@ -198,17 +153,20 @@ class _Header extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(
-                  width: 48,
+                  width: sideWidth,
                   height: 48,
                   child: onLeading == null
                       ? null
-                      : IconButton(
-                          tooltip: leadingTooltip,
-                          onPressed: onLeading,
-                          icon: FaIcon(
-                            leadingIcon,
-                            color: Colors.white,
-                            size: 24,
+                      : Align(
+                          alignment: Alignment.centerLeft,
+                          child: IconButton(
+                            tooltip: leadingTooltip,
+                            onPressed: onLeading,
+                            icon: FaIcon(
+                              leadingIcon,
+                              color: Colors.white,
+                              size: 24,
+                            ),
                           ),
                         ),
                 ),
@@ -223,7 +181,17 @@ class _Header extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: 48, height: 48, child: action),
+                SizedBox(
+                  width: sideWidth,
+                  height: 48,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (showLangSwitcher) const LangSwitcher(),
+                      SizedBox(width: 48, height: 48, child: action),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),

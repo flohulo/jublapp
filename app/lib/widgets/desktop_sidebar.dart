@@ -8,6 +8,7 @@ import '../router.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
 import 'lang_switcher.dart';
+import 'logout_dialog.dart';
 
 /// Seitenleiste der Computer-Ansicht: Navigation zu den Hauptbereichen,
 /// Sprachwahl und Abmelden.
@@ -79,6 +80,7 @@ class DesktopSidebar extends StatelessWidget {
                 onTap: () async {
                   final auth = context.read<AuthService>();
                   final router = GoRouter.of(context);
+                  if (!await confirmLogout(context)) return;
                   await auth.logout();
                   router.go(Routes.login);
                 },

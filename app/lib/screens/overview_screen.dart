@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/auth_service.dart';
+import '../widgets/logout_dialog.dart';
 import '../widgets/menu_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
@@ -21,6 +22,7 @@ class OverviewScreen extends StatelessWidget {
       onLeading: () async {
         final auth = context.read<AuthService>();
         final router = GoRouter.of(context);
+        if (!await confirmLogout(context)) return;
         await auth.logout();
         router.go(Routes.login);
       },
