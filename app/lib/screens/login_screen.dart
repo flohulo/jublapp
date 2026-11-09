@@ -48,7 +48,11 @@ class _LoginScreenState extends State<LoginScreen>
     final result = await auth.login(_pin.text);
     if (!mounted) return;
     if (result == LoginResult.success) {
-      context.go(Routes.overview);
+      context.go(
+        Routes.returnTarget(
+          GoRouterState.of(context).uri.queryParameters[Routes.fromParam],
+        ),
+      );
       return;
     }
     _pin.clear();
