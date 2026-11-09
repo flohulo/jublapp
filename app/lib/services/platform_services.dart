@@ -18,6 +18,17 @@ class DefaultUrlOpener implements UrlOpener {
   @override
   Future<bool> open(Uri uri, {bool sameTab = false}) async {
     try {
+      // Webseiten öffnen in der App (Android: Custom Tab). Wo das nicht
+      // unterstützt wird (Windows) oder fehlschlägt, im externen Browser.
+      if (!kIsWeb && (uri.isScheme('https') || uri.isScheme('http'))) {
+        try {
+          if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) {
+            return true;
+          }
+        } catch (_) {
+          // Fallback auf den externen Browser.
+        }
+      }
       return await launchUrl(
         uri,
         mode: LaunchMode.externalApplication,

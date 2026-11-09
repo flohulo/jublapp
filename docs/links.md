@@ -25,7 +25,7 @@ Dieser Bereich bietet direkte Links zu:
 - Jubla Schweiz
 - eCamp3
 
-Externe Webseiten werden separat geöffnet. So kannst du die JUBL(A)PP anschliessend wieder aufrufen.
+Webseiten öffnen sich in der Android-App direkt in einem Fenster innerhalb der App. Mit dem Zurück-Pfeil kommst du wieder zur JUBL(A)PP. In der Windows-App öffnen sie sich im Browser.
 
 ## Kontakt & Support
 
