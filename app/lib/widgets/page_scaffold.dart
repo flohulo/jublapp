@@ -117,7 +117,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sideWidth = 48 + (showLangSwitcher ? _langWidth : 0);
+    final double sideWidth = 48 + (showLangSwitcher ? _langWidth : 0.0);
     return ColoredBox(
       color: AppColors.primary,
       child: SafeArea(
