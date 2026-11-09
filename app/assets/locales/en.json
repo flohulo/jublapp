@@ -173,5 +173,6 @@
   "lang.de": "Deutsch",
   "lang.fr": "Français",
   "lang.it": "Italiano",
-  "lang.en": "English"
+  "lang.en": "English",
+  "lang.label": "Language"
 }
