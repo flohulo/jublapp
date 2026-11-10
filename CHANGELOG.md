@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.12.0...jubla-reporting-v0.12.1) (2026-11-10)
+
+
+### Bug Fixes
+
+* gorouterstate im login vor dem await lesen ([#72](https://github.com/flohulo/jublapp/issues/72)) ([1deff2b](https://github.com/flohulo/jublapp/commit/1deff2bae9662ee5fe7261596f8434562c09ff73))
+
 ## [0.12.0](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.11.2...jubla-reporting-v0.12.0) (2026-11-10)
 
 
