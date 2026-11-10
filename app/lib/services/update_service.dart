@@ -23,13 +23,11 @@ class AppUpdate {
 class UpdateService extends ChangeNotifier {
   UpdateService({
     http.Client? client,
-    SharedPreferences? prefs,
-    String currentVersion = AppConfig.version,
+    this._prefs,
+    this._currentVersion = AppConfig.version,
     String? baseUrl,
     bool? isWeb,
   }) : _client = client ?? http.Client(),
-       _prefs = prefs,
-       _currentVersion = currentVersion,
        _baseUrl = baseUrl ?? AppConfig.baseUrl,
        _isWeb = isWeb ?? kIsWeb;
 
