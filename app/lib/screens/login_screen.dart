@@ -40,21 +40,23 @@ class _LoginScreenState extends State<LoginScreen>
   Future<void> _submit() async {
     if (_busy || _pin.text.isEmpty) return;
     final auth = context.read<AuthService>();
+    // Router und Zielseite vor dem await lesen: danach kann der Router die
+    // Login-Seite schon ersetzt haben und der GoRouterState fehlt im Kontext.
+    final router = GoRouter.of(context);
+    final target = Routes.returnTarget(
+      GoRouterState.of(context).uri.queryParameters[Routes.fromParam],
+    );
     setState(() {
       _busy = true;
       _error = false;
       _errorKey = '';
     });
     final result = await auth.login(_pin.text);
-    if (!mounted) return;
     if (result == LoginResult.success) {
-      context.go(
-        Routes.returnTarget(
-          GoRouterState.of(context).uri.queryParameters[Routes.fromParam],
-        ),
-      );
+      router.go(target);
       return;
     }
+    if (!mounted) return;
     _pin.clear();
     setState(() {
       _busy = false;
