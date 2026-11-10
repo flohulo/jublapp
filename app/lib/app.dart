@@ -9,9 +9,12 @@ import 'services/auth_service.dart';
 import 'theme.dart';
 
 class JublaApp extends StatefulWidget {
-  const JublaApp({super.key, this.initialLocation});
+  const JublaApp({super.key, this.initialLocation, this.navigatorKey});
 
   final String? initialLocation;
+
+  /// Root-Navigator; wird auch vom `UrlOpener` für Seiten in der App genutzt.
+  final GlobalKey<NavigatorState>? navigatorKey;
 
   @override
   State<JublaApp> createState() => _JublaAppState();
@@ -21,6 +24,7 @@ class _JublaAppState extends State<JublaApp> {
   late final GoRouter _router = createRouter(
     context.read<AuthService>(),
     initialLocation: widget.initialLocation,
+    navigatorKey: widget.navigatorKey,
   );
 
   @override

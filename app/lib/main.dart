@@ -32,6 +32,7 @@ Future<void> main() async {
     return true;
   };
 
+  final navigatorKey = GlobalKey<NavigatorState>();
   final api = ApiClient(baseUrl: AppConfig.baseUrl);
   final auth = AuthService(api, prefs, reporter);
 
@@ -45,10 +46,10 @@ Future<void> main() async {
         forms: FormsService(api),
         config: ConfigService(api),
         weather: WeatherService(),
-        opener: const DefaultUrlOpener(),
+        opener: DefaultUrlOpener(navigatorKey: navigatorKey),
         photos: ImagePickerPhotoPicker(),
       ),
-      child: const JublaApp(),
+      child: JublaApp(navigatorKey: navigatorKey),
     ),
   );
 }

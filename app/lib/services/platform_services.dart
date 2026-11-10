@@ -1,9 +1,11 @@
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../screens/web_view_screen.dart';
 import 'api_client.dart';
 
 /// Öffnet Links (Web, Telefon, E-Mail). Abstrahiert für Tests.
@@ -13,21 +15,28 @@ abstract class UrlOpener {
 }
 
 class DefaultUrlOpener implements UrlOpener {
-  const DefaultUrlOpener();
+  const DefaultUrlOpener({this.navigatorKey});
+
+  /// Navigator der App, um Webseiten auf Android/iOS in der App
+  /// (`WebViewScreen`) zu zeigen.
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  static bool get _inAppSupported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
 
   @override
   Future<bool> open(Uri uri, {bool sameTab = false}) async {
     try {
-      // Webseiten öffnen in der App (Android: Custom Tab). Wo das nicht
-      // unterstützt wird (Windows) oder fehlschlägt, im externen Browser.
-      if (!kIsWeb && (uri.isScheme('https') || uri.isScheme('http'))) {
-        try {
-          if (await launchUrl(uri, mode: LaunchMode.inAppBrowserView)) {
-            return true;
-          }
-        } catch (_) {
-          // Fallback auf den externen Browser.
-        }
+      final navigator = navigatorKey?.currentState;
+      if (_inAppSupported &&
+          navigator != null &&
+          (uri.isScheme('https') || uri.isScheme('http'))) {
+        navigator.push<void>(
+          MaterialPageRoute(builder: (_) => WebViewScreen(uri: uri)),
+        );
+        return true;
       }
       return await launchUrl(
         uri,
