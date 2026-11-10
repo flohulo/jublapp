@@ -57,3 +57,12 @@ Nach dem Absenden zeigt die App an, ob die Übermittlung erfolgreich war oder ob
 - [Strike-Verwaltung](strike.md)
 - [Ereignis melden](ereignis.md)
 - [Links, Notfallnummern und Kontakte](links.md)
+
+## Update-Hinweis
+
+Beim Öffnen prüft die App im Hintergrund, ob es eine neuere Version gibt. Ist das der Fall, erscheint unten ein Hinweis mit der neuen Versionsnummer:
+
+- Im **Browser** lädt **Neu laden** die aktuelle Version.
+- In der **Android- und Windows-App** öffnet **Herunterladen** die Seite mit dem neuesten Release.
+
+Mit **Später** blendest du den Hinweis aus; er erscheint erst wieder, wenn eine noch neuere Version erscheint. Ohne Internetverbindung bleibt der Hinweis aus.

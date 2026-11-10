@@ -41,6 +41,12 @@ class AppConfig {
   static const String changelogUrl =
       'https://github.com/flohulo/jublapp/blob/main/CHANGELOG.md';
 
+  /// Neuestes Release (APK und Windows-ZIP hängen daran).
+  static const String latestReleaseUrl =
+      'https://github.com/flohulo/jublapp/releases/latest';
+  static const String latestReleaseApiUrl =
+      'https://api.github.com/repos/flohulo/jublapp/releases/latest';
+
   /// Padlet des Lagers (Einbettungs-Adresse).
   static const String padletUrl =
       'https://padlet.com/embed/s024ubhxblf5j103t2p9';
