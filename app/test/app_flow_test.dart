@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jublapp/config.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
+import 'package:jublapp/screens/strike_screen.dart';
 import 'package:jublapp/widgets/lang_switcher.dart';
 import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/platform_services.dart';
@@ -68,6 +69,26 @@ void main() {
       final env = TestEnv();
       await env.pumpApp(tester, loggedIn: false, initialLocation: '/strike');
       expect(find.byKey(const Key('pin-field')), findsOneWidget);
+    });
+
+    testWidgets('nach dem Login geht es zur ursprünglich gewünschten Seite', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, loggedIn: false, initialLocation: '/strike');
+      expect(find.byKey(const Key('pin-field')), findsOneWidget);
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pin-field')), findsNothing);
+      expect(find.byType(StrikeScreen), findsOneWidget);
+    });
+
+    test('returnTarget lässt nur bekannte Seiten zu', () {
+      expect(Routes.returnTarget('/strike'), Routes.strike);
+      expect(Routes.returnTarget(null), Routes.overview);
+      expect(Routes.returnTarget('/'), Routes.overview);
+      expect(Routes.returnTarget('https://evil.example'), Routes.overview);
     });
 
     testWidgets(
