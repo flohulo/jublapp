@@ -44,6 +44,7 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
         await action();
         return true;
       } on AdminExpiredException {
+        if (!mounted) return false;
         _toast('lager.admin_session_expired');
         final ok = await showAdminLoginDialog(context);
         if (ok != true || !mounted) {

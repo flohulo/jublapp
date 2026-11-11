@@ -87,7 +87,7 @@ class _LagerScreenState extends State<LagerScreen> {
       final ok = await showAdminLoginDialog(context);
       if (ok != true || !mounted) return;
     }
-    context.push(Routes.lagerAdmin);
+    await context.push(Routes.lagerAdmin);
   }
 
   bool get _canGoBackToList =>
