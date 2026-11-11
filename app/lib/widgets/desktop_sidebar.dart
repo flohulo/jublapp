@@ -40,13 +40,13 @@ class DesktopSidebar extends StatelessWidget {
                 ),
               ),
               _NavItem(
-                icon: Icons.home,
+                icon: const Icon(Icons.home),
                 label: context.t('uebersicht.title'),
                 selected: path == Routes.overview,
                 onTap: () => context.go(Routes.overview),
               ),
               _NavItem(
-                icon: FontAwesomeIcons.peopleGroup,
+                icon: const FaIcon(FontAwesomeIcons.peopleGroup),
                 label: context.t('gruppenstunde.title'),
                 selected: const [
                   Routes.groupHour,
@@ -57,13 +57,13 @@ class DesktopSidebar extends StatelessWidget {
                 onTap: () => context.go(Routes.groupHour),
               ),
               _NavItem(
-                icon: FontAwesomeIcons.link,
+                icon: const FaIcon(FontAwesomeIcons.link),
                 label: context.t('links.title'),
                 selected: path == Routes.links || path == Routes.feedback,
                 onTap: () => context.go(Routes.links),
               ),
               _NavItem(
-                icon: FontAwesomeIcons.campground,
+                icon: const FaIcon(FontAwesomeIcons.campground),
                 label: context.t('lager.title'),
                 selected: path == Routes.lager,
                 onTap: () => context.go(Routes.lager),
@@ -74,7 +74,7 @@ class DesktopSidebar extends StatelessWidget {
                 child: LangSwitcher(),
               ),
               _NavItem(
-                icon: FontAwesomeIcons.rightFromBracket,
+                icon: const FaIcon(FontAwesomeIcons.rightFromBracket),
                 label: context.t('common.logout'),
                 selected: false,
                 onTap: () async {
@@ -102,7 +102,7 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final Widget icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
@@ -127,10 +127,12 @@ class _NavItem extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 24,
-                    child: Icon(
-                      icon,
-                      size: 18,
-                      color: selected ? AppColors.primary : Colors.white,
+                    child: IconTheme(
+                      data: IconThemeData(
+                        size: 18,
+                        color: selected ? AppColors.primary : Colors.white,
+                      ),
+                      child: icon,
                     ),
                   ),
                   const SizedBox(width: 12),
