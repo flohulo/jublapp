@@ -127,7 +127,7 @@ class _NavItem extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: 24,
-                    child: FaIcon(
+                    child: Icon(
                       icon,
                       size: 18,
                       color: selected ? AppColors.primary : Colors.white,
