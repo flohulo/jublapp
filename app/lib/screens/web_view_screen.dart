@@ -21,7 +21,9 @@ class WebViewScreen extends StatefulWidget {
 
 class _WebViewScreenState extends State<WebViewScreen> {
   late final WebViewController _controller;
-  int _progress = 0;
+  // Eigener Notifier: Nur der Balken zeichnet bei Fortschritt neu, nicht die
+  // ganze Seite samt WebView.
+  final ValueNotifier<int> _progress = ValueNotifier(0);
 
   @override
   void initState() {
@@ -30,9 +32,7 @@ class _WebViewScreenState extends State<WebViewScreen> {
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
       ..setNavigationDelegate(
         NavigationDelegate(
-          onProgress: (value) {
-            if (mounted) setState(() => _progress = value);
-          },
+          onProgress: (value) => _progress.value = value,
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
             if (uri == null || uri.isScheme('http') || uri.isScheme('https')) {
@@ -44,6 +44,12 @@ class _WebViewScreenState extends State<WebViewScreen> {
         ),
       )
       ..loadRequest(widget.uri);
+  }
+
+  @override
+  void dispose() {
+    _progress.dispose();
+    super.dispose();
   }
 
   Future<void> _onBack() async {
@@ -69,11 +75,15 @@ class _WebViewScreenState extends State<WebViewScreen> {
         fillBody: true,
         body: Column(
           children: [
-            if (_progress < 100)
-              LinearProgressIndicator(
-                value: _progress / 100,
-                color: AppColors.primary,
-              ),
+            ValueListenableBuilder<int>(
+              valueListenable: _progress,
+              builder: (_, value, _) => value < 100
+                  ? LinearProgressIndicator(
+                      value: value / 100,
+                      color: AppColors.primary,
+                    )
+                  : const SizedBox.shrink(),
+            ),
             Expanded(child: WebViewWidget(controller: _controller)),
           ],
         ),
