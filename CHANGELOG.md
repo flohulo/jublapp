@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.12.0](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.11.2...jubla-reporting-v0.12.0) (2026-11-10)
+
+
+### Features
+
+* abmelden mit bestätigungsdialog absichern ([#65](https://github.com/flohulo/jublapp/issues/65)) ([3a93a1e](https://github.com/flohulo/jublapp/commit/3a93a1e46670d3a9d1d420870efb63a6baffcea8))
+* computer-ansicht mit seitenleiste ergänzen ([#67](https://github.com/flohulo/jublapp/issues/67)) ([60f64ff](https://github.com/flohulo/jublapp/commit/60f64ff8db41f6c1cca7ecb8c70973b6c5552557))
+* nach dem login zur gewünschten seite zurückkehren ([#70](https://github.com/flohulo/jublapp/issues/70)) ([6909406](https://github.com/flohulo/jublapp/commit/690940620ef531684b69e9dd850d7297754efb3a))
+* sprachwechsel als kompaktes menü in der kopfzeile ([#66](https://github.com/flohulo/jublapp/issues/66)) ([e216151](https://github.com/flohulo/jublapp/commit/e216151ddc6b157e9463fbbce03e7e252d829cfe))
+
+
+### Performance Improvements
+
+* android-apk pro cpu-architektur bauen ([#68](https://github.com/flohulo/jublapp/issues/68)) ([4818de4](https://github.com/flohulo/jublapp/commit/4818de4e7f52c02041aaeb15bcf74e2563696b39))
+
 ## [0.11.2](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.11.1...jubla-reporting-v0.11.2) (2026-11-09)
 
 

@@ -53,6 +53,10 @@ Im Browser ist das Padlet der Schar in die Seite eingebettet. Dabei verbindet si
 
 Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in der Telefon- oder Mail-App deines Geräts.
 
+### Update-Prüfung
+
+Beim Start prüft die App, ob eine neuere Version verfügbar ist. Im Browser liest sie dazu die Datei `version.json` von unserem eigenen Hosting. In der Android- und Windows-App fragt sie das neueste Release bei GitHub (`api.github.com`) ab. Dabei werden keine Personendaten der App übermittelt; GitHub sieht technisch bedingt die IP-Adresse. Wenn du ein Update mit **Später** wegklickst, merkt sich die App das nur auf deinem Gerät.
+
 ### Fehlerberichte
 
 Release-Versionen der App melden Fehler an GlitchTip (`app.glitchtip.com`). Ein Bericht enthält die Fehlermeldung, den Fehlertyp, die App-Version, die Plattform und beim Formular-Versand den Namen des Formulars und den HTTP-Status. Es werden keine Formularinhalte gesendet. Der Anbieter sieht technisch bedingt die IP-Adresse.
@@ -67,6 +71,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 | Google (Sheets, Drive, Gmail) | Speicherung der Strikes, Versand von E-Mails an die Scharleitung | Strike-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
+| GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |
 | Padlet | Pinnwand für das Lager | IP-Adresse und Nutzung der eingebetteten Seite |
 
 Einige dieser Anbieter haben ihren Sitz oder ihre Server ausserhalb der Schweiz, auch in den USA. `[Angaben zu Auftragsbearbeitungsverträgen und Garantien für den Datenexport ergänzen]`

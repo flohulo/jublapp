@@ -177,5 +177,9 @@
   "lang.fr": "Français",
   "lang.it": "Italiano",
   "lang.en": "English",
-  "lang.label": "Langue"
+  "lang.label": "Langue",
+  "update.available": "Nouvelle version {version} disponible.",
+  "update.reload": "Recharger",
+  "update.download": "Télécharger",
+  "update.later": "Plus tard"
 }

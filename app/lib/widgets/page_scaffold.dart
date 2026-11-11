@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:provider/provider.dart';
 
+import '../services/auth_service.dart';
 import '../theme.dart';
+import 'desktop_sidebar.dart';
 import 'lang_switcher.dart';
 
 /// Rahmen jeder Seite: rote Kopfzeile mit Titel, Sprachwahl und Inhalt in
-/// einer zentrierten Spalte (wie `.mobile-container` der PWA).
+/// einer zentrierten Spalte (wie `.mobile-container` der PWA). Auf breiten
+/// Fenstern (Computer) kommt links eine Seitenleiste mit der Navigation dazu.
 class PageScaffold extends StatelessWidget {
   const PageScaffold({
     super.key,
@@ -38,57 +42,77 @@ class PageScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final wide =
+        MediaQuery.sizeOf(context).width >= AppTheme.desktopBreakpoint &&
+        context.watch<AuthService>().loggedIn;
+
+    final page = Material(
+      color: backgroundColor,
+      elevation: 4,
+      shadowColor: Colors.black26,
+      child: Column(
+        children: [
+          _Header(
+            title: title,
+            leadingIcon: leadingIcon,
+            leadingTooltip: leadingTooltip,
+            onLeading: onLeading,
+            action: action,
+            // In der Computer-Ansicht steckt die Sprachwahl in der Seitenleiste.
+            showLangSwitcher: showLangSwitcher && !wide,
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: fillBody
+                  ? SizedBox.expand(child: body)
+                  : SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      padding: padBody
+                          ? const EdgeInsets.symmetric(
+                              horizontal: 15,
+                              vertical: 20,
+                            )
+                          : EdgeInsets.zero,
+                      child: SizedBox(width: double.infinity, child: body),
+                    ),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: AppColors.primary,
       ),
       child: Scaffold(
         backgroundColor: AppColors.bgOuter,
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: AppTheme.maxContentWidth,
-            ),
-            child: Material(
-              color: backgroundColor,
-              elevation: 4,
-              shadowColor: Colors.black26,
-              child: Column(
+        body: wide
+            ? Row(
                 children: [
-                  _Header(
-                    title: title,
-                    leadingIcon: leadingIcon,
-                    leadingTooltip: leadingTooltip,
-                    onLeading: onLeading,
-                    action: action,
-                    showLangSwitcher: showLangSwitcher,
-                  ),
+                  const DesktopSidebar(),
                   Expanded(
-                    child: SafeArea(
-                      top: false,
-                      child: fillBody
-                          ? SizedBox.expand(child: body)
-                          : SingleChildScrollView(
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              padding: padBody
-                                  ? const EdgeInsets.symmetric(
-                                      horizontal: 15,
-                                      vertical: 20,
-                                    )
-                                  : EdgeInsets.zero,
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: body,
-                              ),
-                            ),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(
+                          maxWidth: AppTheme.desktopContentWidth,
+                        ),
+                        child: page,
+                      ),
                     ),
                   ),
                 ],
+              )
+            : Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: AppTheme.maxContentWidth,
+                  ),
+                  child: page,
+                ),
               ),
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -136,13 +160,13 @@ class _Header extends StatelessWidget {
                       : Align(
                           alignment: Alignment.centerLeft,
                           child: IconButton(
-                          tooltip: leadingTooltip,
-                          onPressed: onLeading,
-                          icon: FaIcon(
-                            leadingIcon,
-                            color: Colors.white,
-                            size: 24,
-                          ),
+                            tooltip: leadingTooltip,
+                            onPressed: onLeading,
+                            icon: FaIcon(
+                              leadingIcon,
+                              color: Colors.white,
+                              size: 24,
+                            ),
                           ),
                         ),
                 ),

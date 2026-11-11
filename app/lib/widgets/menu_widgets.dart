@@ -82,7 +82,8 @@ class MenuCard extends StatelessWidget {
   }
 }
 
-/// Zwei Kacheln pro Zeile (`.grid-container`).
+/// Zwei Kacheln pro Zeile (`.grid-container`), in der breiten Computer-Ansicht
+/// drei.
 class MenuGrid extends StatelessWidget {
   const MenuGrid({super.key, required this.children});
   final List<Widget> children;
@@ -94,7 +95,8 @@ class MenuGrid extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           const gap = 15.0;
-          final width = (constraints.maxWidth - gap) / 2;
+          final columns = constraints.maxWidth >= 600 ? 3 : 2;
+          final width = (constraints.maxWidth - gap * (columns - 1)) / columns;
           return Wrap(
             spacing: gap,
             runSpacing: gap,

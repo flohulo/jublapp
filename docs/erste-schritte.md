@@ -6,6 +6,8 @@ Hier erfährst du, wie du dich in der JUBL(A)PP anmeldest und die ersten Erfassu
 
 Um die App zu nutzen, melde dich mit dem PIN an. Diesen erhältst du bei deiner Scharleitung.
 
+Rufst du direkt eine bestimmte Seite auf (z. B. über ein Lesezeichen), landest du nach dem Login automatisch auf dieser Seite.
+
 Nach 5 falschen Eingaben sperrt die App den Login für 15 Minuten. Warte dann einfach ab und versuche es danach erneut mit dem richtigen PIN.
 
 ## App unter Windows installieren
