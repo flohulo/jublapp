@@ -14,6 +14,7 @@ import 'package:jublapp/services/auth_service.dart';
 import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/platform_services.dart';
+import 'package:jublapp/services/update_service.dart';
 import 'package:jublapp/services/weather_service.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -107,6 +108,7 @@ class TestEnv {
     this.scharEmail = 'schar@example.ch',
     this.weatherFails = false,
     this.loginRateLimited = false,
+    this.latestReleaseTag = 'jubla-reporting-v0.0.1',
   });
 
   final String pin;
@@ -117,6 +119,9 @@ class TestEnv {
   String scharEmail;
   bool weatherFails;
   bool loginRateLimited;
+
+  /// Tag des neuesten GitHub-Releases (Standard: älter als die App, kein Update).
+  String latestReleaseTag;
 
   final List<RecordedRequest> requests = [];
   final opener = FakeUrlOpener();
@@ -200,6 +205,12 @@ class TestEnv {
       case '/v1/forecast':
         if (weatherFails) return http.Response('nope', 500);
         return http.Response(jsonEncode(sampleWeather), 200, headers: json);
+      case '/repos/flohulo/jublapp/releases/latest':
+        return http.Response(
+          jsonEncode({'tag_name': latestReleaseTag}),
+          200,
+          headers: json,
+        );
     }
     return http.Response('not found', 404);
   }
@@ -255,6 +266,7 @@ class TestEnv {
           forms: FormsService(api),
           config: ConfigService(api),
           weather: WeatherService(client: client),
+          update: UpdateService(client: client, prefs: prefs),
           opener: opener,
           photos: photos,
         ),
