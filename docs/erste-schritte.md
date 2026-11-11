@@ -12,13 +12,13 @@ Nach 5 falschen Eingaben sperrt die App den Login für 15 Minuten. Warte dann ei
 
 ## App unter Windows installieren
 
-Lade bei den [Releases](https://github.com/flohulo/jublapp/releases) die Dateien `JUBLAPP.msix` und `JUBLAPP.cer` herunter.
+Lade bei den [Releases](https://github.com/flohulo/jublapp/releases) die Datei `JUBLAPP-Setup.exe` herunter.
 
-1. Doppelklicke auf `JUBLAPP.cer` und wähle **Zertifikat installieren**.
-2. Wähle **Lokaler Computer** und danach **Alle Zertifikate in folgendem Speicher speichern**. Wähle den Speicher **Vertrauenswürdige Personen**. Dafür brauchst du Administratorrechte.
-3. Doppelklicke auf `JUBLAPP.msix` und wähle **Installieren**.
+1. Doppelklicke auf `JUBLAPP-Setup.exe`. Bei der Warnung von Windows SmartScreen wählst du **Weitere Informationen** und danach **Trotzdem ausführen**.
+2. Folge dem Installationsassistenten. Administratorrechte brauchst du nicht, die App wird nur für dein Benutzerkonto installiert.
+3. Starte JUBL(A)PP über das Startmenü.
 
-Das Zertifikat musst du nur beim ersten Mal einrichten. Spätere Versionen installierst du direkt über `JUBLAPP.msix`. Die App erscheint danach im Startmenü und lässt sich über die Windows-Einstellungen deinstallieren.
+Neue Versionen installierst du einfach über die alte Version: `JUBLAPP-Setup.exe` der neuen Version ausführen. Deinstallieren kannst du die App über die Windows-Einstellungen.
 
 ## Funktionen
 

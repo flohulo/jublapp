@@ -1,6 +1,6 @@
 # JUBL(A)PP – Flutter-App
 
-Eine Codebasis für Web (Netlify), Android (APK) und Windows (EXE, MSIX-Installer).
+Eine Codebasis für Web (Netlify), Android (APK) und Windows (EXE, Installer).
 
 ```bash
 flutter pub get
@@ -8,7 +8,7 @@ flutter analyze && flutter test
 flutter run -d chrome            # Web (API nur mit --dart-define=API_BASE_URL=..., siehe unten)
 flutter build apk --release --split-per-abi   # eine APK pro CPU-Architektur
 flutter build windows --release
-dart run msix:create --build-windows false   # MSIX-Installer, braucht vorher den Windows-Build
+# Windows-Installer (Inno Setup, nur unter Windows): siehe Abschnitt "Windows-Installer"
 ```
 
 - Native Apps sprechen mit `https://jubla-wald-reporting.netlify.app`
@@ -47,32 +47,24 @@ Den Keystore und die Passwörter sicher aufbewahren (nicht im Repository): Geht 
 verloren, kann die App nicht mehr aktualisiert werden. Beim ersten Wechsel auf den festen
 Schlüssel muss die installierte App einmalig deinstalliert werden.
 
-## Windows-Installer (MSIX)
+## Windows-Installer (Inno Setup)
 
-Die Release-Builds liefern neben der ZIP einen Installer `JUBLAPP.msix` (Startmenü-Eintrag,
-Deinstallation über die Windows-Einstellungen). Windows installiert ein MSIX nur, wenn es mit
-einem Zertifikat signiert ist, dem der Rechner vertraut. Die CI signiert mit einem festen
-Zertifikat aus zwei GitHub-Secrets. Ohne diese Secrets (lokal, PRs von Forks) nimmt das
-`msix`-Paket sein Test-Zertifikat; solche Pakete sind nur zum Testen.
+Die Release-Builds liefern neben der ZIP einen Installer `JUBLAPP-Setup.exe` (Startmenü-Eintrag,
+Deinstallation über die Windows-Einstellungen). Er installiert pro Benutzer, braucht keine
+Administratorrechte und kein Zertifikat. Weil er nicht signiert ist, zeigt Windows SmartScreen
+beim ersten Start eine Warnung ("Weitere Informationen", "Trotzdem ausführen").
 
-Selbstsigniertes Zertifikat einmalig in PowerShell erzeugen (der Publisher der App ist der
-Betreff des Zertifikats):
+Das Skript liegt in `windows/installer/jublapp.iss`; die CI baut den Installer nach dem
+Windows-Build (`.github/workflows/app-build.yml`). Lokal unter Windows mit installiertem
+[Inno Setup](https://jrsoftware.org/isinfo.php):
 
 ```powershell
-$cert = New-SelfSignedCertificate -Type Custom -Subject "CN=Jubla Wald ZH" `
-  -KeyUsage DigitalSignature -FriendlyName "JUBLAPP" -CertStoreLocation "Cert:\CurrentUser\My" `
-  -TextExtension @("2.5.29.37={text}1.3.6.1.5.5.7.3.3", "2.5.29.19={text}") `
-  -NotAfter (Get-Date).AddYears(10)
-$pw = ConvertTo-SecureString "PASSWORT" -AsPlainText -Force
-Export-PfxCertificate -Cert $cert -FilePath jublapp.pfx -Password $pw
-[Convert]::ToBase64String([IO.File]::ReadAllBytes("jublapp.pfx"))   # als Secret WINDOWS_CERT_BASE64 speichern
+flutter build windows --release
+& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /DAppVersion=0.13.0 `
+  /DSourceDir="$PWD\build\windows\x64\runner\Release" /DOutputDir="$PWD\build" windows\installer\jublapp.iss
 ```
 
-Secrets im GitHub-Repository: `WINDOWS_CERT_BASE64` und `WINDOWS_CERT_PASSWORD`. Die PFX-Datei
-und das Passwort sicher aufbewahren (nicht im Repository). Bei einem anderen Zertifikat ändert
-sich der Publisher, und Windows behandelt die App dann als andere App.
-
-Die CI hängt das öffentliche Zertifikat als `JUBLAPP.cer` an den Release. Es muss auf jedem
-Rechner einmalig als vertrauenswürdig eingerichtet werden (siehe `docs/erste-schritte.md`).
-Wer das nicht möchte, braucht ein Zertifikat einer öffentlichen Zertifizierungsstelle oder
-Azure Trusted Signing; die Secrets bleiben dieselben.
+Die `AppId` im Skript nicht ändern: Sie sorgt dafür, dass neue Versionen die alte Installation
+ersetzen. Die früheren GitHub-Secrets `WINDOWS_CERT_BASE64` und `WINDOWS_CERT_PASSWORD` werden
+nicht mehr gebraucht. Soll die Warnung verschwinden, muss der Installer mit einem Zertifikat einer
+öffentlichen Zertifizierungsstelle oder mit Azure Trusted Signing signiert werden.

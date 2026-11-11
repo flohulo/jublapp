@@ -1,4 +1,4 @@
-name: App bauen (APK, EXE, MSIX, Web)
+name: App bauen (APK, EXE, Installer, Web)
 
 # Baut alle Plattformen. Wird vom Release-Workflow aufgerufen, kann von Hand
 # gestartet werden und läuft bei Änderungen an der App in Pull Requests.
@@ -114,44 +114,26 @@ jobs:
           name: windows-exe
           path: JUBLAPP-windows.zip
 
-      # MSIX braucht ein Zertifikat. Mit den Secrets WINDOWS_CERT_BASE64 und
-      # WINDOWS_CERT_PASSWORD (PFX) signiert die CI fest, und der Publisher stammt aus
-      # dem Zertifikat. Ohne Secrets (z. B. PRs von Forks) nimmt das msix-Paket sein
-      # Test-Zertifikat; dieses Paket ist nur zum Testen.
-      - name: MSIX-Installer bauen
+      # Installer mit Inno Setup: installiert pro Benutzer, ohne Administratorrechte und
+      # ohne Zertifikat. Da er nicht signiert ist, zeigt Windows SmartScreen beim ersten
+      # Start eine Warnung ("Weitere Informationen", "Trotzdem ausführen").
+      - name: Installer bauen (Inno Setup)
         shell: pwsh
-        working-directory: app
-        env:
-          WINDOWS_CERT_BASE64: ${{ secrets.WINDOWS_CERT_BASE64 }}
-          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
         run: |
-          $version = (node -p "require('../package.json').version") + ".0"
-          $msixArgs = @("--build-windows", "false", "--version", $version)
-          if ($env:WINDOWS_CERT_BASE64) {
-            $pfx = Join-Path $env:RUNNER_TEMP "jublapp.pfx"
-            try {
-              $bytes = [Convert]::FromBase64String(($env:WINDOWS_CERT_BASE64 -replace '\s', ''))
-            } catch {
-              Write-Host "::error::WINDOWS_CERT_BASE64 ist kein gültiges Base64. Secret neu aus der PFX-Datei erzeugen (siehe app/README.md)."
-              exit 1
-            }
-            [IO.File]::WriteAllBytes($pfx, $bytes)
-            $msixArgs += @("--certificate-path", $pfx, "--certificate-password", $env:WINDOWS_CERT_PASSWORD)
-            # Öffentliches Zertifikat für die Nutzer:innen (einmalig vertrauen)
-            $cert = [System.Security.Cryptography.X509Certificates.X509Certificate2]::new($pfx, $env:WINDOWS_CERT_PASSWORD)
-            [IO.File]::WriteAllBytes((Join-Path $PWD "build/JUBLAPP.cer"), $cert.Export("Cert"))
-          } else {
-            Write-Host "::warning::WINDOWS_CERT_BASE64 fehlt, MSIX wird mit dem Test-Zertifikat signiert."
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) {
+            choco install innosetup --no-progress -y
           }
-          flutter pub get
-          dart run msix:create @msixArgs
+          $version = node -p "require('./package.json').version"
+          $source = Join-Path $PWD "app/build/windows/x64/runner/Release"
+          $out = Join-Path $PWD "installer-out"
+          & $iscc "/DAppVersion=$version" "/DSourceDir=$source" "/DOutputDir=$out" "app/windows/installer/jublapp.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v7
         with:
-          name: windows-msix
-          path: |
-            app/build/JUBLAPP.msix
-            app/build/JUBLAPP.cer
+          name: windows-installer
+          path: installer-out/JUBLAPP-Setup.exe
           if-no-files-found: error
 
   web:
