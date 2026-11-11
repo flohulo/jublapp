@@ -27,7 +27,14 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
+    if (context.read<LagerService>().isAdmin) {
+      _load();
+    } else {
+      // Direktaufruf ohne Admin-Anmeldung: zurück zur Lager-Seite.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.go(Routes.lager);
+      });
+    }
   }
 
   void _toast(String key) {
@@ -140,6 +147,7 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
   @override
   Widget build(BuildContext context) {
     final lager = _lager;
+    final isAdmin = context.read<LagerService>().isAdmin;
     return PageScaffold(
       title: context.t('lager.admin_title'),
       leadingTooltip: context.t('common.close'),
@@ -156,7 +164,9 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
             label: Text(context.t('lager.admin_add')),
           ),
           const SizedBox(height: 12),
-          if (_failed)
+          if (!isAdmin)
+            const SizedBox.shrink()
+          else if (_failed)
             Text(context.t('lager.load_error'), textAlign: TextAlign.center)
           else if (lager == null)
             const Center(child: CircularProgressIndicator())
