@@ -9,9 +9,18 @@ const _border = OutlineInputBorder(
   borderSide: BorderSide(color: AppColors.primary, width: 2),
 );
 
-InputDecoration jublaInputDecoration({String? hint, Widget? suffixIcon}) =>
-    InputDecoration(
+const _errorBorder = OutlineInputBorder(
+  borderRadius: BorderRadius.zero,
+  borderSide: BorderSide(color: AppColors.error, width: 2),
+);
+
+InputDecoration jublaInputDecoration({
+  String? hint,
+  Widget? suffixIcon,
+  String? errorText,
+}) => InputDecoration(
       hintText: hint,
+      errorText: errorText,
       hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
       filled: true,
       fillColor: Colors.white,
@@ -20,8 +29,8 @@ InputDecoration jublaInputDecoration({String? hint, Widget? suffixIcon}) =>
       border: _border,
       enabledBorder: _border,
       focusedBorder: _border,
-      errorBorder: _border,
-      focusedErrorBorder: _border,
+      errorBorder: _errorBorder,
+      focusedErrorBorder: _errorBorder,
       suffixIcon: suffixIcon,
     );
 
@@ -89,8 +98,10 @@ class JublaTextField extends StatelessWidget {
     this.inputFormatters,
     this.autofillHints,
     this.fieldKey,
+    this.errorText,
   });
 
+  final String? errorText;
   final TextEditingController controller;
   final String? hint;
   final TextInputType? keyboardType;
@@ -119,7 +130,11 @@ class JublaTextField extends StatelessWidget {
       inputFormatters: inputFormatters,
       autofillHints: autofillHints,
       style: const TextStyle(fontSize: 16, color: AppColors.textDark),
-      decoration: jublaInputDecoration(hint: hint, suffixIcon: suffixIcon),
+      decoration: jublaInputDecoration(
+        hint: hint,
+        suffixIcon: suffixIcon,
+        errorText: errorText,
+      ),
     );
   }
 }
