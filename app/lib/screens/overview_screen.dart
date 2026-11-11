@@ -3,6 +3,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/auth_service.dart';
@@ -26,22 +27,43 @@ class OverviewScreen extends StatelessWidget {
         await auth.logout();
         router.go(Routes.login);
       },
-      body: MenuGrid(
+      fillBody: true,
+      body: Stack(
         children: [
-          MenuCard(
-            icon: FontAwesomeIcons.peopleGroup,
-            label: context.t('uebersicht.card_gruppenstunde'),
-            onTap: () => context.push(Routes.groupHour),
+          // Version und Build im Hintergrund, unter den Kacheln.
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 12,
+            child: Text(
+              context.t('uebersicht.version', {
+                'version': AppConfig.version,
+                'build': AppConfig.buildNumber,
+              }),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.black26, fontSize: 12),
+            ),
           ),
-          MenuCard(
-            icon: FontAwesomeIcons.link,
-            label: context.t('uebersicht.card_links'),
-            onTap: () => context.push(Routes.links),
-          ),
-          MenuCard(
-            icon: FontAwesomeIcons.campground,
-            label: context.t('uebersicht.card_lager'),
-            onTap: () => context.push(Routes.lager),
+          SingleChildScrollView(
+            child: MenuGrid(
+              children: [
+                MenuCard(
+                  icon: FontAwesomeIcons.peopleGroup,
+                  label: context.t('uebersicht.card_gruppenstunde'),
+                  onTap: () => context.push(Routes.groupHour),
+                ),
+                MenuCard(
+                  icon: FontAwesomeIcons.link,
+                  label: context.t('uebersicht.card_links'),
+                  onTap: () => context.push(Routes.links),
+                ),
+                MenuCard(
+                  icon: FontAwesomeIcons.campground,
+                  label: context.t('uebersicht.card_lager'),
+                  onTap: () => context.push(Routes.lager),
+                ),
+              ],
+            ),
           ),
         ],
       ),

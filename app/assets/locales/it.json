@@ -22,6 +22,7 @@
   "uebersicht.card_gruppenstunde": "Incontro di gruppo",
   "uebersicht.card_links": "Link",
   "uebersicht.card_lager": "Campo",
+  "uebersicht.version": "Versione {version} (build {build})",
   "gruppenstunde.title": "Incontro di gruppo",
   "gruppenstunde.card_strike": "Strike",
   "gruppenstunde.card_ereignis": "Segnala evento",

@@ -33,7 +33,7 @@ if (fs.existsSync(pubspecPath)) {
 const versionDartPath = path.join(appDir, "lib", "version.dart");
 fs.writeFileSync(
   versionDartPath,
-  `// GENERIERT von update-version.js aus package.json – nicht von Hand ändern.\nconst String appVersion = '${version}'; // x-release-please-version\n`,
+  `// GENERIERT von update-version.js aus package.json – nicht von Hand ändern.\nconst String appVersion = '${version}'; // x-release-please-version\nconst String appBuildNumber = '${buildNumber}';\n`,
   "utf8",
 );
 

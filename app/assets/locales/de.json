@@ -22,6 +22,7 @@
   "uebersicht.card_gruppenstunde": "Gruppenstunde",
   "uebersicht.card_links": "Links",
   "uebersicht.card_lager": "Lager",
+  "uebersicht.version": "Version {version} (Build {build})",
   "gruppenstunde.title": "Gruppenstunde",
   "gruppenstunde.card_strike": "Strike",
   "gruppenstunde.card_ereignis": "Ereignis melden",
