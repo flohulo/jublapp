@@ -71,7 +71,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  Future<void> _load() async {
+  Future<void> _load({bool force = false}) async {
     if (_loading) return;
     final service = context.read<WeatherService>();
     final reporter = context.read<ErrorReporter>();
@@ -80,7 +80,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
       _failed = false;
     });
     try {
-      final data = await service.fetch();
+      final data = await service.fetch(force: force);
       if (!mounted) return;
       setState(() => _data = data);
     } catch (e) {
@@ -103,7 +103,7 @@ class _WeatherScreenState extends State<WeatherScreen> {
         icon: FontAwesomeIcons.rotateRight,
         size: 18,
         spinning: _loading,
-        onPressed: _loading ? null : _load,
+        onPressed: _loading ? null : () => _load(force: true),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
