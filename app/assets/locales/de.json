@@ -34,6 +34,7 @@
   "strike.label_child_name": "Name Kind {n}",
   "strike.label_strike_count": "Strikes",
   "strike.error_no_leader": "Bitte Leiter:in angeben.",
+  "strike.add_child": "Kind hinzufügen",
   "strike.error_name_missing": "Bitte Namen angeben.",
   "strike.error_count_missing": "Bitte Anzahl (0–3) angeben.",
   "strike.error_check_fields": "Bitte prüfe die markierten Felder.",

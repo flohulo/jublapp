@@ -34,6 +34,7 @@
   "strike.label_child_name": "Nom enfant {n}",
   "strike.label_strike_count": "Strikes",
   "strike.error_no_leader": "Veuillez indiquer le/la responsable.",
+  "strike.add_child": "Ajouter un enfant",
   "strike.error_name_missing": "Veuillez indiquer le nom.",
   "strike.error_count_missing": "Veuillez indiquer le nombre (0–3).",
   "strike.error_check_fields": "Veuillez vérifier les champs marqués.",

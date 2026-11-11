@@ -34,6 +34,7 @@
   "strike.label_child_name": "Name child {n}",
   "strike.label_strike_count": "Strikes",
   "strike.error_no_leader": "Please specify a leader.",
+  "strike.add_child": "Add child",
   "strike.error_name_missing": "Please enter a name.",
   "strike.error_count_missing": "Please enter a number (0–3).",
   "strike.error_check_fields": "Please check the marked fields.",

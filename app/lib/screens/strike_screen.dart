@@ -14,7 +14,8 @@ import '../services/error_reporter.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
-/// Strike-Verwaltung: erfasst bis zu 4 Kinder mit 0–3 Strikes und sendet sie
+/// Strike-Verwaltung: erfasst Kinder (zu Beginn 4, per + bis [_maxKids]) mit
+/// 0–3 Strikes und sendet sie
 /// an `/api/strikes` (Sheet, Ausschluss-Mail, Muster-Erkennung).
 class StrikeScreen extends StatefulWidget {
   const StrikeScreen({super.key});
@@ -24,15 +25,15 @@ class StrikeScreen extends StatefulWidget {
 }
 
 class _StrikeScreenState extends State<StrikeScreen> {
-  static const _kidCount = 4;
+  static const _initialKids = 4;
+  static const _maxKids = 20; // gleiche Grenze wie backend/functions/strikes.js
 
   final _date = TextEditingController(text: formatDate(DateTime.now()));
   final _leader = TextEditingController();
-  final _names = List.generate(_kidCount, (_) => TextEditingController());
-  final _strikes = List.generate(_kidCount, (_) => TextEditingController());
-
-  final _nameErrors = List<String?>.filled(_kidCount, null);
-  final _countErrors = List<String?>.filled(_kidCount, null);
+  final _names = List.generate(_initialKids, (_) => TextEditingController());
+  final _strikes = List.generate(_initialKids, (_) => TextEditingController());
+  final _nameErrors = List<String?>.filled(_initialKids, null, growable: true);
+  final _countErrors = List<String?>.filled(_initialKids, null, growable: true);
 
   bool _busy = false;
   String _status = '';
@@ -47,6 +48,16 @@ class _StrikeScreenState extends State<StrikeScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _addKid() {
+    if (_names.length >= _maxKids) return;
+    setState(() {
+      _names.add(TextEditingController());
+      _strikes.add(TextEditingController());
+      _nameErrors.add(null);
+      _countErrors.add(null);
+    });
   }
 
   void _setStatus(String message, {bool error = false, bool success = false}) {
@@ -72,9 +83,9 @@ class _StrikeScreenState extends State<StrikeScreen> {
   bool _validateKids(I18n i18n) {
     var hasKid = false;
     var valid = true;
-    final nameErrors = List<String?>.filled(_kidCount, null);
-    final countErrors = List<String?>.filled(_kidCount, null);
-    for (var i = 0; i < _kidCount; i++) {
+    final nameErrors = List<String?>.filled(_names.length, null);
+    final countErrors = List<String?>.filled(_names.length, null);
+    for (var i = 0; i < _names.length; i++) {
       final hasName = _names[i].text.trim().isNotEmpty;
       final hasCount = _strikes[i].text.isNotEmpty;
       if (hasName) hasKid = true;
@@ -87,7 +98,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
       }
     }
     setState(() {
-      for (var i = 0; i < _kidCount; i++) {
+      for (var i = 0; i < _names.length; i++) {
         _nameErrors[i] = nameErrors[i];
         _countErrors[i] = countErrors[i];
       }
@@ -121,7 +132,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
     final payload = <String, Object?>{
       'datetime': _date.text,
       'leiterName': _leader.text,
-      for (var i = 0; i < _kidCount; i++) ...{
+      for (var i = 0; i < _names.length; i++) ...{
         'child_name_${i + 1}': _names[i].text.trim(),
         'child_strikes_${i + 1}': _strikes[i].text,
       },
@@ -198,7 +209,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
               hint: context.t('strike.label_name_placeholder'),
             ),
           ),
-          for (var i = 0; i < _kidCount; i++)
+          for (var i = 0; i < _names.length; i++)
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
@@ -236,6 +247,16 @@ class _StrikeScreenState extends State<StrikeScreen> {
                     ),
                   ),
                 ],
+              ),
+            ),
+          if (_names.length < _maxKids)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('strike-add-child'),
+                onPressed: _addKid,
+                icon: const FaIcon(FontAwesomeIcons.plus, size: 16),
+                label: Text(context.t('strike.add_child')),
               ),
             ),
           StatusMessage(

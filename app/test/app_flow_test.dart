@@ -234,6 +234,25 @@ void main() {
       },
     );
 
+    testWidgets('mit + lassen sich weitere Kinder hinzufügen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/strike');
+      expect(find.byKey(const Key('strike-name-5')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('strike-add-child')));
+      await tester.tap(find.byKey(const Key('strike-add-child')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('strike-name-5')), findsOneWidget);
+
+      await enter(tester, 'strike-leader', 'Flo');
+      await enter(tester, 'strike-name-5', 'Lea');
+      await enter(tester, 'strike-count-5', '2');
+      await tapSave(tester);
+      await tester.pump();
+      final body = env.where('/api/strikes').single.json;
+      expect(body['child_name_5'], 'Lea');
+      expect(body['child_strikes_5'], '2');
+    });
+
     testWidgets('ohne Kind erscheint eine Meldung, nichts wird gesendet', (
       tester,
     ) async {

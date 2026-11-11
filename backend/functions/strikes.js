@@ -7,6 +7,8 @@ const { sendMail } = require("./lib/mailer");
 
 const STRIKES_SHEET = "Strikes";
 const ALARMS_SHEET = "Alarme";
+// Muss zu _maxKids in app/lib/screens/strike_screen.dart passen.
+const MAX_KIDS = 20;
 
 function formatTimestamp(tsInput) {
   const ts = new Date(tsInput || Date.now());
@@ -173,7 +175,7 @@ exports.handler = async (event) => {
 
   if (body.kids.length === 0) {
     const seen = new Map();
-    for (let i = 1; i <= 4; i++) {
+    for (let i = 1; i <= MAX_KIDS; i++) {
       const name = body[`child_name_${i}`];
       const strikes = parseInt(body[`child_strikes_${i}`], 10);
       if (name && name.trim() !== "" && !isNaN(strikes) && strikes > 0) {

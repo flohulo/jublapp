@@ -14,7 +14,7 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
 - **[Strike-Verwaltung](strike.md)**
 
-    Strikes für bis zu vier Kinder erfassen.
+    Strikes für mehrere Kinder erfassen.
 
 - **[Ereignis melden](ereignis.md)**
 
