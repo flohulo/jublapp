@@ -8,6 +8,6 @@ Die JUBL(A)PP bietet Leitenden praktische Werkzeuge für die Gruppenstunde. Wäh
 | Ereignis melden   | Unfälle, Konflikte und Sachschäden dokumentieren    | [Ereignis melden öffnen](ereignis.md) |
 | Wetter            | Wetter und Prognose für die Gruppenstunde ansehen   | [Wetter öffnen](wetter.md)            |
 | Links             | Notfallnummern, Jubla-Webseiten und Kontakte finden | [Links öffnen](links.md)              |
-| Lager             | Padlet der Schar für das Lager ansehen              | [Lager öffnen](lager.md)              |
+| Lager             | Padlets der Lager ansehen                           | [Lager öffnen](lager.md)              |
 
 Informationen zur Navigation und zum Aufbau der App findest du unter [Aufbau und Bedienung](seitenaufbau.md).

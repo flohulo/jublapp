@@ -6,8 +6,9 @@ import 'package:flutter/widgets.dart';
 /// Im Web wird die Seite als iframe eingebettet.
 const bool embedSupported = true;
 
-const _viewType = 'jublapp-embedded-page';
-bool _registered = false;
+/// Pro Adresse ein eigener View-Typ, damit mehrere Seiten (z. B. mehrere
+/// Lager-Padlets) nacheinander eingebettet werden können.
+final Set<String> _registered = {};
 
 @JS('document.createElement')
 external _Element _createElement(String tag);
@@ -17,9 +18,9 @@ extension type _Element._(JSObject _) implements JSObject {
 }
 
 Widget buildEmbed(String url) {
-  if (!_registered) {
-    _registered = true;
-    ui_web.platformViewRegistry.registerViewFactory(_viewType, (int viewId) {
+  final viewType = 'jublapp-embedded-page-${Uri.encodeComponent(url)}';
+  if (_registered.add(viewType)) {
+    ui_web.platformViewRegistry.registerViewFactory(viewType, (int viewId) {
       final iframe = _createElement('iframe');
       iframe.setAttribute('src', url);
       iframe.setAttribute(
@@ -31,5 +32,5 @@ Widget buildEmbed(String url) {
       return iframe;
     });
   }
-  return const HtmlElementView(viewType: _viewType);
+  return HtmlElementView(key: ValueKey(viewType), viewType: viewType);
 }

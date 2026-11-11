@@ -142,6 +142,24 @@ class ApiClient {
     return response;
   }
 
+  /// Beliebige Anfrage mit eigenen Headern. 401/403 sind hier ein normales
+  /// Ergebnis und lösen kein [onUnauthorized] aus (z. B. für die Admin-Anmeldung
+  /// mit Netlify Identity, die unabhängig vom PIN-Login ist).
+  Future<http.Response> send(
+    String method,
+    String path, {
+    Map<String, String>? headers,
+    Map<String, Object?>? jsonBody,
+  }) => _run(() async {
+    final request = http.Request(method, uri(path))
+      ..headers.addAll(_headers(headers));
+    if (jsonBody != null) {
+      request.headers['Content-Type'] = 'application/json';
+      request.body = jsonEncode(jsonBody);
+    }
+    return http.Response.fromStream(await _client.send(request));
+  });
+
   Future<http.Response> postMultipart(
     String path,
     Map<String, String> fields,

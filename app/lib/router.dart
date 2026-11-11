@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'screens/ereignis_screen.dart';
 import 'screens/feedback_screen.dart';
 import 'screens/gruppenstunde_screen.dart';
+import 'screens/lager_admin_screen.dart';
 import 'screens/lager_screen.dart';
 import 'screens/links_screen.dart';
 import 'screens/login_screen.dart';
@@ -26,6 +27,7 @@ class Routes {
   static const success = '/erfolg';
   static const links = '/links';
   static const lager = '/lager';
+  static const lagerAdmin = '/lager/verwalten';
   static const feedback = '/feedback';
 
   static const all = [
@@ -38,6 +40,7 @@ class Routes {
     success,
     links,
     lager,
+    lagerAdmin,
     feedback,
   ];
 
@@ -107,6 +110,10 @@ GoRouter createRouter(
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
       GoRoute(path: Routes.links, builder: (_, _) => const LinksScreen()),
       GoRoute(path: Routes.lager, builder: (_, _) => const LagerScreen()),
+      GoRoute(
+        path: Routes.lagerAdmin,
+        builder: (_, _) => const LagerAdminScreen(),
+      ),
       GoRoute(path: Routes.feedback, builder: (_, _) => const FeedbackScreen()),
     ],
   );
