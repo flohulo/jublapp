@@ -40,7 +40,7 @@ class DesktopSidebar extends StatelessWidget {
                 ),
               ),
               _NavItem(
-                icon: FontAwesomeIcons.house,
+                icon: Icons.home,
                 label: context.t('uebersicht.title'),
                 selected: path == Routes.overview,
                 onTap: () => context.go(Routes.overview),
@@ -102,7 +102,7 @@ class _NavItem extends StatelessWidget {
     required this.onTap,
   });
 
-  final FaIconData icon;
+  final IconData icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;

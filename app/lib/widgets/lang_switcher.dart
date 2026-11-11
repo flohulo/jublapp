@@ -49,7 +49,7 @@ class LangSwitcher extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            FaIcon(FontAwesomeIcons.globe, size: 14, color: color),
+            Icon(Icons.language, size: 18, color: color),
             const SizedBox(width: 6),
             Text(
               i18n.lang.toUpperCase(),
