@@ -63,11 +63,16 @@ class Routes {
   }
 }
 
-GoRouter createRouter(AuthService auth, {String? initialLocation}) {
+GoRouter createRouter(
+  AuthService auth, {
+  String? initialLocation,
+  GlobalKey<NavigatorState>? navigatorKey,
+}) {
   // Per push() geöffnete Seiten erscheinen auch in der Browser-Adresse
   // (Deep-Links, Zurück-Taste, Reload).
   GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: initialLocation,
     refreshListenable: auth,
     redirect: (context, state) {
