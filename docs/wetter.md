@@ -18,7 +18,7 @@ Am Seitenende stehen die Datenquelle und der **Datenstand** mit Datum und Uhrzei
 
 ## Wetter laden und aktualisieren
 
-Die Daten werden beim Öffnen der Seite automatisch geladen. Bis sie da sind, zeigt die Seite einen Ladehinweis. Tippe auf den **Pfeil** in der Kopfzeile, um die Prognose neu zu laden, zum Beispiel kurz vor der Gruppenstunde.
+Die Daten werden beim Öffnen der Seite automatisch geladen. Bis sie da sind, zeigt die Seite einen Ladehinweis. Öffnest du die Seite innerhalb von 10 Minuten erneut, erscheinen die zuletzt geladenen Daten sofort. Tippe auf den **Pfeil** in der Kopfzeile, um die Prognose neu zu laden, zum Beispiel kurz vor der Gruppenstunde.
 
 Schlägt das Laden fehl, zeigt die Seite eine Fehlermeldung. Prüfe deine Internetverbindung und lade die Daten erneut.
 
