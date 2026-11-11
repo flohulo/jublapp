@@ -61,7 +61,9 @@ function createLimiter(store, now = Date.now) {
 function getLoginLimiter(event) {
   const { connectLambda, getStore } = require("@netlify/blobs");
   connectLambda(event);
-  return createLimiter(getStore({ name: STORE_NAME, consistency: "strong" }));
+  // Ohne "strong": connectLambda setzt keine uncachedEdgeURL, strong-Lesen wirft dort
+  // immer einen Fehler (Login lieferte dadurch dauerhaft 503).
+  return createLimiter(getStore({ name: STORE_NAME }));
 }
 
 module.exports = {
