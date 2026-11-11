@@ -46,7 +46,7 @@ Das Handbuch liegt unter `docs/` und wird mit [MkDocs Material](https://squidfun
 
 ```bash
 pip install -r requirements.txt
-mkdocs build
+mkdocs build --strict
 mkdocs serve
 ```
 

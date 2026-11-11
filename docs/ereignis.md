@@ -29,11 +29,13 @@ Fotos sind optional. Tippe auf **Foto(s) hinzufügen**, um ein Bild oder mehrere
 
 Füge nur Bilder hinzu, die für das Verständnis oder die Dokumentation des Ereignisses relevant sind.
 
+!!! warning "Im Notfall"
+    Bei einem Notfall haben die unmittelbare Hilfe und die internen Notfallabläufe Vorrang. Das Formular ersetzt keine Notfallmassnahmen.
+
 ## Sachlich und nachvollziehbar berichten
 
 - Beschreibe Beobachtungen und Fakten, nicht Vermutungen.
 - Halte Sofortmassnahmen und noch nötige Schritte getrennt fest.
-- Bei einem Notfall haben die unmittelbare Hilfe und die internen Notfallabläufe Vorrang. Das Formular ersetzt keine Notfallmassnahmen.
 - Nach erfolgreichem Absenden zeigt die App eine Bestätigung an. Bei einem Fehler erscheint eine Meldung; kontrolliere in diesem Fall deine Verbindung und versuche es erneut.
 
 [Zur Übersicht aller Funktionen](funktionen.md)

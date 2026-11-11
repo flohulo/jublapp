@@ -1,6 +1,6 @@
 # Wetter
 
-Auf der Seite **Wetter** siehst du das aktuelle Wetter und die Prognose für Wald/ZH. Du findest sie unter **Gruppenstunde -> Wetter**. Die Funktion ist als Beta gekennzeichnet.
+Auf der Seite **Wetter** siehst du das aktuelle Wetter und die Prognose für Wald/ZH. Du findest sie unter **Gruppenstunde -> Wetter**. Die Funktion ist als Beta gekennzeichnet, einzelne Angaben können sich also noch ändern.
 
 [Wetter in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/pages/wetter)
 

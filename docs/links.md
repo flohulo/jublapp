@@ -14,7 +14,8 @@ Der Bereich **Notfall & Krise** lässt sich auf- und zuklappen. Die anderen Bere
 
 Hier findest du die Krisentelefone der Jubla Zürich und der Jubla Schweiz. Beim Antippen einer Telefonnummer fragt die App zuerst nach, ob du anrufen möchtest. Bestätige den Dialog, um den Anruf zu starten, oder brich ihn ab.
 
-Die Linksammlung ist eine zusätzliche Hilfe. Folge bei einem Notfall immer den geltenden Notfall- und Krisenabläufen deiner Schar.
+!!! warning "Im Notfall"
+    Die Linksammlung ist eine zusätzliche Hilfe. Folge bei einem Notfall immer den geltenden Notfall- und Krisenabläufen deiner Schar.
 
 ## Websites & Tools
 
