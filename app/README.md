@@ -6,7 +6,7 @@ Eine Codebasis für Web (Netlify), Android (APK) und Windows (EXE).
 flutter pub get
 flutter analyze && flutter test
 flutter run -d chrome            # Web (API nur mit --dart-define=API_BASE_URL=..., siehe unten)
-flutter build apk --release
+flutter build apk --release --split-per-abi   # eine APK pro CPU-Architektur
 flutter build windows --release
 ```
 
@@ -15,6 +15,14 @@ flutter build windows --release
 - Das Web-Build nutzt relative URLs (gleiche Origin wie Backend, Cookie-Login).
 - Übersetzungen: einziger Ort ist `assets/locales/*.json`. Der Test
   `test/i18n_test.dart` prüft Schlüssel und Platzhalter.
+
+## Android-APK wählen
+
+Pro Release gibt es drei APKs, damit jede nur die passende Architektur enthält:
+
+- `JUBLAPP-arm64-v8a.apk`: für praktisch alle aktuellen Handys (im Zweifel diese)
+- `JUBLAPP-armeabi-v7a.apk`: für sehr alte 32-Bit-Geräte
+- `JUBLAPP-x86_64.apk`: nur für Emulatoren
 
 ## Android-Signatur
 

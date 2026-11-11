@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jublapp/config.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
+import 'package:jublapp/screens/strike_screen.dart';
+import 'package:jublapp/widgets/lang_switcher.dart';
 import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/platform_services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
@@ -67,6 +69,26 @@ void main() {
       final env = TestEnv();
       await env.pumpApp(tester, loggedIn: false, initialLocation: '/strike');
       expect(find.byKey(const Key('pin-field')), findsOneWidget);
+    });
+
+    testWidgets('nach dem Login geht es zur ursprünglich gewünschten Seite', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, loggedIn: false, initialLocation: '/strike');
+      expect(find.byKey(const Key('pin-field')), findsOneWidget);
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('pin-field')), findsNothing);
+      expect(find.byType(StrikeScreen), findsOneWidget);
+    });
+
+    test('returnTarget lässt nur bekannte Seiten zu', () {
+      expect(Routes.returnTarget('/strike'), Routes.strike);
+      expect(Routes.returnTarget(null), Routes.overview);
+      expect(Routes.returnTarget('/'), Routes.overview);
+      expect(Routes.returnTarget('https://evil.example'), Routes.overview);
     });
 
     testWidgets(
@@ -138,9 +160,27 @@ void main() {
       await env.pumpApp(tester);
       await tester.tap(find.byTooltip('Abmelden'));
       await tester.pumpAndSettle();
+      expect(find.byKey(const Key('logout-dialog')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('logout-confirm')));
+      await tester.pumpAndSettle();
       expect(env.where('/api/logout'), hasLength(1));
       expect(env.prefs.getString('auth_token'), isNull);
       expect(find.byKey(const Key('pin-field')), findsOneWidget);
+    });
+
+    testWidgets('Abbrechen im Logout-Dialog behält die Sitzung', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester);
+      await tester.tap(find.byTooltip('Abmelden'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('logout-cancel')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('logout-dialog')), findsNothing);
+      expect(env.where('/api/logout'), isEmpty);
+      expect(env.prefs.getString('auth_token'), isNotNull);
+      expect(find.byKey(const Key('pin-field')), findsNothing);
     });
 
     testWidgets('abgelaufene Sitzung (401) führt zurück zum Login', (
@@ -531,16 +571,20 @@ void main() {
         await env.pumpApp(tester);
         expect(find.text('Gruppenstunde'), findsOneWidget);
         for (final (code, label) in [
-          ('EN', 'Group meeting'),
-          ('FR', 'Heure de groupe'),
-          ('IT', 'Incontro di gruppo'),
-          ('DE', 'Gruppenstunde'),
+          ('English', 'Group meeting'),
+          ('Français', 'Heure de groupe'),
+          ('Italiano', 'Incontro di gruppo'),
+          ('Deutsch', 'Gruppenstunde'),
         ]) {
+          await tester.tap(find.byKey(LangSwitcher.menuKey));
+          await tester.pumpAndSettle();
           await tester.tap(find.text(code));
           await tester.pumpAndSettle();
           expect(find.text(label), findsOneWidget, reason: code);
         }
-        await tester.tap(find.text('FR'));
+        await tester.tap(find.byKey(LangSwitcher.menuKey));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Français'));
         await tester.pumpAndSettle();
         expect(env.prefs.getString('lang'), 'fr');
       },
@@ -621,6 +665,38 @@ void main() {
         throwsA(isA<UnauthorizedException>()),
       );
       expect(called, 1);
+    });
+  });
+
+  group('Computer-Ansicht', () {
+    testWidgets('breites Fenster zeigt Seitenleiste mit Navigation', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(
+        tester,
+        initialLocation: Routes.overview,
+        size: const Size(1280, 900),
+      );
+      await settle(tester);
+
+      // Seitenleiste: vier Ziele plus Abmelden.
+      expect(find.text('Übersicht'), findsWidgets);
+      expect(find.text('Abmelden'), findsOneWidget);
+
+      await tester.tap(find.text('Links').first);
+      await settle(tester);
+      expect(find.text('Notfall & Krise'), findsOneWidget);
+      // Sprachwahl nur einmal (in der Seitenleiste).
+      expect(find.text('DE'), findsOneWidget);
+    });
+
+    testWidgets('schmales Fenster hat keine Seitenleiste', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: Routes.overview);
+      await settle(tester);
+      expect(find.text('Abmelden'), findsNothing);
+      expect(find.text('DE'), findsOneWidget);
     });
   });
 }

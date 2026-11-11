@@ -88,6 +88,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/release-notes-footer.md
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
@@ -97,8 +102,12 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
+          # Anleitung (Installation und Nutzung) unter den Changelog hängen.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notes.md
+          cat .github/release-notes-footer.md >> notes.md
+          gh release edit "$TAG" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
           gh release upload "$TAG" \
-            artifacts/android-apk/JUBLAPP.apk \
+            artifacts/android-apk/JUBLAPP-*.apk \
             artifacts/windows-exe/JUBLAPP-windows.zip \
             artifacts/web/JUBLAPP-web.zip \
             --clobber --repo "$GITHUB_REPOSITORY"

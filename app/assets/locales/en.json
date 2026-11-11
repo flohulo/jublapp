@@ -6,6 +6,9 @@
   "common.developed_by": "Developed by: Florian",
   "common.please_select": "Please select...",
   "common.logout": "Log out",
+  "common.cancel": "Cancel",
+  "common.logout_title": "Log out?",
+  "common.logout_text": "Do you really want to log out?",
   "common.remove": "Remove",
   "common.open_failed": "Link could not be opened.",
   "login.greeting": "Hello",
@@ -173,5 +176,10 @@
   "lang.de": "Deutsch",
   "lang.fr": "Français",
   "lang.it": "Italiano",
-  "lang.en": "English"
+  "lang.en": "English",
+  "lang.label": "Language",
+  "update.available": "New version {version} available.",
+  "update.reload": "Reload",
+  "update.download": "Download",
+  "update.later": "Later"
 }

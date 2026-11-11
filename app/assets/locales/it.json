@@ -6,6 +6,9 @@
   "common.developed_by": "Sviluppato da: Florian",
   "common.please_select": "Seleziona...",
   "common.logout": "Esci",
+  "common.cancel": "Annulla",
+  "common.logout_title": "Uscire?",
+  "common.logout_text": "Vuoi davvero uscire?",
   "common.remove": "Rimuovi",
   "common.open_failed": "Impossibile aprire il link.",
   "login.greeting": "Ciao",
@@ -173,5 +176,10 @@
   "lang.de": "Deutsch",
   "lang.fr": "Français",
   "lang.it": "Italiano",
-  "lang.en": "English"
+  "lang.en": "English",
+  "lang.label": "Lingua",
+  "update.available": "Nuova versione {version} disponibile.",
+  "update.reload": "Ricarica",
+  "update.download": "Scarica",
+  "update.later": "Più tardi"
 }
