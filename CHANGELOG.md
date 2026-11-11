@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.13.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.12.0...jublapp-v0.13.0) (2026-11-11)
+
+
+### Features
+
+* automatische update-prüfung beim app-start ergänzen ([#74](https://github.com/flohulo/jublapp/issues/74)) ([b43d0e8](https://github.com/flohulo/jublapp/commit/b43d0e8914559a0142f6ce0459f940ec70051686))
+* version und build-nummer auf der übersicht anzeigen ([#78](https://github.com/flohulo/jublapp/issues/78)) ([375d13f](https://github.com/flohulo/jublapp/commit/375d13f1a2386e7dbdcc4471b5dc256d57f7b5af))
+* webseiten-links in der app öffnen ([#64](https://github.com/flohulo/jublapp/issues/64)) ([7fe9fe0](https://github.com/flohulo/jublapp/commit/7fe9fe058f4ab9279b5d3bc6bfea72493cb586f8))
+* windows-installer als msix bauen und im release anhängen ([#71](https://github.com/flohulo/jublapp/issues/71)) ([b11359f](https://github.com/flohulo/jublapp/commit/b11359fe52b6178549aa19de1a3ef589fbd9d208))
+
+
+### Bug Fixes
+
+* gorouterstate im login vor dem await lesen ([#72](https://github.com/flohulo/jublapp/issues/72)) ([1deff2b](https://github.com/flohulo/jublapp/commit/1deff2bae9662ee5fe7261596f8434562c09ff73))
+
+
+### Performance Improvements
+
+* app-start und wetter beschleunigen ([#79](https://github.com/flohulo/jublapp/issues/79)) ([80f4b13](https://github.com/flohulo/jublapp/commit/80f4b13bd54ff98c556fb4fab306af27e3c24ee3))
+
 ## [0.12.0](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.11.2...jubla-reporting-v0.12.0) (2026-11-10)
 
 
