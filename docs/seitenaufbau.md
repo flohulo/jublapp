@@ -11,6 +11,8 @@ Der typische Weg zu einer Funktion ist:
 3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike** oder **Ereignis melden**.
 4. Nutze das **X** in der Kopfzeile, um zur vorherigen Bereichsseite zurückzukehren.
 
+Unten auf der **Übersicht** steht dezent in Grau die installierte App-Version mit der Build-Nummer, zum Beispiel _Version 0.12.0 (Build 1200)_. Nenne sie bei Fehlermeldungen, damit wir die Version eindeutig erkennen.
+
 ## Ansicht auf dem Computer
 
 Auf breiten Fenstern (ab 900 Pixel Breite) erscheint links eine rote Seitenleiste. Sie enthält:

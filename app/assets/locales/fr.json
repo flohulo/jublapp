@@ -22,6 +22,7 @@
   "uebersicht.card_gruppenstunde": "Heure de groupe",
   "uebersicht.card_links": "Liens",
   "uebersicht.card_lager": "Camp",
+  "uebersicht.version": "Version {version} (build {build})",
   "gruppenstunde.title": "Heure de groupe",
   "gruppenstunde.card_strike": "Strike",
   "gruppenstunde.card_ereignis": "Signaler un événement",

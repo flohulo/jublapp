@@ -22,6 +22,7 @@
   "uebersicht.card_gruppenstunde": "Group meeting",
   "uebersicht.card_links": "Links",
   "uebersicht.card_lager": "Camp",
+  "uebersicht.version": "Version {version} (build {build})",
   "gruppenstunde.title": "Group meeting",
   "gruppenstunde.card_strike": "Strike",
   "gruppenstunde.card_ereignis": "Report incident",

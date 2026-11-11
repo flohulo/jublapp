@@ -8,6 +8,7 @@ class AppConfig {
   AppConfig._();
 
   static const String version = appVersion;
+  static const String buildNumber = appBuildNumber;
 
   /// Produktiv-Deployment, gegen das die native App (Android/Windows) spricht.
   static const String productionUrl =
