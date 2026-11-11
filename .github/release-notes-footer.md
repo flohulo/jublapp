@@ -12,9 +12,8 @@ Die Web-App läuft ohne Installation im Browser. Alternativ kannst du `JUBLAPP-w
 3. Starte JUBLAPP und melde dich an.
 
 ### Windows
-1. Lade `JUBLAPP.msix` und, falls vorhanden, `JUBLAPP.cer` herunter.
-2. Richte `JUBLAPP.cer` einmalig als vertrauenswürdig ein (Doppelklick, "Zertifikat installieren", "Lokaler Computer", Speicher "Vertrauenswürdige Personen"; Administratorrechte nötig).
-3. Doppelklicke `JUBLAPP.msix` und wähle "Installieren". Die App erscheint im Startmenü.
+1. Lade `JUBLAPP-Setup.exe` herunter und führe die Datei aus. Bei der Warnung von Windows SmartScreen "Weitere Informationen" und "Trotzdem ausführen" wählen.
+2. Folge dem Installationsassistenten (keine Administratorrechte nötig). Die App erscheint im Startmenü.
 
 Alternativ ohne Installation: `JUBLAPP-windows.zip` vollständig entpacken und die `.exe` im Ordner starten (DLLs und `data` im selben Ordner lassen). Bei der Warnung von Windows SmartScreen "Weitere Informationen" und "Trotzdem ausführen" wählen.
 
