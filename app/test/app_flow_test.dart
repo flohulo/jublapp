@@ -189,6 +189,8 @@ void main() {
       final env = TestEnv(strikeStatus: 401);
       await env.pumpApp(tester, initialLocation: '/strike');
       await enter(tester, 'strike-leader', 'Flo');
+      await enter(tester, 'strike-name-1', 'Max');
+      await enter(tester, 'strike-count-1', '1');
       await tapSave(tester);
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('pin-field')), findsOneWidget);
@@ -231,6 +233,51 @@ void main() {
         expect(env.where('/api/strikes'), isEmpty);
       },
     );
+
+    testWidgets('mit + lassen sich weitere Kinder hinzufügen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/strike');
+      expect(find.byKey(const Key('strike-name-5')), findsNothing);
+      await tester.ensureVisible(find.byKey(const Key('strike-add-child')));
+      await tester.tap(find.byKey(const Key('strike-add-child')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('strike-name-5')), findsOneWidget);
+
+      await enter(tester, 'strike-leader', 'Flo');
+      await enter(tester, 'strike-name-5', 'Lea');
+      await enter(tester, 'strike-count-5', '2');
+      await tapSave(tester);
+      await tester.pump();
+      final body = env.where('/api/strikes').single.json;
+      expect(body['child_name_5'], 'Lea');
+      expect(body['child_strikes_5'], '2');
+    });
+
+    testWidgets('ohne Kind erscheint eine Meldung, nichts wird gesendet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/strike');
+      await enter(tester, 'strike-leader', 'Flo');
+      await tapSave(tester);
+      expect(find.text('Bitte mindestens ein Kind erfassen.'), findsOneWidget);
+      expect(env.where('/api/strikes'), isEmpty);
+    });
+
+    testWidgets('unvollständige Kinderzeilen werden am Feld markiert', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/strike');
+      await enter(tester, 'strike-leader', 'Flo');
+      await enter(tester, 'strike-name-1', 'Max'); // Anzahl fehlt
+      await enter(tester, 'strike-count-2', '2'); // Name fehlt
+      await tapSave(tester);
+      expect(find.text('Bitte Anzahl (0–3) angeben.'), findsOneWidget);
+      expect(find.text('Bitte Namen angeben.'), findsOneWidget);
+      expect(find.text('Bitte prüfe die markierten Felder.'), findsOneWidget);
+      expect(env.where('/api/strikes'), isEmpty);
+    });
 
     testWidgets(
       'speichert Strikes, zeigt Alarm und wechselt zur Erfolgsseite',
@@ -275,6 +322,8 @@ void main() {
       final env = TestEnv(strikeStatus: 500);
       await env.pumpApp(tester, initialLocation: '/strike');
       await enter(tester, 'strike-leader', 'Flo');
+      await enter(tester, 'strike-name-1', 'Max');
+      await enter(tester, 'strike-count-1', '1');
       await tapSave(tester);
       await tester.pumpAndSettle();
       expect(find.text('Fehler beim Speichern: Boom'), findsOneWidget);
