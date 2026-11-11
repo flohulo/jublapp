@@ -3,7 +3,7 @@ description: "JUBL(A)PP – Reporting-Tool für Jubla Wald/ZH"
 publish_to: 'none'
 
 # Wird von update-version.js aus package.json übernommen.
-version: 0.11.2+1102 # x-release-please-version
+version: 0.13.0+1300 # x-release-please-version
 
 environment:
   sdk: ^3.12.0
@@ -21,6 +21,7 @@ dependencies:
   provider: ^6.1.5
   shared_preferences: ^2.5.3
   url_launcher: ^6.3.2
+  webview_flutter: ^4.13.0
   image_picker: ^1.2.0
   font_awesome_flutter: ^11.0.0
 
@@ -29,6 +30,7 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^6.0.0
   flutter_launcher_icons: ^0.14.4
+  msix: ^3.18.0
 
 flutter:
   uses-material-design: true
@@ -48,3 +50,17 @@ flutter_launcher_icons:
     generate: true
     image_path: "assets/icon/icon.png"
     icon_size: 256
+
+# Windows-Installer (MSIX), gebaut in .github/workflows/app-build.yml. Version und
+# Zertifikat (inkl. Publisher) kommen dort per Kommandozeile bzw. aus dem Zertifikat.
+msix_config:
+  display_name: JUBL(A)PP
+  publisher_display_name: Jubla Wald ZH
+  identity_name: ch.jubla.waldzh.jublapp
+  description: Reporting-Tool der Jubla Wald ZH
+  logo_path: assets/icon/icon.png
+  capabilities: internetClient
+  languages: de-ch, fr-ch, it-ch, en-us
+  output_name: JUBLAPP
+  output_path: build
+  install_certificate: false

@@ -80,11 +80,36 @@ class WeatherService {
     'current':
         'temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,precipitation',
     'hourly': 'temperature_2m,weather_code',
+    // Die App zeigt ab der aktuellen Stunde 24 Stunden: weniger Daten laden.
+    'forecast_hours': '25',
     'daily': 'weather_code,temperature_2m_max,temperature_2m_min,rain_sum',
     'timezone': 'Europe/Zurich',
   });
 
-  Future<WeatherData> fetch() async {
+  static const Duration _cacheDuration = Duration(minutes: 10);
+
+  WeatherData? _cached;
+  DateTime? _cachedAt;
+
+  /// Liefert die Wetterdaten; erneutes Öffnen der Seite innerhalb von
+  /// 10 Minuten nutzt den Zwischenspeicher (kein Netzwerkaufruf). [force]
+  /// (manuelles Neuladen) umgeht ihn.
+  Future<WeatherData> fetch({bool force = false}) async {
+    final cached = _cached;
+    final at = _cachedAt;
+    if (!force &&
+        cached != null &&
+        at != null &&
+        DateTime.now().difference(at) < _cacheDuration) {
+      return cached;
+    }
+    final data = await _load();
+    _cached = data;
+    _cachedAt = DateTime.now();
+    return data;
+  }
+
+  Future<WeatherData> _load() async {
     final http.Response response;
     try {
       response = await _client.get(_url).timeout(const Duration(seconds: 20));

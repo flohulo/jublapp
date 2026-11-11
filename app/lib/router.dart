@@ -41,6 +41,15 @@ class Routes {
     feedback,
   ];
 
+  /// Query-Parameter mit der Seite, zu der nach dem Login zurückgekehrt wird.
+  static const fromParam = 'from';
+
+  /// Ziel nach dem Login: nur bekannte App-Seiten, sonst die Übersicht.
+  static String returnTarget(String? from) {
+    if (from == null || from == login || !all.contains(from)) return overview;
+    return from;
+  }
+
   /// Alte PWA-Adressen (`/pages/ereignis`, `/pages/links.html`,
   /// `/index.html`, `/erfolg.html` …) auf die neuen Routen abbilden, damit
   /// Lesezeichen, installierte PWAs und Handbuch-Links weiter funktionieren.
@@ -54,19 +63,34 @@ class Routes {
   }
 }
 
-GoRouter createRouter(AuthService auth, {String? initialLocation}) {
+GoRouter createRouter(
+  AuthService auth, {
+  String? initialLocation,
+  GlobalKey<NavigatorState>? navigatorKey,
+}) {
   // Per push() geöffnete Seiten erscheinen auch in der Browser-Adresse
   // (Deep-Links, Zurück-Taste, Reload).
   GoRouter.optionURLReflectsImperativeAPIs = true;
   return GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: initialLocation,
     refreshListenable: auth,
     redirect: (context, state) {
       final path = state.uri.path;
       final normalized = Routes.normalize(path);
       if (normalized != path) return normalized;
-      if (path == Routes.login) return auth.loggedIn ? Routes.overview : null;
-      if (!auth.loggedIn) return Routes.login;
+      if (path == Routes.login) {
+        return auth.loggedIn
+            ? Routes.returnTarget(state.uri.queryParameters[Routes.fromParam])
+            : null;
+      }
+      if (!auth.loggedIn) {
+        // Gewünschte Seite merken, damit man nach dem Login dort landet.
+        return Uri(
+          path: Routes.login,
+          queryParameters: {Routes.fromParam: path},
+        ).toString();
+      }
       return null;
     },
     errorBuilder: (context, state) => const SizedBox.shrink(),

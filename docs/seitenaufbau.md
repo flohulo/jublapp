@@ -1,6 +1,6 @@
 # Aufbau und Bedienung der App
 
-Die JUBL(A)PP ist für die Bedienung auf dem Smartphone ausgelegt. Die meisten Seiten folgen demselben Grundprinzip: Eine Kopfzeile zeigt, wo du bist und welche Aktionen verfügbar sind; darunter findest du Formulare oder direkt anwählbare Bereiche.
+Die JUBL(A)PP ist für die Bedienung auf dem Smartphone ausgelegt und passt sich auf dem Computer an. Die meisten Seiten folgen demselben Grundprinzip: Eine Kopfzeile zeigt, wo du bist und welche Aktionen verfügbar sind; darunter findest du Formulare oder direkt anwählbare Bereiche.
 
 ## Navigation
 
@@ -10,6 +10,18 @@ Der typische Weg zu einer Funktion ist:
 2. Wähle auf der **Übersicht** den Bereich **Gruppenstunde**, **Links** oder **Lager**.
 3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike** oder **Ereignis melden**.
 4. Nutze das **X** in der Kopfzeile, um zur vorherigen Bereichsseite zurückzukehren.
+
+Unten auf der **Übersicht** steht dezent in Grau die installierte App-Version mit der Build-Nummer, zum Beispiel _Version 0.12.0 (Build 1200)_. Nenne sie bei Fehlermeldungen, damit wir die Version eindeutig erkennen.
+
+## Ansicht auf dem Computer
+
+Auf breiten Fenstern (ab 900 Pixel Breite) erscheint links eine rote Seitenleiste. Sie enthält:
+
+- die Bereiche **Übersicht**, **Gruppenstunde**, **Links** und **Lager**; der aktuelle Bereich ist hervorgehoben,
+- die Sprachwahl,
+- **Abmelden**.
+
+Der Inhalt steht rechts daneben in einer breiteren Spalte, Kacheln werden zu dritt nebeneinander gezeigt. Auf dem Smartphone und in schmalen Fenstern bleibt alles wie gewohnt, mit Sprachwahl in der Kopfzeile.
 
 ## Die wichtigsten Seitenelemente
 
@@ -47,3 +59,12 @@ Nach dem Absenden zeigt die App an, ob die Übermittlung erfolgreich war oder ob
 - [Strike-Verwaltung](strike.md)
 - [Ereignis melden](ereignis.md)
 - [Links, Notfallnummern und Kontakte](links.md)
+
+## Update-Hinweis
+
+Beim Öffnen prüft die App im Hintergrund, ob es eine neuere Version gibt. Ist das der Fall, erscheint unten ein Hinweis mit der neuen Versionsnummer:
+
+- Im **Browser** lädt **Neu laden** die aktuelle Version.
+- In der **Android- und Windows-App** öffnet **Herunterladen** die Seite mit dem neuesten Release.
+
+Mit **Später** blendest du den Hinweis aus; er erscheint erst wieder, wenn eine noch neuere Version erscheint. Ohne Internetverbindung bleibt der Hinweis aus.

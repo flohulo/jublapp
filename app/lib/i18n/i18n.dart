@@ -30,11 +30,17 @@ class I18n extends ChangeNotifier {
     AssetBundle? bundle,
   }) async {
     final assets = bundle ?? rootBundle;
+    // Alle Sprachdateien parallel laden: kürzerer App-Start.
+    final loaded = await Future.wait([
+      for (final code in supported)
+        assets.loadString('assets/locales/$code.json'),
+    ]);
     final translations = <String, Map<String, String>>{};
-    for (final code in supported) {
-      final raw = await assets.loadString('assets/locales/$code.json');
-      final decoded = jsonDecode(raw) as Map<String, dynamic>;
-      translations[code] = decoded.map((k, v) => MapEntry(k, v.toString()));
+    for (var i = 0; i < supported.length; i++) {
+      final decoded = jsonDecode(loaded[i]) as Map<String, dynamic>;
+      translations[supported[i]] = decoded.map(
+        (k, v) => MapEntry(k, v.toString()),
+      );
     }
     final lang = detectLanguage(
       stored: prefs?.getString(storageKey),

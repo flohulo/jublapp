@@ -6,12 +6,17 @@ import 'package:provider/provider.dart';
 import 'i18n/i18n.dart';
 import 'router.dart';
 import 'services/auth_service.dart';
+import 'services/update_service.dart';
 import 'theme.dart';
+import 'widgets/update_banner.dart';
 
 class JublaApp extends StatefulWidget {
-  const JublaApp({super.key, this.initialLocation});
+  const JublaApp({super.key, this.initialLocation, this.navigatorKey});
 
   final String? initialLocation;
+
+  /// Root-Navigator; wird auch vom `UrlOpener` für Seiten in der App genutzt.
+  final GlobalKey<NavigatorState>? navigatorKey;
 
   @override
   State<JublaApp> createState() => _JublaAppState();
@@ -21,7 +26,15 @@ class _JublaAppState extends State<JublaApp> {
   late final GoRouter _router = createRouter(
     context.read<AuthService>(),
     initialLocation: widget.initialLocation,
+    navigatorKey: widget.navigatorKey,
   );
+
+  @override
+  void initState() {
+    super.initState();
+    // Läuft im Hintergrund; das Banner erscheint erst, wenn ein Update da ist.
+    context.read<UpdateService>().check();
+  }
 
   @override
   void dispose() {
@@ -44,6 +57,7 @@ class _JublaAppState extends State<JublaApp> {
         GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: _router,
+      builder: (context, child) => UpdateBannerHost(child: child),
     );
   }
 }

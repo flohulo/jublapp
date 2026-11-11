@@ -22,6 +22,7 @@
   "uebersicht.card_gruppenstunde": "Gruppenstunde",
   "uebersicht.card_links": "Links",
   "uebersicht.card_lager": "Lager",
+  "uebersicht.version": "Version {version} (Build {build})",
   "gruppenstunde.title": "Gruppenstunde",
   "gruppenstunde.card_strike": "Strike",
   "gruppenstunde.card_ereignis": "Ereignis melden",
@@ -176,5 +177,10 @@
   "lang.de": "Deutsch",
   "lang.fr": "Français",
   "lang.it": "Italiano",
-  "lang.en": "English"
+  "lang.en": "English",
+  "lang.label": "Sprache",
+  "update.available": "Neue Version {version} verfügbar.",
+  "update.reload": "Neu laden",
+  "update.download": "Herunterladen",
+  "update.later": "Später"
 }

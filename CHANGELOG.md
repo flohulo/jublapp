@@ -1,5 +1,40 @@
 # Changelog
 
+## [0.13.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.12.0...jublapp-v0.13.0) (2026-11-11)
+
+
+### Features
+
+* automatische update-prüfung beim app-start ergänzen ([#74](https://github.com/flohulo/jublapp/issues/74)) ([b43d0e8](https://github.com/flohulo/jublapp/commit/b43d0e8914559a0142f6ce0459f940ec70051686))
+* version und build-nummer auf der übersicht anzeigen ([#78](https://github.com/flohulo/jublapp/issues/78)) ([375d13f](https://github.com/flohulo/jublapp/commit/375d13f1a2386e7dbdcc4471b5dc256d57f7b5af))
+* webseiten-links in der app öffnen ([#64](https://github.com/flohulo/jublapp/issues/64)) ([7fe9fe0](https://github.com/flohulo/jublapp/commit/7fe9fe058f4ab9279b5d3bc6bfea72493cb586f8))
+* windows-installer als msix bauen und im release anhängen ([#71](https://github.com/flohulo/jublapp/issues/71)) ([b11359f](https://github.com/flohulo/jublapp/commit/b11359fe52b6178549aa19de1a3ef589fbd9d208))
+
+
+### Bug Fixes
+
+* gorouterstate im login vor dem await lesen ([#72](https://github.com/flohulo/jublapp/issues/72)) ([1deff2b](https://github.com/flohulo/jublapp/commit/1deff2bae9662ee5fe7261596f8434562c09ff73))
+
+
+### Performance Improvements
+
+* app-start und wetter beschleunigen ([#79](https://github.com/flohulo/jublapp/issues/79)) ([80f4b13](https://github.com/flohulo/jublapp/commit/80f4b13bd54ff98c556fb4fab306af27e3c24ee3))
+
+## [0.12.0](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.11.2...jubla-reporting-v0.12.0) (2026-11-10)
+
+
+### Features
+
+* abmelden mit bestätigungsdialog absichern ([#65](https://github.com/flohulo/jublapp/issues/65)) ([3a93a1e](https://github.com/flohulo/jublapp/commit/3a93a1e46670d3a9d1d420870efb63a6baffcea8))
+* computer-ansicht mit seitenleiste ergänzen ([#67](https://github.com/flohulo/jublapp/issues/67)) ([60f64ff](https://github.com/flohulo/jublapp/commit/60f64ff8db41f6c1cca7ecb8c70973b6c5552557))
+* nach dem login zur gewünschten seite zurückkehren ([#70](https://github.com/flohulo/jublapp/issues/70)) ([6909406](https://github.com/flohulo/jublapp/commit/690940620ef531684b69e9dd850d7297754efb3a))
+* sprachwechsel als kompaktes menü in der kopfzeile ([#66](https://github.com/flohulo/jublapp/issues/66)) ([e216151](https://github.com/flohulo/jublapp/commit/e216151ddc6b157e9463fbbce03e7e252d829cfe))
+
+
+### Performance Improvements
+
+* android-apk pro cpu-architektur bauen ([#68](https://github.com/flohulo/jublapp/issues/68)) ([4818de4](https://github.com/flohulo/jublapp/commit/4818de4e7f52c02041aaeb15bcf74e2563696b39))
+
 ## [0.11.2](https://github.com/flohulo/jublapp/compare/jubla-reporting-v0.11.1...jubla-reporting-v0.11.2) (2026-11-09)
 
 

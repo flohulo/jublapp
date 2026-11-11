@@ -1,6 +1,6 @@
 {
-  "name": "jubla-reporting",
-  "version": "0.11.2",
+  "name": "jublapp",
+  "version": "0.13.0",
   "description": "Jubla Wald ZH – Reporting Tool",
   "scripts": {
     "dev": "npm run build:web && netlify dev",

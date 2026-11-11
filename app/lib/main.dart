@@ -13,6 +13,7 @@ import 'services/auth_service.dart';
 import 'services/error_reporter.dart';
 import 'services/forms_service.dart';
 import 'services/platform_services.dart';
+import 'services/update_service.dart';
 import 'services/weather_service.dart';
 
 Future<void> main() async {
@@ -32,6 +33,7 @@ Future<void> main() async {
     return true;
   };
 
+  final navigatorKey = GlobalKey<NavigatorState>();
   final api = ApiClient(baseUrl: AppConfig.baseUrl);
   final auth = AuthService(api, prefs, reporter);
 
@@ -45,10 +47,11 @@ Future<void> main() async {
         forms: FormsService(api),
         config: ConfigService(api),
         weather: WeatherService(),
-        opener: const DefaultUrlOpener(),
+        update: UpdateService(prefs: prefs),
+        opener: DefaultUrlOpener(navigatorKey: navigatorKey),
         photos: ImagePickerPhotoPicker(),
       ),
-      child: const JublaApp(),
+      child: JublaApp(navigatorKey: navigatorKey),
     ),
   );
 }
@@ -62,6 +65,7 @@ List<SingleChildWidget> appProviders({
   required FormsService forms,
   required ConfigService config,
   required WeatherService weather,
+  required UpdateService update,
   required UrlOpener opener,
   required PhotoPicker photos,
 }) => [
@@ -72,6 +76,7 @@ List<SingleChildWidget> appProviders({
   Provider<FormsService>.value(value: forms),
   Provider<ConfigService>.value(value: config),
   Provider<WeatherService>.value(value: weather),
+  ChangeNotifierProvider<UpdateService>.value(value: update),
   Provider<UrlOpener>.value(value: opener),
   Provider<PhotoPicker>.value(value: photos),
 ];

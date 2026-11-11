@@ -2,7 +2,7 @@ name: Release
 
 # release-please pflegt den Release-PR (Changelog + Version in package.json);
 # ein Folgeschritt ergänzt dort die Build-Nummer in der pubspec.
-# Wird dieser gemergt, entsteht ein Entwurf-Release; danach werden APK, EXE und
+# Wird dieser gemergt, entsteht ein Entwurf-Release; danach werden APK, EXE-ZIP, MSIX-Installer und
 # Web-ZIP gebaut, angehängt und der Release veröffentlicht. Die Webseite selbst
 # deployt Netlify bei jedem Push auf main.
 on:
@@ -88,6 +88,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/release-notes-footer.md
+          sparse-checkout-cone-mode: false
+
       - uses: actions/download-artifact@v8
         with:
           path: artifacts
@@ -97,9 +102,19 @@ jobs:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           TAG: ${{ needs.release-please.outputs.tag_name }}
         run: |
-          gh release upload "$TAG" \
-            artifacts/android-apk/JUBLAPP-*.apk \
-            artifacts/windows-exe/JUBLAPP-windows.zip \
-            artifacts/web/JUBLAPP-web.zip \
-            --clobber --repo "$GITHUB_REPOSITORY"
+          # Anleitung (Installation und Nutzung) unter den Changelog hängen.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > notes.md
+          cat .github/release-notes-footer.md >> notes.md
+          gh release edit "$TAG" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+          files=(
+            artifacts/android-apk/JUBLAPP-*.apk
+            artifacts/windows-exe/JUBLAPP-windows.zip
+            artifacts/windows-msix/JUBLAPP.msix
+            artifacts/web/JUBLAPP-web.zip
+          )
+          # Das öffentliche Zertifikat gibt es nur, wenn die CI mit festem Zertifikat signiert hat.
+          if [ -f artifacts/windows-msix/JUBLAPP.cer ]; then
+            files+=(artifacts/windows-msix/JUBLAPP.cer)
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"

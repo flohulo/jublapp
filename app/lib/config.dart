@@ -8,6 +8,7 @@ class AppConfig {
   AppConfig._();
 
   static const String version = appVersion;
+  static const String buildNumber = appBuildNumber;
 
   /// Produktiv-Deployment, gegen das die native App (Android/Windows) spricht.
   static const String productionUrl =
@@ -40,6 +41,12 @@ class AppConfig {
   /// Changelog (von release-please gepflegt).
   static const String changelogUrl =
       'https://github.com/flohulo/jublapp/blob/main/CHANGELOG.md';
+
+  /// Neuestes Release (APK und Windows-ZIP hängen daran).
+  static const String latestReleaseUrl =
+      'https://github.com/flohulo/jublapp/releases/latest';
+  static const String latestReleaseApiUrl =
+      'https://api.github.com/repos/flohulo/jublapp/releases/latest';
 
   /// Padlet des Lagers (Einbettungs-Adresse).
   static const String padletUrl =
