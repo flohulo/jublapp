@@ -34,10 +34,12 @@
   <title>JUBL(A)PP</title>
   <link rel="manifest" href="manifest.json">
 
-  <!-- Blendet das Netlify-Badge aus, falls Netlify es in die Seite einfügt. -->
+  <!-- Blendet das "Powered by Netlify"-Badge (Button #nl-badge) und dessen
+       Infokarte (#nl-card) aus, die Netlify in die Seite einfügt. -->
   <style>
-    #netlify-deploy-badge,
-    .netlify-badge {
+    #nl-badge,
+    .nl-badge,
+    #nl-card {
       display: none !important;
     }
   </style>
