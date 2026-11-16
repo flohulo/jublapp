@@ -2,8 +2,9 @@ name: App bauen (APK, EXE, Installer, Web)
 
 # Baut alle Plattformen. Wird vom Release-Workflow aufgerufen, kann von Hand
 # gestartet werden und läuft bei Änderungen an der App in Pull Requests.
-# In Pull Requests werden nur Android und Web gebaut (Windows kostet doppelte
-# Minuten), Artefakte werden dort nur einen Tag aufbewahrt.
+# In Pull Requests wird nur Android gebaut: Windows kostet doppelte Minuten und
+# Web baut Netlify bereits als Deploy-Vorschau. Artefakte werden dort nur einen
+# Tag aufbewahrt.
 on:
   workflow_dispatch:
   workflow_call:
@@ -147,6 +148,7 @@ jobs:
           if-no-files-found: error
 
   web:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
