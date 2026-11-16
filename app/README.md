@@ -55,7 +55,7 @@ Administratorrechte und kein Zertifikat. Weil er nicht signiert ist, zeigt Windo
 beim ersten Start eine Warnung ("Weitere Informationen", "Trotzdem ausführen").
 
 Das Skript liegt in `windows/installer/jublapp.iss`; die CI baut den Installer nach dem
-Windows-Build (`.github/workflows/app-build.yml`). Lokal unter Windows mit installiertem
+Windows-Build (`.github/workflows/app-build.yml`). Windows wird nur bei Release und manuellem Start gebaut, nicht in Pull Requests (spart Actions-Minuten). Lokal unter Windows mit installiertem
 [Inno Setup](https://jrsoftware.org/isinfo.php):
 
 ```powershell

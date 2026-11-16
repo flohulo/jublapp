@@ -2,6 +2,8 @@ name: App bauen (APK, EXE, Installer, Web)
 
 # Baut alle Plattformen. Wird vom Release-Workflow aufgerufen, kann von Hand
 # gestartet werden und läuft bei Änderungen an der App in Pull Requests.
+# In Pull Requests werden nur Android und Web gebaut (Windows kostet doppelte
+# Minuten), Artefakte werden dort nur einen Tag aufbewahrt.
 on:
   workflow_dispatch:
   workflow_call:
@@ -15,6 +17,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: app-build-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   FLUTTER_VERSION: "3.47.9"
@@ -77,10 +83,12 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
           name: android-apk
           path: JUBLAPP-*.apk
 
   windows:
+    if: github.event_name != 'pull_request'
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -111,6 +119,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
           name: windows-exe
           path: JUBLAPP-windows.zip
 
@@ -132,6 +141,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
           name: windows-installer
           path: installer-out/JUBLAPP-Setup.exe
           if-no-files-found: error
@@ -160,5 +170,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
+          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
           name: web
           path: JUBLAPP-web.zip
