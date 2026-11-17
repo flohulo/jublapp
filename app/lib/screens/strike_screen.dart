@@ -14,7 +14,8 @@ import '../services/error_reporter.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
-/// Strike-Verwaltung: erfasst bis zu 4 Kinder mit 0–3 Strikes und sendet sie
+/// Strike-Verwaltung: erfasst Kinder (zu Beginn 4, per + bis [_maxKids]) mit
+/// 0–3 Strikes und sendet sie
 /// an `/api/strikes` (Sheet, Ausschluss-Mail, Muster-Erkennung).
 class StrikeScreen extends StatefulWidget {
   const StrikeScreen({super.key});
@@ -24,12 +25,15 @@ class StrikeScreen extends StatefulWidget {
 }
 
 class _StrikeScreenState extends State<StrikeScreen> {
-  static const _kidCount = 4;
+  static const _initialKids = 4;
+  static const _maxKids = 20; // gleiche Grenze wie backend/functions/strikes.js
 
   final _date = TextEditingController(text: formatDate(DateTime.now()));
   final _leader = TextEditingController();
-  final _names = List.generate(_kidCount, (_) => TextEditingController());
-  final _strikes = List.generate(_kidCount, (_) => TextEditingController());
+  final _names = List.generate(_initialKids, (_) => TextEditingController());
+  final _strikes = List.generate(_initialKids, (_) => TextEditingController());
+  final _nameErrors = List<String?>.filled(_initialKids, null, growable: true);
+  final _countErrors = List<String?>.filled(_initialKids, null, growable: true);
 
   bool _busy = false;
   String _status = '';
@@ -44,6 +48,16 @@ class _StrikeScreenState extends State<StrikeScreen> {
       c.dispose();
     }
     super.dispose();
+  }
+
+  void _addKid() {
+    if (_names.length >= _maxKids) return;
+    setState(() {
+      _names.add(TextEditingController());
+      _strikes.add(TextEditingController());
+      _nameErrors.add(null);
+      _countErrors.add(null);
+    });
   }
 
   void _setStatus(String message, {bool error = false, bool success = false}) {
@@ -64,6 +78,40 @@ class _StrikeScreenState extends State<StrikeScreen> {
     if (picked != null) _date.text = formatDate(picked);
   }
 
+  /// Prüft die Kinderzeilen. Gibt `true` zurück, wenn alles stimmig ist;
+  /// sonst stehen die Fehler inline an den Feldern.
+  bool _validateKids(I18n i18n) {
+    var hasKid = false;
+    var valid = true;
+    final nameErrors = List<String?>.filled(_names.length, null);
+    final countErrors = List<String?>.filled(_names.length, null);
+    for (var i = 0; i < _names.length; i++) {
+      final hasName = _names[i].text.trim().isNotEmpty;
+      final hasCount = _strikes[i].text.isNotEmpty;
+      if (hasName) hasKid = true;
+      if (hasCount && !hasName) {
+        nameErrors[i] = i18n.t('strike.error_name_missing');
+        valid = false;
+      } else if (hasName && !hasCount) {
+        countErrors[i] = i18n.t('strike.error_count_missing');
+        valid = false;
+      }
+    }
+    setState(() {
+      for (var i = 0; i < _names.length; i++) {
+        _nameErrors[i] = nameErrors[i];
+        _countErrors[i] = countErrors[i];
+      }
+    });
+    if (!valid) {
+      _setStatus(i18n.t('strike.error_check_fields'), error: true);
+    } else if (!hasKid) {
+      _setStatus(i18n.t('strike.error_no_child'), error: true);
+      return false;
+    }
+    return valid;
+  }
+
   Future<void> _submit() async {
     if (_busy) return;
     final i18n = context.read<I18n>();
@@ -72,9 +120,10 @@ class _StrikeScreenState extends State<StrikeScreen> {
     final router = GoRouter.of(context);
 
     if (_leader.text.trim().isEmpty) {
-      _setStatus(i18n.t('strike.error_no_leader'));
+      _setStatus(i18n.t('strike.error_no_leader'), error: true);
       return;
     }
+    if (!_validateKids(i18n)) return;
 
     setState(() => _busy = true);
     _setStatus(i18n.t('strike.saving'));
@@ -83,8 +132,8 @@ class _StrikeScreenState extends State<StrikeScreen> {
     final payload = <String, Object?>{
       'datetime': _date.text,
       'leiterName': _leader.text,
-      for (var i = 0; i < _kidCount; i++) ...{
-        'child_name_${i + 1}': _names[i].text,
+      for (var i = 0; i < _names.length; i++) ...{
+        'child_name_${i + 1}': _names[i].text.trim(),
         'child_strikes_${i + 1}': _strikes[i].text,
       },
     };
@@ -160,28 +209,56 @@ class _StrikeScreenState extends State<StrikeScreen> {
               hint: context.t('strike.label_name_placeholder'),
             ),
           ),
-          for (var i = 0; i < _kidCount; i++) ...[
-            FormGroup(
-              label: context.t('strike.label_child_name', {'n': i + 1}),
-              child: JublaTextField(
-                fieldKey: Key('strike-name-${i + 1}'),
-                controller: _names[i],
+          for (var i = 0; i < _names.length; i++)
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                border: Border.all(color: const Color(0xFFE0E0E0)),
               ),
-            ),
-            FormGroup(
-              label: context.t('strike.label_strike_count'),
-              child: JublaTextField(
-                fieldKey: Key('strike-count-${i + 1}'),
-                controller: _strikes[i],
-                keyboardType: TextInputType.number,
-                hint: '0',
-                inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp('[0-3]')),
-                  LengthLimitingTextInputFormatter(1),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: FormGroup(
+                      label: context.t('strike.label_child_name', {'n': i + 1}),
+                      child: JublaTextField(
+                        fieldKey: Key('strike-name-${i + 1}'),
+                        controller: _names[i],
+                        errorText: _nameErrors[i],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  SizedBox(
+                    width: 110,
+                    child: FormGroup(
+                      label: context.t('strike.label_strike_count'),
+                      child: JublaTextField(
+                        fieldKey: Key('strike-count-${i + 1}'),
+                        controller: _strikes[i],
+                        keyboardType: TextInputType.number,
+                        hint: '0',
+                        errorText: _countErrors[i],
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp('[0-3]')),
+                          LengthLimitingTextInputFormatter(1),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
-          ],
+          if (_names.length < _maxKids)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                key: const Key('strike-add-child'),
+                onPressed: _addKid,
+                icon: const FaIcon(FontAwesomeIcons.plus, size: 16),
+                label: Text(context.t('strike.add_child')),
+              ),
+            ),
           StatusMessage(
             _status,
             isError: _statusIsError,

@@ -19,7 +19,7 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag. Sie läuft
 
 | Funktion              | Wofür                                                |
 | --------------------- | ---------------------------------------------------- |
-| **Strike**            | Strikes für bis zu vier Kinder erfassen              |
+| **Strike**            | Strikes für mehrere Kinder erfassen              |
 | **Ereignis melden**   | Unfälle, Konflikte und Sachschäden dokumentieren     |
 | **Wetter**            | Wetter für die Gruppenstunde im Blick                |
 | **Links**             | Notfallnummern, Jubla-Webseiten und Kontakte         |
