@@ -28,6 +28,8 @@ Lager legst du an und schaltest du auf einer versteckten Verwaltungsseite auf:
 
 Die Padlet-Adresse muss eine https-Adresse von `padlet.com` sein. Für die Einbettung im Web brauchst du die Einbettungs-Adresse des Padlets (`https://padlet.com/embed/…`), die Padlet unter **Teilen**, **Einbetten** anzeigt. Die Anmeldung gilt nur für die offene Seite und läuft nach etwa einer Stunde ab; die App fragt dann erneut nach den Zugangsdaten.
 
+Passwort setzen oder zurücksetzen: Der Link in der Einladungs- oder Zurücksetzen-Mail von Netlify öffnet die Seite `passwort.html` mit dem Netlify-Dialog. Dort vergibst du dein neues Passwort. Danach meldest du dich wie oben beschrieben in der App an.
+
 ### Einrichtung (einmalig, für die technische Betreuung)
 
 - **Netlify DB:** Mit `netlify db init` die Datenbank an der Site anlegen. Netlify setzt dabei `NETLIFY_DATABASE_URL`; die Tabelle `lager` legt das Backend beim ersten Zugriff selbst an.
