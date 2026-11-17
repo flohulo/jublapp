@@ -43,6 +43,16 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <!--
+    Links aus Netlify-Identity-Mails (Einladung, Passwort zurücksetzen) tragen
+    das Token im Fragment der Startseite. Die App kennt es nicht, daher geht es
+    zur Seite passwort.html, die das Identity-Widget enthält.
+  -->
+  <script>
+    if (/^#(recovery|invite|confirmation|email_change)_token=/.test(location.hash)) {
+      location.replace('/passwort.html' + location.hash);
+    }
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

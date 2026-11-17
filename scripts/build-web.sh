@@ -20,4 +20,6 @@ mkdir -p dist
 cp -R app/build/web/. dist/
 # Netlify erkennt die Formulare (Ereignis, Feedback) an dieser Datei.
 cp web-extras/forms.html dist/forms.html
+# Zwischenseite für Netlify-Identity-Links (Passwort setzen).
+cp web-extras/passwort.html dist/passwort.html
 echo "Flutter-Web-App nach dist/ gebaut."
