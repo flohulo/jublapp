@@ -16,18 +16,24 @@ Anfragen zum Datenschutz richtest du an diese Adresse.
 
 ## Wer die App nutzt
 
-Die App ist für Leitende der Schar gedacht. Der Zugang ist mit einem gemeinsamen PIN geschützt. Eine Registrierung oder persönliche Benutzerkonten gibt es nicht.
+Die App ist für Leitende der Schar gedacht. Der Zugang ist mit einem gemeinsamen PIN geschützt.
 
 ## Welche Daten verarbeitet werden
 
 ### Anmeldung
 
-- Du gibst den PIN ein. Bei Erfolg setzt der Server ein Cookie (`auth`), das 3 Tage gültig ist. Es enthält keinen Namen, sondern nur einen aus dem PIN berechneten Wert.
+- Du gibst den PIN ein. Bei Erfolg setzt der Server ein Cookie (`auth`), das 3 Tage gültig ist. Es enthält eine zufällige Sitzungskennung, die Ablaufzeit und eine Signatur, aber weder deinen Namen noch den PIN.
 - Um das Erraten des PIN zu erschweren, zählt der Server falsche Eingaben pro Absender. Dafür wird nur ein **Hash der IP-Adresse** gespeichert, nie die Adresse selbst. Der Zähler gilt 15 Minuten.
 
 ### Strikes
 
-Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **Namen der Kinder** und die Anzahl Strikes. Die Angaben werden in einer Google-Tabelle der Schar gespeichert. Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen, und schickt dazu E-Mails an die Scharleitung. Darin stehen Kindernamen und Strikes.
+Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **Namen der Kinder** und die Anzahl Strikes. Die Angaben werden mit Zeitstempel, App-Version und dem Vermerk, ob ein Ausschluss folgt (ab 3 Strikes), in einer Google-Tabelle der Schar gespeichert.
+
+Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen. Erkennt er eine Auffälligkeit, speichert er sie in der Tabelle „Alarme“ mit Datum, Kindername, Anzahl Strikes, Grund und deinem Namen. Zu Ausschlüssen und Auffälligkeiten schickt er E-Mails an die Scharleitung. Darin stehen Kindernamen und Strikes.
+
+### Monatlicher Export
+
+Am ersten Tag jedes Monats erstellt der Server ein PDF mit den Einträgen des Vormonats und schickt es per E-Mail an die Scharleitung. Es enthält die Strikes und Alarme mit Kindernamen sowie die Einträge aus der Tabelle „Reporting“ (Hauptleitung, Kinder, Dynamik, Bemerkungen).
 
 Diese Angaben betreffen Kinder. Sie dürfen nur für die Gruppenstunden der Schar verwendet werden.
 
@@ -47,7 +53,9 @@ Die Wetter-Seite fragt die Prognose für Wald/ZH direkt bei Open-Meteo (`api.ope
 
 ### Lager
 
-Im Browser ist das Padlet der Schar in die Seite eingebettet. Dabei verbindet sich dein Browser mit Padlet, und es gelten die Datenschutzbestimmungen von Padlet. In der Android- und Windows-App öffnet ein Button das Padlet im Browser.
+Jedes Lager hat ein eigenes Padlet. Name und Padlet-Adresse der Lager speichert der Server in einer Datenbank bei Netlify (Netlify DB); Personendaten sind darin nicht enthalten.
+
+Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet es sich in einer Ansicht innerhalb der App, in der Windows-App im Browser. In allen Fällen verbindet sich dein Gerät mit Padlet, und es gelten die Datenschutzbestimmungen von Padlet.
 
 ### Links
 
@@ -56,6 +64,12 @@ Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in
 ### Update-Prüfung
 
 Beim Start prüft die App, ob eine neuere Version verfügbar ist. Im Browser liest sie dazu die Datei `version.json` von unserem eigenen Hosting. In der Android- und Windows-App fragt sie das neueste Release bei GitHub (`api.github.com`) ab. Dabei werden keine Personendaten der App übermittelt; GitHub sieht technisch bedingt die IP-Adresse. Wenn du ein Update mit **Später** wegklickst, merkt sich die App das nur auf deinem Gerät.
+
+### Auf deinem Gerät gespeichert
+
+- In der Android- und Windows-App wird das Sitzungstoken lokal gespeichert, damit du angemeldet bleibst. Beim Abmelden wird es gelöscht.
+- Im Browser merkt sich die App nur, ob du angemeldet bist; das Cookie selbst ist für die App nicht lesbar.
+- Die gewählte Sprache bleibt ebenfalls nur auf deinem Gerät.
 
 ### Fehlerberichte
 
@@ -67,8 +81,8 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
-| Netlify | Hosting, Funktionen, Formulare, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
-| Google (Sheets, Drive, Gmail) | Speicherung der Strikes, Versand von E-Mails an die Scharleitung | Strike-Einträge, E-Mail-Inhalte |
+| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
+| Google (Sheets, Gmail) | Speicherung der Strikes und Alarme, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
 | GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |
@@ -80,7 +94,7 @@ Einige dieser Anbieter haben ihren Sitz oder ihre Server ausserhalb der Schweiz,
 
 - Cookie: 3 Tage oder bis zum Abmelden.
 - Zähler gegen PIN-Raten: 15 Minuten.
-- Strikes, Ereignisse und Feedback: `[Aufbewahrungsdauer festlegen, z. B. bis Ende des Scharjahres plus x Monate]`. Danach sollten die Einträge in der Google-Tabelle, in Netlify Forms und im Drive gelöscht werden.
+- Strikes, Alarme, Ereignisse und Feedback: `[Aufbewahrungsdauer festlegen, z. B. bis Ende des Scharjahres plus x Monate]`. Danach sollten die Einträge in der Google-Tabelle und in Netlify Forms gelöscht werden. Monatsexporte liegen zusätzlich im Postfach der Scharleitung und sollten nach derselben Frist gelöscht werden.
 
 ## Deine Rechte
 
