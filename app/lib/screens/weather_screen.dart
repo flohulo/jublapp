@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../i18n/i18n.dart';
 import '../router.dart';
+import '../services/api_client.dart';
 import '../services/error_reporter.dart';
 import '../services/platform_services.dart';
 import '../services/weather_service.dart';
@@ -85,7 +86,11 @@ class _WeatherScreenState extends State<WeatherScreen> {
       setState(() => _data = data);
     } catch (e) {
       debugPrint('Wetter konnte nicht geladen werden: $e');
-      reporter.reportSubmissionFailure('wetter', e);
+      // Netzwerkfehler und Zeitüberschreitungen (kein HTTP-Status) sind bei
+      // mobilem Empfang normal und werden nicht gemeldet.
+      if (!(e is ApiException && e.statusCode == null)) {
+        reporter.reportSubmissionFailure('wetter', e);
+      }
       if (mounted) setState(() => _failed = true);
     } finally {
       if (mounted) setState(() => _loading = false);
