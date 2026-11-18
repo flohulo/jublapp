@@ -34,6 +34,7 @@ class _LagerScreenState extends State<LagerScreen> {
   String? _errorCode;
   Lager? _selected;
   int _titleTaps = 0;
+  bool _adminOpen = false;
   DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
 
   @override
@@ -89,12 +90,20 @@ class _LagerScreenState extends State<LagerScreen> {
     if (_titleTaps < _tapsNeeded) return;
     _titleTaps = 0;
 
-    final service = context.read<LagerService>();
-    if (!service.isAdmin) {
-      final ok = await showAdminLoginDialog(context);
-      if (ok != true || !mounted) return;
+    // Das eingebettete Padlet (iframe) liegt im Web über dem Flutter-Bereich und
+    // fängt Tipp- und Fokus-Ereignisse ab, sodass der Dialog nicht bedienbar ist.
+    // Deshalb ausblenden, solange Dialog oder Verwaltung offen sind.
+    setState(() => _adminOpen = true);
+    try {
+      final service = context.read<LagerService>();
+      if (!service.isAdmin) {
+        final ok = await showAdminLoginDialog(context);
+        if (ok != true || !mounted) return;
+      }
+      await context.push(Routes.lagerAdmin);
+    } finally {
+      if (mounted) setState(() => _adminOpen = false);
     }
-    await context.push(Routes.lagerAdmin);
   }
 
   bool get _canGoBackToList =>
@@ -117,7 +126,11 @@ class _LagerScreenState extends State<LagerScreen> {
       onTitleTap: _onTitleTap,
       fillBody: showEmbed,
       padBody: !showEmbed,
-      body: showEmbed ? buildEmbed(_selected!.padletUrl) : _buildList(context),
+      body: showEmbed
+          ? (_adminOpen
+                ? const SizedBox.expand()
+                : buildEmbed(_selected!.padletUrl))
+          : _buildList(context),
     );
   }
 
