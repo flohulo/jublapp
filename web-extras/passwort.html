@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Passwort setzen - JUBL(A)PP</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 2rem 1rem;
+        text-align: center;
+        color: #222;
+      }
+      a {
+        color: #a62429;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Zwischenseite für Netlify-Identity-Links (Einladung, Passwort
+      zurücksetzen). Die Flutter-App kennt diese Links nicht; app/web/index.html
+      leitet Adressen mit #recovery_token, #invite_token usw. hierher um. Das
+      Identity-Widget liest das Token aus dem Fragment und zeigt den Dialog
+      zum Setzen des Passworts.
+    -->
+    <h1>Passwort setzen</h1>
+    <p id="status">Der Dialog wird geladen.</p>
+    <p><a href="/">Zurück zur JUBL(A)PP</a></p>
+    <script src="https://unpkg.com/netlify-identity-widget@1.9.2/build/netlify-identity-widget.js"></script>
+    <script>
+      (function () {
+        var status = document.getElementById("status");
+        if (!window.netlifyIdentity) {
+          status.textContent =
+            "Der Dialog konnte nicht geladen werden. Bitte versuche es später noch einmal.";
+          return;
+        }
+        status.textContent = "";
+        // Nach erfolgreicher Anmeldung oder Schliessen zurück in die App.
+        window.netlifyIdentity.on("login", function () {
+          window.netlifyIdentity.close();
+        });
+        window.netlifyIdentity.on("close", function () {
+          status.textContent = "Fertig. Du kannst jetzt zur App zurückkehren.";
+        });
+      })();
+    </script>
+  </body>
+</html>

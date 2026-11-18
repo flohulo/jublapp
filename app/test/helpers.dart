@@ -13,6 +13,7 @@ import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/auth_service.dart';
 import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
+import 'package:jublapp/services/lager_service.dart';
 import 'package:jublapp/services/platform_services.dart';
 import 'package:jublapp/services/update_service.dart';
 import 'package:jublapp/services/weather_service.dart';
@@ -109,7 +110,25 @@ class TestEnv {
     this.weatherFails = false,
     this.loginRateLimited = false,
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
-  });
+    this.lagerFails = false,
+    this.identityPassword = 'geheim',
+    List<Map<String, Object?>>? lager,
+  }) : lager =
+           lager ??
+           [
+             {
+               'id': 1,
+               'name': 'Sola 26',
+               'padletUrl': 'https://padlet.com/embed/sola',
+               'aktiv': true,
+             },
+             {
+               'id': 2,
+               'name': 'Pfila 26',
+               'padletUrl': 'https://padlet.com/embed/pfila',
+               'aktiv': false,
+             },
+           ];
 
   final String pin;
   final String token;
@@ -119,6 +138,13 @@ class TestEnv {
   String scharEmail;
   bool weatherFails;
   bool loginRateLimited;
+
+  /// Lager in der gefälschten Datenbank (inkl. nicht aufgeschalteter).
+  List<Map<String, Object?>> lager;
+  bool lagerFails;
+
+  /// Passwort des Identity-Nutzers `admin@example.ch`.
+  String identityPassword;
 
   /// Tag des neuesten GitHub-Releases (Standard: älter als die App, kein Update).
   String latestReleaseTag;
@@ -200,6 +226,19 @@ class TestEnv {
           200,
           headers: json,
         );
+      case '/.netlify/identity/token':
+        final form = Uri.splitQueryString(body);
+        if (form['username'] == 'admin@example.ch' &&
+            form['password'] == identityPassword) {
+          return http.Response(
+            '{"access_token":"jwt-admin","token_type":"bearer"}',
+            200,
+            headers: json,
+          );
+        }
+        return http.Response('{"error":"invalid_grant"}', 400, headers: json);
+      case '/api/lager':
+        return _handleLager(request, body, json);
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -213,6 +252,61 @@ class TestEnv {
         );
     }
     return http.Response('not found', 404);
+  }
+
+  http.Response _handleLager(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    if (lagerFails) {
+      return http.Response(
+        '{"error":"x","code":"TestFehler"}',
+        503,
+        headers: json,
+      );
+    }
+    final isAdmin = request.headers['Authorization'] == 'Bearer jwt-admin';
+    final all = request.url.queryParameters['all'] == '1';
+    final id = int.tryParse(request.url.queryParameters['id'] ?? '');
+    if (request.method == 'GET' && !all) {
+      return http.Response(
+        jsonEncode({
+          'ok': true,
+          'lager': [
+            for (final l in lager)
+              if (l['aktiv'] == true) l,
+          ],
+        }),
+        200,
+        headers: json,
+      );
+    }
+    if (!isAdmin) return http.Response('{"error":"x"}', 401, headers: json);
+    final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    switch (request.method) {
+      case 'GET':
+        return http.Response(
+          jsonEncode({'ok': true, 'lager': lager}),
+          200,
+          headers: json,
+        );
+      case 'POST':
+        if (!(data['padletUrl'] as String).startsWith('https://padlet.com/')) {
+          return http.Response(
+            '{"error":"invalid_url"}',
+            400,
+            headers: json,
+          );
+        }
+        lager.add({'id': lager.length + 10, ...data});
+      case 'PUT':
+        final row = lager.firstWhere((l) => l['id'] == id);
+        row.addAll(Map<String, Object?>.from(data));
+      case 'DELETE':
+        lager.removeWhere((l) => l['id'] == id);
+    }
+    return http.Response('{"ok":true}', 200, headers: json);
   }
 
   Future<void> pumpApp(
@@ -265,6 +359,7 @@ class TestEnv {
           reporter: reporter,
           forms: FormsService(api),
           config: ConfigService(api),
+          lager: LagerService(api),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,

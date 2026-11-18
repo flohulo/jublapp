@@ -20,6 +20,7 @@ class PageScaffold extends StatelessWidget {
     this.leadingTooltip,
     this.onLeading,
     this.action,
+    this.onTitleTap,
     this.showLangSwitcher = true,
     this.padBody = false,
     this.fillBody = false,
@@ -32,6 +33,9 @@ class PageScaffold extends StatelessWidget {
   final String? leadingTooltip;
   final VoidCallback? onLeading;
   final Widget? action;
+
+  /// Wird bei jedem Tipp auf den Titel aufgerufen (z. B. versteckter Zugang).
+  final VoidCallback? onTitleTap;
   final bool showLangSwitcher;
   final bool padBody;
 
@@ -58,6 +62,7 @@ class PageScaffold extends StatelessWidget {
             leadingTooltip: leadingTooltip,
             onLeading: onLeading,
             action: action,
+            onTitleTap: onTitleTap,
             // In der Computer-Ansicht steckt die Sprachwahl in der Seitenleiste.
             showLangSwitcher: showLangSwitcher && !wide,
           ),
@@ -125,6 +130,7 @@ class _Header extends StatelessWidget {
     this.leadingTooltip,
     this.onLeading,
     this.action,
+    this.onTitleTap,
     this.showLangSwitcher = true,
   });
 
@@ -133,6 +139,7 @@ class _Header extends StatelessWidget {
   final String? leadingTooltip;
   final VoidCallback? onLeading;
   final Widget? action;
+  final VoidCallback? onTitleTap;
   final bool showLangSwitcher;
 
   /// Breite des Sprachmenüs; links wird gleich viel Platz freigehalten,
@@ -171,13 +178,18 @@ class _Header extends StatelessWidget {
                         ),
                 ),
                 Expanded(
-                  child: Text(
-                    'JUBL(A)PP\n$title',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14,
-                      height: 1.3,
+                  child: GestureDetector(
+                    key: const Key('page-title'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: onTitleTap,
+                    child: Text(
+                      'JUBL(A)PP\n$title',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 14,
+                        height: 1.3,
+                      ),
                     ),
                   ),
                 ),

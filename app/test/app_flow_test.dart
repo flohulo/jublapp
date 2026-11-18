@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:jublapp/config.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
 import 'package:jublapp/screens/strike_screen.dart';
@@ -595,20 +594,138 @@ void main() {
   });
 
   group('Lager', () {
-    testWidgets('Übersicht-Karte öffnet die Lager-Seite, Button öffnet Padlet', (
+    Future<void> tapTitle(WidgetTester tester, int times) async {
+      for (var i = 0; i < times; i++) {
+        await tester.tap(find.byKey(const Key('page-title')));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('zeigt nur aufgeschaltete Lager, Tipp öffnet das Padlet', (
       tester,
     ) async {
       final env = TestEnv();
       await env.pumpApp(tester);
       await tester.tap(find.text('Lager'));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('lager-open')), findsOneWidget);
-      await tester.tap(find.byKey(const Key('lager-open')));
+      expect(find.byKey(const Key('lager-item-1')), findsOneWidget);
+      expect(find.text('Sola 26'), findsOneWidget);
+      expect(find.text('Pfila 26'), findsNothing);
+      await tester.tap(find.byKey(const Key('lager-item-1')));
       await tester.pumpAndSettle();
-      expect(env.opener.opened.single.toString(), AppConfig.padletUrl);
+      expect(
+        env.opener.opened.single.toString(),
+        'https://padlet.com/embed/sola',
+      );
       await tester.tap(find.byTooltip('Schliessen'));
       await tester.pumpAndSettle();
       expect(find.text('Gruppenstunde'), findsOneWidget);
+    });
+
+    testWidgets('ohne aufgeschaltetes Lager erscheint ein Hinweis', (
+      tester,
+    ) async {
+      final env = TestEnv(lager: []);
+      await env.pumpApp(tester, initialLocation: '/lager');
+      expect(find.byKey(const Key('lager-empty')), findsOneWidget);
+    });
+
+    testWidgets('Ladefehler lässt sich erneut versuchen', (tester) async {
+      final env = TestEnv()..lagerFails = true;
+      await env.pumpApp(tester, initialLocation: '/lager');
+      expect(find.byKey(const Key('lager-retry')), findsOneWidget);
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
+      env.lagerFails = false;
+      await tester.tap(find.byKey(const Key('lager-retry')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('lager-item-1')), findsOneWidget);
+    });
+
+    testWidgets('weniger als fünf Tipps auf den Titel tun nichts', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/lager');
+      await tapTitle(tester, 4);
+      expect(find.byKey(const Key('admin-login-dialog')), findsNothing);
+    });
+
+    testWidgets('fünf Tipps öffnen die Admin-Anmeldung, falsches Passwort', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/lager');
+      await tapTitle(tester, 5);
+      expect(find.byKey(const Key('admin-login-dialog')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(find.byKey(const Key('admin-password')), 'falsch');
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('admin-login-error')), findsOneWidget);
+      expect(find.byKey(const Key('lager-add')), findsNothing);
+    });
+
+    testWidgets('Admin schaltet Lager auf, legt an und löscht', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/lager');
+      await tapTitle(tester, 5);
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(
+        find.byKey(const Key('admin-password')),
+        'geheim',
+      );
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+      // Verwaltung zeigt auch nicht aufgeschaltete Lager.
+      expect(find.byKey(const Key('lager-row-2')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('lager-switch-2')));
+      await tester.pumpAndSettle();
+      expect(env.lager.last['aktiv'], true);
+      final put = env.where('/api/lager').lastWhere((r) => r.method == 'PUT');
+      expect(put.headers['Authorization'], 'Bearer jwt-admin');
+      expect(put.json, {'aktiv': true});
+
+      await tester.tap(find.byKey(const Key('lager-add')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('lager-name')), 'Hela 27');
+      await tester.enterText(
+        find.byKey(const Key('lager-url')),
+        'https://evil.example/x',
+      );
+      await tester.tap(find.byKey(const Key('lager-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('lager-form-error')), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('lager-url')),
+        'https://padlet.com/embed/hela',
+      );
+      await tester.tap(find.byKey(const Key('lager-save')));
+      await tester.pumpAndSettle();
+      expect(env.lager.map((l) => l['name']), contains('Hela 27'));
+
+      await tester.tap(find.byKey(const Key('lager-delete-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('lager-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(env.lager.map((l) => l['id']), isNot(contains(1)));
+
+      // Abmelden führt zur Lager-Seite, die ihre Liste neu vom Server lädt:
+      // Lager 2 ist jetzt aufgeschaltet, Lager 1 gelöscht.
+      final before = env.where('/api/lager').length;
+      await tester.ensureVisible(find.byKey(const Key('admin-logout')));
+      await tester.tap(find.byKey(const Key('admin-logout')));
+      await tester.pumpAndSettle();
+      expect(env.where('/api/lager').length, greaterThan(before));
+      expect(find.byKey(const Key('lager-item-2')), findsOneWidget);
+      expect(find.byKey(const Key('lager-item-1')), findsNothing);
     });
   });
 

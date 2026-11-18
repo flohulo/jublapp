@@ -23,7 +23,7 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag. Sie läuft
 | **Ereignis melden**   | Unfälle, Konflikte und Sachschäden dokumentieren     |
 | **Wetter**            | Wetter für die Gruppenstunde im Blick                |
 | **Links**             | Notfallnummern, Jubla-Webseiten und Kontakte         |
-| **Lager**             | Padlet der Schar fürs Lager, im Web eingebettet      |
+| **Lager**             | Padlet pro Lager, per Datenbank aufgeschaltet        |
 | **Feedback**          | Fehler melden und Ideen einreichen, direkt in der App |
 
 Die Anleitungen für Leitende stehen im Handbuch (Quelltext in [`docs/`](docs/index.md)). Es wird beim Deploy unter `dist/handbuch` veröffentlicht.
@@ -45,6 +45,7 @@ flowchart LR
 | `backend/functions/`      | Netlify Functions (API-Endpunkte)                   |
 | `backend/edge-functions/` | Auth-Prüfung vor allen Daten-Endpunkten             |
 | `web-extras/forms.html`   | Formular-Deklaration für Netlify Forms              |
+| `web-extras/passwort.html` | Zwischenseite für Netlify-Identity-Links (Passwort setzen) |
 | `app/assets/locales/`     | Übersetzungen (Deutsch, Französisch, Italienisch, Englisch) |
 | `docs/`                   | Handbuch (MkDocs)                                   |
 

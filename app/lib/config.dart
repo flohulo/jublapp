@@ -48,10 +48,6 @@ class AppConfig {
   static const String latestReleaseApiUrl =
       'https://api.github.com/repos/flohulo/jublapp/releases/latest';
 
-  /// Padlet des Lagers (Einbettungs-Adresse).
-  static const String padletUrl =
-      'https://padlet.com/embed/s024ubhxblf5j103t2p9';
-
   /// Wetter-Standort (Wald/ZH).
   static const double weatherLat = 47.2753;
   static const double weatherLon = 8.9168;
