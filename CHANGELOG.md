@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.14.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.13.0...jublapp-v0.14.0) (2026-11-18)
+
+
+### Features
+
+* lager mit eigenem padlet pro lager und verwaltung per identity ([#86](https://github.com/flohulo/jublapp/issues/86)) ([a1711d9](https://github.com/flohulo/jublapp/commit/a1711d9f46e1d98f56aa23740954e231a5bea781))
+* strike-formular überarbeiten ([#85](https://github.com/flohulo/jublapp/issues/85)) ([409d5eb](https://github.com/flohulo/jublapp/commit/409d5eb0fe0f725d92a00ecceb70e7bdc9c03222))
+* windows-installer mit inno setup statt msix bauen ([#80](https://github.com/flohulo/jublapp/issues/80)) ([9a4d060](https://github.com/flohulo/jublapp/commit/9a4d060e2f5a461ad95273b650e03fca35d5f374))
+
+
+### Bug Fixes
+
+* **deps:** update all non-major dependencies ([#89](https://github.com/flohulo/jublapp/issues/89)) ([6a86878](https://github.com/flohulo/jublapp/commit/6a868784b4592a088ab340817c39085b2a65ba11))
+* icons für übersicht und sprache im web darstellen ([#84](https://github.com/flohulo/jublapp/issues/84)) ([472417e](https://github.com/flohulo/jublapp/commit/472417e398e395d39afb85e946c6788ac8750189))
+* login-zähler ohne strong consistency lesen ([#82](https://github.com/flohulo/jublapp/issues/82)) ([662833b](https://github.com/flohulo/jublapp/commit/662833b2abe9f6594113b3187d6cae886ca899d5))
+* netlify-badge auf der web-app ausblenden ([#87](https://github.com/flohulo/jublapp/issues/87)) ([d7da015](https://github.com/flohulo/jublapp/commit/d7da015040982f928527163a36815664517933f6))
+* netlify-badge mit den richtigen selektoren ausblenden ([#88](https://github.com/flohulo/jublapp/issues/88)) ([cc90b35](https://github.com/flohulo/jublapp/commit/cc90b35fe6afa72841e372b21bb1cdad5ac6cdfe))
+
 ## [0.13.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.12.0...jublapp-v0.13.0) (2026-11-11)
 
 
