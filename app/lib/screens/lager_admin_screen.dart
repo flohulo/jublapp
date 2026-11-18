@@ -33,8 +33,18 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
     } else {
       // Direktaufruf ohne Admin-Anmeldung: zurück zur Lager-Seite.
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.go(Routes.lager);
+        if (mounted) _close();
       });
+    }
+  }
+
+  /// Zurück zur Lager-Seite. Per pop, damit diese nach der Verwaltung ihre Liste
+  /// neu vom Server lädt; ohne Seite darunter (Direktaufruf) per go.
+  void _close() {
+    if (context.canPop()) {
+      context.pop();
+    } else {
+      context.go(Routes.lager);
     }
   }
 
@@ -56,7 +66,7 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
         _toast('lager.admin_session_expired');
         final ok = await showAdminLoginDialog(context);
         if (ok != true || !mounted) {
-          if (mounted) context.go(Routes.lager);
+          if (mounted) _close();
           return false;
         }
       } on ApiException catch (e) {
@@ -156,7 +166,7 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
     return PageScaffold(
       title: context.t('lager.admin_title'),
       leadingTooltip: context.t('common.close'),
-      onLeading: () => context.go(Routes.lager),
+      onLeading: _close,
       padBody: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -229,7 +239,7 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
             key: const Key('admin-logout'),
             onPressed: () {
               context.read<LagerService>().adminLogout();
-              context.go(Routes.lager);
+              _close();
             },
             child: Text(context.t('lager.admin_logout')),
           ),

@@ -716,6 +716,16 @@ void main() {
       await tester.tap(find.byKey(const Key('lager-delete-confirm')));
       await tester.pumpAndSettle();
       expect(env.lager.map((l) => l['id']), isNot(contains(1)));
+
+      // Abmelden führt zur Lager-Seite, die ihre Liste neu vom Server lädt:
+      // Lager 2 ist jetzt aufgeschaltet, Lager 1 gelöscht.
+      final before = env.where('/api/lager').length;
+      await tester.ensureVisible(find.byKey(const Key('admin-logout')));
+      await tester.tap(find.byKey(const Key('admin-logout')));
+      await tester.pumpAndSettle();
+      expect(env.where('/api/lager').length, greaterThan(before));
+      expect(find.byKey(const Key('lager-item-2')), findsOneWidget);
+      expect(find.byKey(const Key('lager-item-1')), findsNothing);
     });
   });
 

@@ -46,6 +46,7 @@ class _LagerScreenState extends State<LagerScreen> {
   Future<void> _load() async {
     setState(() {
       _lager = null;
+      _selected = null;
       _failed = false;
       _errorCode = null;
     });
@@ -55,7 +56,7 @@ class _LagerScreenState extends State<LagerScreen> {
       setState(() {
         _lager = lager;
         // Mit nur einem Lager im Web gleich dessen Padlet zeigen.
-        if (lager.length == 1 && embedSupported) _selected = lager.single;
+        _selected = lager.length == 1 && embedSupported ? lager.single : null;
       });
     } catch (e) {
       if (!mounted) return;
@@ -101,6 +102,8 @@ class _LagerScreenState extends State<LagerScreen> {
         if (ok != true || !mounted) return;
       }
       await context.push(Routes.lagerAdmin);
+      // Änderungen aus der Verwaltung gleich sehen: Liste neu vom Server holen.
+      if (mounted) await _load();
     } finally {
       if (mounted) setState(() => _adminOpen = false);
     }
