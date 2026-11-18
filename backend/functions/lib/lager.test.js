@@ -113,7 +113,7 @@ test("Postgres-Fehlercode hat Vorrang vor dem Namen", async () => {
   assert.equal(JSON.parse(res.body).code, "42501");
 });
 
-test("Store legt die Tabelle einmal an und bildet Zeilen ab", async () => {
+test("Store bildet Zeilen ab und legt keine Tabellen zur Laufzeit an", async () => {
   const queries = [];
   const sql = async (strings, ...values) => {
     queries.push(strings.join("?"));
@@ -124,7 +124,7 @@ test("Store legt die Tabelle einmal an und bildet Zeilen ab", async () => {
   const created = await store.create({ name: "A", padletUrl: "u", aktiv: true });
   assert.deepEqual(created, { id: 3, name: "A", padletUrl: "u", aktiv: true });
   await store.list({ onlyActive: true });
-  assert.equal(queries.filter((q) => /CREATE TABLE/.test(q)).length, 1);
+  assert.equal(queries.filter((q) => /CREATE TABLE/.test(q)).length, 0);
   assert.equal(await store.update(5, { name: "B" }), null);
   assert.equal(await store.remove(5), false);
 });

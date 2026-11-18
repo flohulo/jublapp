@@ -1,7 +1,8 @@
 "use strict";
 
 // Lager mit je eigenem Padlet. Die Daten liegen in Netlify DB (Postgres),
-// Zugriff über den tagged-template-Client `sql` von @netlify/database.
+// Zugriff über den tagged-template-Client `sql` von @netlify/database; das
+// Schema kommt aus netlify/database/migrations/.
 
 const MAX_NAME_LENGTH = 80;
 const MAX_URL_LENGTH = 300;
@@ -63,31 +64,14 @@ function toLager(row) {
   };
 }
 
-/** @param sql  tagged-template-Funktion (getDatabase().sql); `await sql`...`` liefert die Zeilen */
+/**
+ * @param sql  tagged-template-Funktion (getDatabase().sql); `await sql`...``
+ *             liefert die Zeilen. Die Tabelle `lager` legt die Migration
+ *             netlify/database/migrations/20261118120000_create_lager.sql an.
+ */
 function createLagerStore(sql) {
-  let ready = null;
-  const ensureTable = () => {
-    if (!ready) {
-      ready = (async () => {
-        await sql`
-          CREATE TABLE IF NOT EXISTS lager (
-            id SERIAL PRIMARY KEY,
-            name TEXT NOT NULL,
-            padlet_url TEXT NOT NULL,
-            aktiv BOOLEAN NOT NULL DEFAULT FALSE,
-            erstellt TIMESTAMPTZ NOT NULL DEFAULT NOW()
-          )`;
-      })().catch((e) => {
-        ready = null;
-        throw e;
-      });
-    }
-    return ready;
-  };
-
   return {
     async list({ onlyActive }) {
-      await ensureTable();
       const rows = onlyActive
         ? await sql`SELECT id, name, padlet_url, aktiv FROM lager WHERE aktiv ORDER BY name, id`
         : await sql`SELECT id, name, padlet_url, aktiv FROM lager ORDER BY aktiv DESC, name, id`;
@@ -95,7 +79,6 @@ function createLagerStore(sql) {
     },
 
     async create({ name, padletUrl, aktiv }) {
-      await ensureTable();
       const rows = await sql`
         INSERT INTO lager (name, padlet_url, aktiv)
         VALUES (${name}, ${padletUrl}, ${aktiv})
@@ -105,7 +88,6 @@ function createLagerStore(sql) {
 
     /** Nur übergebene Felder ändern; null, wenn es das Lager nicht gibt. */
     async update(id, { name, padletUrl, aktiv }) {
-      await ensureTable();
       const rows = await sql`
         UPDATE lager SET
           name = COALESCE(${name ?? null}, name),
@@ -117,7 +99,6 @@ function createLagerStore(sql) {
     },
 
     async remove(id) {
-      await ensureTable();
       const rows = await sql`DELETE FROM lager WHERE id = ${id} RETURNING id`;
       return rows.length > 0;
     },
