@@ -6,7 +6,7 @@
 // Netlify-Identity-Anmeldung: lager.mjs prüft das JWT im Authorization-Header
 // gegen den Identity-Endpunkt und legt den Nutzer in context.clientContext.user ab.
 const { corsHeaders } = require("./cors");
-const { createLagerStore, validateLager } = require("./lager-store");
+const { validateLager } = require("./lager-store");
 
 function respond(statusCode, body, headers) {
   return { statusCode, headers, body: JSON.stringify(body) };
@@ -17,18 +17,8 @@ function parseId(event) {
   return /^\d{1,9}$/.test(raw || "") ? Number(raw) : null;
 }
 
-// Pro Funktionsinstanz einmal anlegen (Verbindung und Tabellenprüfung wiederverwenden).
-let sharedStore = null;
-function defaultStore() {
-  if (!sharedStore) {
-    const { getDatabase } = require("@netlify/database");
-    sharedStore = createLagerStore(getDatabase().sql);
-  }
-  return sharedStore;
-}
-
 /** Handler-Fabrik, damit Tests einen Store einsetzen können. */
-function createHandler(getStore = defaultStore) {
+function createHandler(getStore) {
   return async (event, context) => {
     const headers = corsHeaders({
       "Content-Type": "application/json",
@@ -112,4 +102,4 @@ async function run(headers, action, getStore) {
   }
 }
 
-module.exports = { createHandler, defaultStore };
+module.exports = { createHandler };

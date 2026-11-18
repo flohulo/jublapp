@@ -4,7 +4,20 @@
 //
 // Die Logik steckt in lib/lager-handler.js. Diese Datei übersetzt zwischen
 // Request/Response und dem Handler und prüft die Identity-Anmeldung.
+//
+// Wichtig: @netlify/database muss statisch importiert werden. Netlify liefert
+// Pakete nur mit, wenn es sie im Quelltext findet; ein require() innerhalb einer
+// Funktion wurde nicht erkannt (Fehler MODULE_NOT_FOUND).
+import { getDatabase } from "@netlify/database";
 import lagerHandler from "./lib/lager-handler.js";
+import lagerStore from "./lib/lager-store.js";
+
+// Pro Funktionsinstanz einmal anlegen (Verbindung wiederverwenden).
+let sharedStore = null;
+function defaultStore() {
+  if (!sharedStore) sharedStore = lagerStore.createLagerStore(getDatabase().sql);
+  return sharedStore;
+}
 
 /**
  * Gibt den Identity-Nutzer zum Bearer-Token zurück, sonst null. Das Token wird
@@ -26,7 +39,7 @@ async function identityUser(req, fetchImpl) {
 }
 
 /** Fabrik, damit Tests Store und fetch einsetzen können. */
-export function createFunction(getStore, fetchImpl = fetch) {
+export function createFunction(getStore = defaultStore, fetchImpl = fetch) {
   const handler = lagerHandler.createHandler(getStore);
   return async (req) => {
     const url = new URL(req.url);
