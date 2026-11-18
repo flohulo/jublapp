@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createLagerStore, validateLager } = require("./lager-store");
-const { createHandler } = require("../lager");
+const { createHandler } = require("./lager-handler");
 
 const good = { name: " Sola 26 ", padletUrl: "https://padlet.com/embed/abc123", aktiv: true };
 
@@ -127,4 +127,55 @@ test("Store bildet Zeilen ab und legt keine Tabellen zur Laufzeit an", async () 
   assert.equal(queries.filter((q) => /CREATE TABLE/.test(q)).length, 0);
   assert.equal(await store.update(5, { name: "B" }), null);
   assert.equal(await store.remove(5), false);
+});
+
+// --- Funktion im neuen Format (lager.mjs) ---
+
+async function makeFunction(store, fetchImpl) {
+  const { createFunction } = await import("../lager.mjs");
+  return createFunction(() => store, fetchImpl);
+}
+
+const identityOk = async (url, init) => {
+  assert.equal(String(url), "https://site.test/.netlify/identity/user");
+  return init.headers.Authorization === "Bearer gut"
+    ? new Response(JSON.stringify({ email: "a@b.ch" }), { status: 200 })
+    : new Response("{}", { status: 401 });
+};
+const call = (fn, path, init) => fn(new Request(`https://site.test${path}`, init));
+
+test("lager.mjs: ohne Token nur aktive Lager, mit gültigem Token alle", async () => {
+  const store = fakeStore();
+  const fn = await makeFunction(store, identityOk);
+  assert.equal((await call(fn, "/api/lager")).status, 200);
+  assert.deepEqual(store.calls.at(-1), ["list", { onlyActive: true }]);
+  assert.equal((await call(fn, "/api/lager?all=1")).status, 401);
+  const res = await call(fn, "/api/lager?all=1", { headers: { Authorization: "Bearer gut" } });
+  assert.equal(res.status, 200);
+  assert.deepEqual(store.calls.at(-1), ["list", { onlyActive: false }]);
+  assert.equal((await res.json()).ok, true);
+});
+
+test("lager.mjs: ungültiges Token und Fehler beim Prüfen ergeben 401", async () => {
+  const fn = await makeFunction(fakeStore(), identityOk);
+  const bad = await call(fn, "/api/lager?all=1", { headers: { Authorization: "Bearer schlecht" } });
+  assert.equal(bad.status, 401);
+  const failing = await makeFunction(fakeStore(), async () => {
+    throw new Error("offline");
+  });
+  const res = await call(failing, "/api/lager?all=1", { headers: { Authorization: "Bearer gut" } });
+  assert.equal(res.status, 401);
+});
+
+test("lager.mjs: Anlegen und Löschen mit Token", async () => {
+  const store = fakeStore();
+  const fn = await makeFunction(store, identityOk);
+  const auth = { Authorization: "Bearer gut", "Content-Type": "application/json" };
+  const created = await call(fn, "/api/lager", { method: "POST", headers: auth, body: JSON.stringify(good) });
+  assert.equal(created.status, 200);
+  assert.equal(store.calls.at(-1)[0], "create");
+  const removed = await call(fn, "/api/lager?id=1", { method: "DELETE", headers: auth });
+  assert.equal(removed.status, 200);
+  assert.deepEqual(store.calls.at(-1), ["remove", 1]);
+  assert.equal((await call(fn, "/api/lager?id=1", { method: "DELETE" })).status, 401);
 });

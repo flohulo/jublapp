@@ -1,12 +1,12 @@
 "use strict";
 
-// Lager-Verwaltung. Die Lesezugriffe (aktive Lager) stehen jedem angemeldeten
+// Logik der Lager-Verwaltung (Funktion: backend/functions/lager.mjs). Die Lesezugriffe (aktive Lager) stehen jedem angemeldeten
 // App-Nutzer offen (PIN-Login, geprüft von der Edge Function). Anlegen, Ändern
 // und Löschen sowie die Liste aller Lager verlangen zusätzlich eine
-// Netlify-Identity-Anmeldung: Netlify prüft das JWT im Authorization-Header und
-// legt den Nutzer in context.clientContext.user ab.
-const { corsHeaders } = require("./lib/cors");
-const { createLagerStore, validateLager } = require("./lib/lager-store");
+// Netlify-Identity-Anmeldung: lager.mjs prüft das JWT im Authorization-Header
+// gegen den Identity-Endpunkt und legt den Nutzer in context.clientContext.user ab.
+const { corsHeaders } = require("./cors");
+const { createLagerStore, validateLager } = require("./lager-store");
 
 function respond(statusCode, body, headers) {
   return { statusCode, headers, body: JSON.stringify(body) };
@@ -112,5 +112,4 @@ async function run(headers, action, getStore) {
   }
 }
 
-exports.handler = createHandler();
-exports.createHandler = createHandler;
+module.exports = { createHandler, defaultStore };
