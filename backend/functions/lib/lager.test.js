@@ -129,10 +129,10 @@ test("Store bildet Zeilen ab und legt keine Tabellen zur Laufzeit an", async () 
   assert.equal(await store.remove(5), false);
 });
 
-// --- Funktion im neuen Format (lager.mjs) ---
+// --- Funktion im neuen Format (lager.mjs / lager-function.mjs) ---
 
 async function makeFunction(store, fetchImpl) {
-  const { createFunction } = await import("../lager.mjs");
+  const { createFunction } = await import("./lager-function.mjs");
   return createFunction(() => store, fetchImpl);
 }
 
