@@ -11,8 +11,8 @@
   },
   "dependencies": {
     "@netlify/blobs": "11.1.9",
+    "@netlify/database": "2.0.3",
     "@netlify/functions": "6.1.1",
-    "@netlify/neon": "0.1.2",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",
     "nodemailer": "10.6.0"

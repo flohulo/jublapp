@@ -32,5 +32,5 @@ Passwort setzen oder zurücksetzen: Der Link in der Einladungs- oder Zurücksetz
 
 ### Einrichtung (einmalig, für die technische Betreuung)
 
-- **Netlify DB:** Mit `netlify db init` die Datenbank an der Site anlegen. Netlify setzt dabei `NETLIFY_DATABASE_URL`; die Tabelle `lager` legt das Backend beim ersten Zugriff selbst an.
+- **Netlify Database:** Im Projektordner `npx netlify db init` ausführen, als Stil **Direct SQL** wählen und keine Beispieldaten anlegen. Die Verbindung (`NETLIFY_DB_URL`) setzt Netlify selbst; die Tabelle `lager` legt das Backend beim ersten Zugriff selbst an.
 - **Netlify Identity:** In Netlify unter **Identity** aktivieren und die Admins einladen. Jeder Identity-Nutzer darf Lager verwalten, lade also nur Personen ein, die das dürfen.

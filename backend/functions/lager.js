@@ -17,9 +17,14 @@ function parseId(event) {
   return /^\d{1,9}$/.test(raw || "") ? Number(raw) : null;
 }
 
+// Pro Funktionsinstanz einmal anlegen (Verbindung und Tabellenprüfung wiederverwenden).
+let sharedStore = null;
 function defaultStore() {
-  const { neon } = require("@netlify/neon");
-  return createLagerStore(neon());
+  if (!sharedStore) {
+    const { getDatabase } = require("@netlify/database");
+    sharedStore = createLagerStore(getDatabase().sql);
+  }
+  return sharedStore;
 }
 
 /** Handler-Fabrik, damit Tests einen Store einsetzen können. */

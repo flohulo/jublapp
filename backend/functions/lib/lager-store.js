@@ -1,7 +1,7 @@
 "use strict";
 
 // Lager mit je eigenem Padlet. Die Daten liegen in Netlify DB (Postgres),
-// Zugriff über den tagged-template-Client von @netlify/neon.
+// Zugriff über den tagged-template-Client `sql` von @netlify/database.
 
 const MAX_NAME_LENGTH = 80;
 const MAX_URL_LENGTH = 300;
@@ -63,19 +63,21 @@ function toLager(row) {
   };
 }
 
-/** @param sql  tagged-template-Funktion (neon()) */
+/** @param sql  tagged-template-Funktion (getDatabase().sql); `await sql`...`` liefert die Zeilen */
 function createLagerStore(sql) {
   let ready = null;
   const ensureTable = () => {
     if (!ready) {
-      ready = sql`
-        CREATE TABLE IF NOT EXISTS lager (
-          id SERIAL PRIMARY KEY,
-          name TEXT NOT NULL,
-          padlet_url TEXT NOT NULL,
-          aktiv BOOLEAN NOT NULL DEFAULT FALSE,
-          erstellt TIMESTAMPTZ NOT NULL DEFAULT NOW()
-        )`.catch((e) => {
+      ready = (async () => {
+        await sql`
+          CREATE TABLE IF NOT EXISTS lager (
+            id SERIAL PRIMARY KEY,
+            name TEXT NOT NULL,
+            padlet_url TEXT NOT NULL,
+            aktiv BOOLEAN NOT NULL DEFAULT FALSE,
+            erstellt TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          )`;
+      })().catch((e) => {
         ready = null;
         throw e;
       });
