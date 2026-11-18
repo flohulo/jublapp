@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../i18n/i18n.dart';
 import '../router.dart';
+import '../services/api_client.dart';
 import '../services/lager_service.dart';
 import '../services/platform_services.dart';
 import '../theme.dart';
@@ -30,6 +31,7 @@ class _LagerScreenState extends State<LagerScreen> {
 
   List<Lager>? _lager;
   bool _failed = false;
+  String? _errorCode;
   Lager? _selected;
   int _titleTaps = 0;
   DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
@@ -44,6 +46,7 @@ class _LagerScreenState extends State<LagerScreen> {
     setState(() {
       _lager = null;
       _failed = false;
+      _errorCode = null;
     });
     try {
       final lager = await context.read<LagerService>().loadActive();
@@ -53,8 +56,12 @@ class _LagerScreenState extends State<LagerScreen> {
         // Mit nur einem Lager im Web gleich dessen Padlet zeigen.
         if (lager.length == 1 && embedSupported) _selected = lager.single;
       });
-    } catch (_) {
-      if (mounted) setState(() => _failed = true);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _failed = true;
+        _errorCode = e is ApiException ? e.detail : null;
+      });
     }
   }
 
@@ -119,6 +126,15 @@ class _LagerScreenState extends State<LagerScreen> {
       return Column(
         children: [
           Text(context.t('lager.load_error'), textAlign: TextAlign.center),
+          if (_errorCode != null) ...[
+            const SizedBox(height: 8),
+            SelectableText(
+              context.t('lager.error_code', {'code': _errorCode}),
+              key: const Key('lager-error-code'),
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: AppColors.muted, fontSize: 12),
+            ),
+          ],
           const SizedBox(height: 20),
           FilledButton(
             key: const Key('lager-retry'),

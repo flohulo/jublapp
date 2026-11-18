@@ -15,9 +15,12 @@ class UnauthorizedException implements Exception {
 
 /// Fehlerantwort des Servers oder Netzwerkproblem.
 class ApiException implements Exception {
-  const ApiException(this.message, {this.statusCode});
+  const ApiException(this.message, {this.statusCode, this.detail});
   final String message;
   final int? statusCode;
+
+  /// Zusätzlicher Fehlercode des Servers für die Fehlersuche (falls vorhanden).
+  final String? detail;
   @override
   String toString() => message;
 }

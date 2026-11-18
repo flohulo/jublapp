@@ -146,14 +146,17 @@ class LagerService {
     ];
   }
 
-  /// Fehlercode des Servers (z. B. `invalid_url`) steht in [ApiException.message].
+  /// Fehlercode des Servers (z. B. `invalid_url`) steht in [ApiException.message],
+  /// der technische Code für die Fehlersuche in [ApiException.detail].
   void _ensureOk(int status, List<int> bytes) {
     if (status >= 200 && status < 300) return;
     var code = 'failed';
+    String? detail;
     try {
       final data = jsonDecode(utf8.decode(bytes));
       if (data is Map && data['error'] is String) code = data['error'] as String;
+      if (data is Map && data['code'] is String) detail = data['code'] as String;
     } catch (_) {}
-    throw ApiException(code, statusCode: status);
+    throw ApiException(code, statusCode: status, detail: detail);
   }
 }

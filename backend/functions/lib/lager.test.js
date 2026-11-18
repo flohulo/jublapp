@@ -90,11 +90,27 @@ test("Ungültige Eingaben ergeben 400", async () => {
   assert.equal((await h(req("POST", { body: "{" }), admin)).statusCode, 400);
 });
 
-test("Datenbankfehler ergeben 503", async () => {
+test("Datenbankfehler ergeben 503 mit Fehlercode ohne Meldung", async () => {
   const h = createHandler(() => {
-    throw new Error("keine DB");
+    const e = new Error("postgres://user:geheim@host/db nicht erreichbar");
+    e.name = "MissingDatabaseConnectionError";
+    throw e;
   });
-  assert.equal((await h(req("GET"), {})).statusCode, 503);
+  const res = await h(req("GET"), {});
+  assert.equal(res.statusCode, 503);
+  const body = JSON.parse(res.body);
+  assert.equal(body.code, "MissingDatabaseConnectionError");
+  assert.ok(!res.body.includes("geheim"));
+});
+
+test("Postgres-Fehlercode hat Vorrang vor dem Namen", async () => {
+  const h = createHandler(() => ({
+    list: async () => {
+      throw Object.assign(new Error("denied"), { code: "42501" });
+    },
+  }));
+  const res = await h(req("GET"), {});
+  assert.equal(JSON.parse(res.body).code, "42501");
 });
 
 test("Store legt die Tabelle einmal an und bildet Zeilen ab", async () => {

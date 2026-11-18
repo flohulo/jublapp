@@ -98,6 +98,7 @@
   "lager.empty": "Al momento nessun campo è attivo.",
   "lager.load_error": "Impossibile caricare i campi.",
   "lager.retry": "Riprova",
+  "lager.error_code": "Codice errore: {code}",
   "lager.admin_login_title": "Accesso admin",
   "lager.admin_email": "E-mail",
   "lager.admin_password": "Password",

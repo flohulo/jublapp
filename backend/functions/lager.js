@@ -88,13 +88,27 @@ function createHandler(getStore = defaultStore) {
   };
 }
 
+/**
+ * Kurzer Fehlercode für die Fehlersuche (Postgres-Code oder Fehlername, z. B.
+ * "42501" oder "MissingDatabaseConnectionError"). Bewusst ohne die Meldung,
+ * weil diese Verbindungsdaten enthalten kann.
+ */
+function errorCode(e) {
+  const raw = (e && (e.code || e.name)) || "unknown";
+  return String(raw).replace(/[^A-Za-z0-9_.-]/g, "").slice(0, 60) || "unknown";
+}
+
 async function run(headers, action, getStore) {
   try {
     const result = await action(getStore());
     return result ? respond(200, result, headers) : respond(404, { error: "Not found" }, headers);
   } catch (e) {
     console.error("Lager-Datenbank nicht verfügbar:", e && e.message);
-    return respond(503, { error: "Lager temporarily unavailable" }, headers);
+    return respond(
+      503,
+      { error: "Lager temporarily unavailable", code: errorCode(e) },
+      headers,
+    );
   }
 }
 

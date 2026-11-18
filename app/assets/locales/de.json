@@ -98,6 +98,7 @@
   "lager.empty": "Zurzeit ist kein Lager aufgeschaltet.",
   "lager.load_error": "Die Lager konnten nicht geladen werden.",
   "lager.retry": "Erneut versuchen",
+  "lager.error_code": "Fehlercode: {code}",
   "lager.admin_login_title": "Admin-Anmeldung",
   "lager.admin_email": "E-Mail",
   "lager.admin_password": "Passwort",

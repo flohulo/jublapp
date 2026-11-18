@@ -635,6 +635,7 @@ void main() {
       final env = TestEnv()..lagerFails = true;
       await env.pumpApp(tester, initialLocation: '/lager');
       expect(find.byKey(const Key('lager-retry')), findsOneWidget);
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
       env.lagerFails = false;
       await tester.tap(find.byKey(const Key('lager-retry')));
       await tester.pumpAndSettle();

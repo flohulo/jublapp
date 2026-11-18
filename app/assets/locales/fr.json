@@ -98,6 +98,7 @@
   "lager.empty": "Aucun camp n'est activé pour le moment.",
   "lager.load_error": "Les camps n'ont pas pu être chargés.",
   "lager.retry": "Réessayer",
+  "lager.error_code": "Code d'erreur : {code}",
   "lager.admin_login_title": "Connexion admin",
   "lager.admin_email": "E-mail",
   "lager.admin_password": "Mot de passe",

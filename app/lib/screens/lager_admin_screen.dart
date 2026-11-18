@@ -23,6 +23,7 @@ class LagerAdminScreen extends StatefulWidget {
 class _LagerAdminScreenState extends State<LagerAdminScreen> {
   List<Lager>? _lager;
   bool _failed = false;
+  String? _errorCode;
 
   @override
   void initState() {
@@ -60,6 +61,7 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
         }
       } on ApiException catch (e) {
         if (!mounted) return false;
+        _errorCode = e.detail;
         _toast(switch (e.message) {
           'invalid_name' => 'lager.admin_error_name',
           'invalid_url' => 'lager.admin_error_url',
@@ -75,7 +77,10 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _failed = false);
+    setState(() {
+      _failed = false;
+      _errorCode = null;
+    });
     final service = context.read<LagerService>();
     List<Lager>? result;
     final ok = await _run(() async => result = await service.loadAll());
@@ -166,8 +171,16 @@ class _LagerAdminScreenState extends State<LagerAdminScreen> {
           const SizedBox(height: 12),
           if (!isAdmin)
             const SizedBox.shrink()
-          else if (_failed)
-            Text(context.t('lager.load_error'), textAlign: TextAlign.center)
+          else if (_failed) ...[
+            Text(context.t('lager.load_error'), textAlign: TextAlign.center),
+            if (_errorCode != null)
+              SelectableText(
+                context.t('lager.error_code', {'code': _errorCode}),
+                key: const Key('lager-error-code'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.muted, fontSize: 12),
+              ),
+          ]
           else if (lager == null)
             const Center(child: CircularProgressIndicator())
           else if (lager.isEmpty)

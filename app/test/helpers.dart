@@ -259,7 +259,13 @@ class TestEnv {
     String body,
     Map<String, String> json,
   ) {
-    if (lagerFails) return http.Response('{"error":"x"}', 503, headers: json);
+    if (lagerFails) {
+      return http.Response(
+        '{"error":"x","code":"TestFehler"}',
+        503,
+        headers: json,
+      );
+    }
     final isAdmin = request.headers['Authorization'] == 'Bearer jwt-admin';
     final all = request.url.queryParameters['all'] == '1';
     final id = int.tryParse(request.url.queryParameters['id'] ?? '');
