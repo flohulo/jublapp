@@ -24,6 +24,7 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag. Sie läuft
 | **Wetter**            | Wetter für die Gruppenstunde im Blick                |
 | **Links**             | Notfallnummern, Jubla-Webseiten und Kontakte         |
 | **Lager**             | Padlet pro Lager, per Datenbank aufgeschaltet        |
+| **Spiele**            | Spieledatenbank aus dem Google Sheet, mit Suche, Filter und Swipe |
 | **Feedback**          | Fehler melden und Ideen einreichen, direkt in der App |
 
 Die Anleitungen für Leitende stehen im Handbuch (Quelltext in [`docs/`](docs/index.md)). Es wird beim Deploy unter `dist/handbuch` veröffentlicht.

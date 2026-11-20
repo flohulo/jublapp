@@ -14,6 +14,7 @@ import 'services/error_reporter.dart';
 import 'services/forms_service.dart';
 import 'services/lager_service.dart';
 import 'services/platform_services.dart';
+import 'services/spiele_service.dart';
 import 'services/update_service.dart';
 import 'services/weather_service.dart';
 
@@ -48,6 +49,7 @@ Future<void> main() async {
         forms: FormsService(api),
         config: ConfigService(api),
         lager: LagerService(api),
+        spiele: SpieleService(api),
         weather: WeatherService(),
         update: UpdateService(prefs: prefs),
         opener: DefaultUrlOpener(navigatorKey: navigatorKey),
@@ -67,6 +69,7 @@ List<SingleChildWidget> appProviders({
   required FormsService forms,
   required ConfigService config,
   required LagerService lager,
+  required SpieleService spiele,
   required WeatherService weather,
   required UpdateService update,
   required UrlOpener opener,
@@ -79,6 +82,7 @@ List<SingleChildWidget> appProviders({
   Provider<FormsService>.value(value: forms),
   Provider<ConfigService>.value(value: config),
   Provider<LagerService>.value(value: lager),
+  Provider<SpieleService>.value(value: spiele),
   Provider<WeatherService>.value(value: weather),
   ChangeNotifierProvider<UpdateService>.value(value: update),
   Provider<UrlOpener>.value(value: opener),

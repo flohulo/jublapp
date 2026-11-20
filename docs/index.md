@@ -32,6 +32,10 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
     Das Padlet der Schar für das Lager.
 
+- **[Spiele](spiele.md)**
+
+    Spieledatenbank zum Suchen, Filtern und Durchswipen.
+
 - **[Datenschutz](datenschutz.md)**
 
     Welche Daten die App verarbeitet.

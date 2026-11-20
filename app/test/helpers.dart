@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -15,6 +16,7 @@ import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
 import 'package:jublapp/services/platform_services.dart';
+import 'package:jublapp/services/spiele_service.dart';
 import 'package:jublapp/services/update_service.dart';
 import 'package:jublapp/services/weather_service.dart';
 import 'package:provider/provider.dart';
@@ -98,6 +100,41 @@ final sampleWeather = {
   },
 };
 
+const sampleSpiele = <Map<String, Object?>>[
+  {
+    'id': 2,
+    'name': 'Sitzball',
+    'beschreibung': 'Wer getroffen wird, setzt sich.',
+    'kategorie': 'Ballspiel',
+    'ort': 'drinnen',
+    'kinderMin': 6,
+    'kinderMax': 30,
+    'alterMin': 8,
+    'alterMax': 16,
+    'dauer': 20,
+    'material': '1 Softball',
+  },
+  {
+    'id': 3,
+    'name': 'Fahnenklau',
+    'beschreibung': 'Zwei Teams, zwei Fahnen.',
+    'kategorie': 'Geländespiel',
+    'ort': 'draussen',
+    'kinderMin': 10,
+    'dauer': 60,
+    'material': '2 Fahnen',
+  },
+  {
+    'id': 4,
+    'name': 'Werwolf',
+    'beschreibung': 'Rollenspiel im Kreis.',
+    'kategorie': 'Kreisspiel',
+    'ort': 'beides',
+    'alterMin': 10,
+    'dauer': 30,
+  },
+];
+
 /// Gebündelte Test-Umgebung: gefälschtes Backend + App-Start.
 class TestEnv {
   TestEnv({
@@ -112,8 +149,11 @@ class TestEnv {
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
     this.lagerFails = false,
     this.identityPassword = 'geheim',
+    this.spieleFails = false,
+    List<Map<String, Object?>>? spiele,
     List<Map<String, Object?>>? lager,
-  }) : lager =
+  }) : spiele = spiele ?? sampleSpiele,
+       lager =
            lager ??
            [
              {
@@ -142,6 +182,10 @@ class TestEnv {
   /// Lager in der gefälschten Datenbank (inkl. nicht aufgeschalteter).
   List<Map<String, Object?>> lager;
   bool lagerFails;
+
+  /// Spiele aus dem gefälschten Google Sheet.
+  List<Map<String, Object?>> spiele;
+  bool spieleFails;
 
   /// Passwort des Identity-Nutzers `admin@example.ch`.
   String identityPassword;
@@ -239,6 +283,19 @@ class TestEnv {
         return http.Response('{"error":"invalid_grant"}', 400, headers: json);
       case '/api/lager':
         return _handleLager(request, body, json);
+      case '/api/spiele':
+        if (spieleFails) {
+          return http.Response(
+            '{"ok":false,"error":"load_failed","code":"SheetFehler"}',
+            502,
+            headers: json,
+          );
+        }
+        return http.Response(
+          jsonEncode({'ok': true, 'spiele': spiele}),
+          200,
+          headers: json,
+        );
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -360,6 +417,7 @@ class TestEnv {
           forms: FormsService(api),
           config: ConfigService(api),
           lager: LagerService(api),
+          spiele: SpieleService(api, random: Random(1)),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,

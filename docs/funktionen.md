@@ -9,5 +9,6 @@ Die JUBL(A)PP bietet Leitenden praktische Werkzeuge für die Gruppenstunde. Wäh
 | Wetter            | Wetter und Prognose für die Gruppenstunde ansehen   | [Wetter öffnen](wetter.md)            |
 | Links             | Notfallnummern, Jubla-Webseiten und Kontakte finden | [Links öffnen](links.md)              |
 | Lager             | Padlets der Lager ansehen                           | [Lager öffnen](lager.md)              |
+| Spiele            | Spiele suchen, filtern und durchswipen              | [Spiele öffnen](spiele.md)            |
 
 Informationen zur Navigation und zum Aufbau der App findest du unter [Aufbau und Bedienung](seitenaufbau.md).
