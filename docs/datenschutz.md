@@ -55,7 +55,7 @@ Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet e
 
 ### Spiele
 
-Die Spieledatenbank liest die Spiele aus der Google-Tabelle der Schar. Die App sendet dabei keine Eingaben an den Server; Suche und Filter laufen auf deinem Gerät.
+Die Spieledatenbank liest die Spiele aus der Google-Tabelle der Schar. Suche und Filter laufen auf deinem Gerät. Legst du ein Spiel an oder bearbeitest es, speichert der Server die Angaben zum Spiel in der Google-Tabelle; dein Name wird dabei nicht gespeichert. Schreibe keine Personendaten in die Spielbeschreibung.
 
 ### Links
 

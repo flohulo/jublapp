@@ -92,4 +92,67 @@ function parseSpiele(values) {
   return spiele;
 }
 
-module.exports = { parseSpiele, mapHeader, normalizeHeader, ort, number };
+const LIMITS = { name: 100, beschreibung: 4000, kategorie: 50, material: 500 };
+const NUMBER_FIELDS = ["kinderMin", "kinderMax", "alterMin", "alterMax", "dauer"];
+const ORTE = ["drinnen", "draussen", "beides"];
+
+/**
+ * Prüft ein Spiel aus der App. Gibt { value } oder { error } zurück.
+ * Leere Felder sind erlaubt (ausser Name); Zahlen müssen ganz und 0–999 sein.
+ */
+function validateSpiel(input) {
+  const data = input && typeof input === "object" ? input : {};
+  const value = {};
+  for (const [field, max] of Object.entries(LIMITS)) {
+    const raw = data[field] ?? "";
+    if (typeof raw !== "string") return { error: `invalid_${field}` };
+    const v = raw.trim();
+    if (v.length > max) return { error: `invalid_${field}` };
+    value[field] = v;
+  }
+  if (!value.name) return { error: "invalid_name" };
+  const o = data.ort ?? null;
+  if (o !== null && !ORTE.includes(o)) return { error: "invalid_ort" };
+  value.ort = o;
+  for (const field of NUMBER_FIELDS) {
+    const n = data[field] ?? null;
+    if (n !== null && !(Number.isInteger(n) && n >= 0 && n <= 999)) {
+      return { error: `invalid_${field}` };
+    }
+    value[field] = n;
+  }
+  if (value.kinderMin !== null && value.kinderMax !== null && value.kinderMin > value.kinderMax) {
+    return { error: "invalid_kinderMax" };
+  }
+  if (value.alterMin !== null && value.alterMax !== null && value.alterMin > value.alterMax) {
+    return { error: "invalid_alterMax" };
+  }
+  return { value };
+}
+
+/**
+ * Schreibt ein geprüftes Spiel in eine Sheet-Zeile. Spalten, die die App
+ * nicht kennt (z. B. Notizen), bleiben aus [existing] erhalten.
+ */
+function toRow(header, spiel, existing = []) {
+  const col = mapHeader(header);
+  const length = Math.max((header || []).length, existing.length);
+  const row = Array.from({ length }, (_, i) => existing[i] ?? "");
+  for (const field of Object.keys(COLUMNS)) {
+    if (col[field] < 0) continue;
+    const v = spiel[field];
+    row[col[field]] = v === null || v === undefined ? "" : v;
+  }
+  return row;
+}
+
+module.exports = {
+  parseSpiele,
+  mapHeader,
+  normalizeHeader,
+  ort,
+  number,
+  text,
+  validateSpiel,
+  toRow,
+};

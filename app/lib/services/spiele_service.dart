@@ -48,6 +48,20 @@ class Spiel {
   /// Ungefähre Dauer in Minuten.
   final int? dauer;
   final String material;
+
+  /// Felder für das Speichern (ohne [id]).
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'beschreibung': beschreibung,
+    'kategorie': kategorie,
+    'ort': ort?.name,
+    'kinderMin': kinderMin,
+    'kinderMax': kinderMax,
+    'alterMin': alterMin,
+    'alterMax': alterMax,
+    'dauer': dauer,
+    'material': material,
+  };
 }
 
 enum SpielOrt {
@@ -153,20 +167,7 @@ class SpieleService {
 
   Future<List<Spiel>> load() async {
     final response = await _api.get(path);
-    if (response.statusCode < 200 || response.statusCode >= 300) {
-      String? detail;
-      try {
-        final data = jsonDecode(utf8.decode(response.bodyBytes));
-        if (data is Map && data['code'] is String) {
-          detail = data['code'] as String;
-        }
-      } catch (_) {}
-      throw ApiException(
-        'failed',
-        statusCode: response.statusCode,
-        detail: detail,
-      );
-    }
+    _ensureOk(response.statusCode, response.bodyBytes);
     final data =
         jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
     final spiele = [
@@ -175,6 +176,45 @@ class SpieleService {
     ];
     spiele.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     return spiele;
+  }
+
+  /// Neues Spiel als Zeile ins Sheet schreiben. Die [Spiel.id] wird ignoriert.
+  Future<void> create(Spiel spiel) async {
+    final response = await _api.send('POST', path, jsonBody: spiel.toJson());
+    _ensureOk(response.statusCode, response.bodyBytes);
+  }
+
+  /// Spiel [original] mit den Werten aus [spiel] überschreiben. Steht im Sheet
+  /// inzwischen ein anderes Spiel in der Zeile, kommt der Fehler `conflict`.
+  Future<void> update(Spiel original, Spiel spiel) async {
+    final response = await _api.send(
+      'PUT',
+      '$path?id=${original.id}',
+      jsonBody: {...spiel.toJson(), 'originalName': original.name},
+    );
+    _ensureOk(response.statusCode, response.bodyBytes);
+  }
+
+  /// Fehlercode des Servers (z. B. `invalid_name`, `conflict`) steht in
+  /// [ApiException.message], der technische Code in [ApiException.detail].
+  void _ensureOk(int status, List<int> bytes) {
+    if (status == 401 || status == 403) {
+      _api.onUnauthorized?.call();
+      throw UnauthorizedException(status);
+    }
+    if (status >= 200 && status < 300) return;
+    var code = 'failed';
+    String? detail;
+    try {
+      final data = jsonDecode(utf8.decode(bytes));
+      if (data is Map && data['error'] is String) {
+        code = data['error'] as String;
+      }
+      if (data is Map && data['code'] is String) {
+        detail = data['code'] as String;
+      }
+    } catch (_) {}
+    throw ApiException(code, statusCode: status, detail: detail);
   }
 
   /// Zufällige Reihenfolge für das Durchswipen.

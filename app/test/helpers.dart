@@ -152,7 +152,7 @@ class TestEnv {
     this.spieleFails = false,
     List<Map<String, Object?>>? spiele,
     List<Map<String, Object?>>? lager,
-  }) : spiele = spiele ?? sampleSpiele,
+  }) : spiele = spiele ?? [for (final s in sampleSpiele) {...s}],
        lager =
            lager ??
            [
@@ -290,6 +290,20 @@ class TestEnv {
             502,
             headers: json,
           );
+        }
+        if (request.method == 'POST') {
+          spiele.add({'id': spiele.length + 10, ...jsonDecode(body)});
+          return http.Response('{"ok":true}', 200, headers: json);
+        }
+        if (request.method == 'PUT') {
+          final id = int.parse(request.url.queryParameters['id']!);
+          final data = Map<String, Object?>.from(jsonDecode(body));
+          final i = spiele.indexWhere((s) => s['id'] == id);
+          if (i < 0 || spiele[i]['name'] != data.remove('originalName')) {
+            return http.Response('{"error":"conflict"}', 409, headers: json);
+          }
+          spiele[i] = {'id': id, ...data};
+          return http.Response('{"ok":true}', 200, headers: json);
         }
         return http.Response(
           jsonEncode({'ok': true, 'spiele': spiele}),

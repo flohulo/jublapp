@@ -3,6 +3,10 @@
 const https = require("https");
 
 function httpPost(url, body, headers) {
+  return httpSend("POST", url, body, headers);
+}
+
+function httpSend(method, url, body, headers) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     const bodyBuf = Buffer.from(body);
@@ -10,7 +14,7 @@ function httpPost(url, body, headers) {
       {
         hostname: u.hostname,
         path: u.pathname + u.search,
-        method: "POST",
+        method,
         headers: { ...headers, "Content-Length": bodyBuf.length },
       },
       (res) => {
@@ -41,4 +45,4 @@ function httpGet(url, headers) {
   });
 }
 
-module.exports = { httpGet, httpPost };
+module.exports = { httpGet, httpPost, httpSend };

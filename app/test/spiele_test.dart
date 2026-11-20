@@ -142,5 +142,113 @@ void main() {
       await env.pumpApp(tester, initialLocation: '/spiele');
       expect(find.byKey(const Key('spiele-none')), findsOneWidget);
     });
+
+    testWidgets('neues Spiel anlegen: Pflichtfeld, Speichern, Liste lädt neu', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/spiele');
+      await tester.ensureVisible(find.byKey(const Key('spiele-add')));
+      await tester.tap(find.byKey(const Key('spiele-add')));
+      await tester.pumpAndSettle();
+      expect(find.text('JUBL(A)PP\nSpiel hinzufügen'), findsOneWidget);
+
+      await tester.ensureVisible(find.byKey(const Key('spiel-save')));
+      await tester.tap(find.byKey(const Key('spiel-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte gib einen Namen ein.'), findsOneWidget);
+      expect(
+        env.where('/api/spiele').where((r) => r.method == 'POST'),
+        isEmpty,
+      );
+
+      await tester.enterText(
+        find.byKey(const Key('spiel-name')),
+        'Schoggispiel',
+      );
+      await tester.enterText(find.byKey(const Key('spiel-kinder-min')), '12');
+      await tester.enterText(find.byKey(const Key('spiel-kinder-max')), '4');
+      await tester.ensureVisible(find.byKey(const Key('spiel-save')));
+      await tester.tap(find.byKey(const Key('spiel-save')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Der erste Wert darf nicht grösser sein als der zweite.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byKey(const Key('spiel-kinder-max')), '');
+      await tester.ensureVisible(find.byKey(const Key('spiel-ort-drinnen')));
+      await tester.tap(find.byKey(const Key('spiel-ort-drinnen')));
+      await tester.enterText(find.byKey(const Key('spiel-dauer')), '15');
+      await tester.enterText(
+        find.byKey(const Key('spiel-beschreibung')),
+        'Würfeln, dann Schokolade essen.',
+      );
+      await tester.ensureVisible(find.byKey(const Key('spiel-save')));
+      await tester.tap(find.byKey(const Key('spiel-save')));
+      await tester.pumpAndSettle();
+
+      final post = env
+          .where('/api/spiele')
+          .lastWhere((r) => r.method == 'POST');
+      expect(post.json['name'], 'Schoggispiel');
+      expect(post.json['kinderMin'], 12);
+      expect(post.json['kinderMax'], isNull);
+      expect(post.json['ort'], 'drinnen');
+      expect(post.json['dauer'], 15);
+      expect(find.text('Spiel gespeichert.'), findsOneWidget);
+      expect(find.text('Schoggispiel'), findsOneWidget);
+      expect(find.text('4 Spiele'), findsOneWidget);
+    });
+
+    testWidgets('Spiel in der Karte bearbeiten', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/spiele');
+      await tester.tap(find.byKey(const Key('spiel-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('spiel-edit-2')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('JUBL(A)PP\nSpiel bearbeiten'), findsOneWidget);
+      final name = tester.widget<TextField>(
+        find.byKey(const Key('spiel-name')),
+      );
+      expect(name.controller!.text, 'Sitzball');
+
+      await tester.enterText(
+        find.byKey(const Key('spiel-name')),
+        'Sitzball XL',
+      );
+      await tester.tap(find.byKey(const Key('spiel-save-header')));
+      await tester.pumpAndSettle();
+
+      final put = env.where('/api/spiele').lastWhere((r) => r.method == 'PUT');
+      expect(put.url.queryParameters['id'], '2');
+      expect(put.json['originalName'], 'Sitzball');
+      expect(put.json['name'], 'Sitzball XL');
+      expect(put.json['material'], '1 Softball');
+      // Zurück in der Liste mit dem geänderten Namen.
+      expect(find.byKey(const Key('spiele-search')), findsOneWidget);
+      expect(find.text('Sitzball XL'), findsOneWidget);
+    });
+
+    testWidgets('Konflikt beim Bearbeiten zeigt einen Hinweis', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/spiele');
+      await tester.tap(find.byKey(const Key('spiel-2')));
+      await tester.pumpAndSettle();
+      // Jemand hat das Spiel im Sheet umbenannt.
+      env.spiele.first['name'] = 'Anders';
+      await tester.tap(find.byKey(const Key('spiel-edit-2')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('spiel-save-header')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('spiel-error')), findsOneWidget);
+      expect(find.byKey(const Key('spiel-name')), findsOneWidget);
+
+      for (final text in visibleTexts(tester)) {
+        expect(rawKeyPattern.hasMatch(text), isFalse, reason: text);
+      }
+    });
   });
 }

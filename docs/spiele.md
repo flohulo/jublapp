@@ -25,7 +25,18 @@ Auf der Seite **Spiele** findest du die Spieledatenbank der Schar. Du erreichst 
 
 ## Spiele erfassen und ändern
 
-Die Spiele stehen in der Google-Tabelle der Schar im Tab **Spiele**. Wer Zugriff auf die Tabelle hat, kann dort Spiele ergänzen, ändern oder löschen. Änderungen erscheinen in der App nach spätestens fünf Minuten.
+Alle Leitenden können in der App Spiele anlegen und bearbeiten:
+
+- **Neues Spiel:** Tippe unter der Liste auf **Spiel hinzufügen**, fülle das Formular aus und tippe auf **Speichern** (oder auf den Haken oben rechts). Nur der **Name** ist Pflicht.
+- **Spiel bearbeiten:** Öffne das Spiel als Karte und tippe auf den Stift neben dem Namen. Ändere die Angaben und speichere.
+- **Kategorie:** Beim Tippen schlägt die App die Kategorien der bestehenden Spiele vor. Nimm möglichst eine davon, damit der Filter übersichtlich bleibt.
+- Wurde das Spiel inzwischen direkt in der Tabelle geändert oder verschoben, speichert die App nicht und zeigt einen Hinweis. Schliesse dann das Formular und versuche es nochmals.
+
+Gelöscht werden Spiele nur direkt in der Google-Tabelle.
+
+## Die Google-Tabelle
+
+Die Spiele stehen in der Google-Tabelle der Schar im Tab **Spiele**. Wer Zugriff auf die Tabelle hat, kann dort Spiele auch direkt ergänzen, ändern oder löschen. Solche Änderungen erscheinen in der App nach spätestens fünf Minuten, Änderungen aus der App sofort.
 
 In Zeile 1 stehen die Spaltentitel, darunter ein Spiel pro Zeile. Die Reihenfolge der Spalten ist frei:
 
@@ -42,6 +53,6 @@ In Zeile 1 stehen die Spaltentitel, darunter ein Spiel pro Zeile. Die Reihenfolg
 | Dauer          | ungefähre Dauer in Minuten                         | 20              |
 | Material       | was du brauchst                                    | 1 Softball      |
 
-Nur **Name** ist Pflicht, alle anderen Spalten dürfen leer bleiben oder fehlen.
+Nur **Name** ist Pflicht, alle anderen Spalten dürfen leer bleiben oder fehlen. Weitere Spalten (z. B. für Notizen) sind erlaubt; die App lässt sie beim Bearbeiten unverändert.
 
 Mehr zur Navigation und zum Aufbau der App erfährst du unter [Aufbau und Bedienung](seitenaufbau.md).

@@ -11,6 +11,7 @@ import '../services/spiele_service.dart';
 import '../theme.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
+import 'spiel_edit_screen.dart';
 
 /// Spieledatenbank: Spiele aus dem Google Sheet suchen, filtern und als
 /// Karten durchswipen.
@@ -82,6 +83,32 @@ class _SpieleScreenState extends State<SpieleScreen> {
     });
   }
 
+  List<String> get _kategorien {
+    final list = {
+      for (final s in _spiele ?? const <Spiel>[])
+        if (s.kategorie.isNotEmpty) s.kategorie,
+    }.toList();
+    list.sort((a, b) => a.toLowerCase().compareTo(b.toLowerCase()));
+    return list;
+  }
+
+  /// Formular zum Anlegen ([spiel] leer) oder Bearbeiten öffnen. Nach dem
+  /// Speichern die Liste neu laden.
+  Future<void> _edit([Spiel? spiel]) async {
+    FocusScope.of(context).unfocus();
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = context.i18n.t('spiele.edit_saved');
+    final ok = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => SpielEditScreen(spiel: spiel, kategorien: _kategorien),
+      ),
+    );
+    if (ok != true || !mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(saved)));
+    setState(() => _swipe = null);
+    await _load();
+  }
+
   void _resetFilter() {
     _kinderController.clear();
     _alterController.clear();
@@ -102,6 +129,7 @@ class _SpieleScreenState extends State<SpieleScreen> {
           key: ValueKey(Object.hashAll([_swipeStart, ...swipe])),
           spiele: swipe,
           initialIndex: _swipeStart,
+          onEdit: _edit,
         ),
       );
     }
@@ -159,11 +187,25 @@ class _SpieleScreenState extends State<SpieleScreen> {
         child: Center(child: CircularProgressIndicator()),
       );
     }
+    final addButton = FilledButton.icon(
+      key: const Key('spiele-add'),
+      style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+      onPressed: () => _edit(),
+      icon: const FaIcon(FontAwesomeIcons.plus, size: 14),
+      label: Text(context.t('spiele.add')),
+    );
     if (spiele.isEmpty) {
-      return Text(
-        context.t('spiele.none'),
-        key: const Key('spiele-none'),
-        textAlign: TextAlign.center,
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.t('spiele.none'),
+            key: const Key('spiele-none'),
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          addButton,
+        ],
       );
     }
     return Column(
@@ -249,6 +291,8 @@ class _SpieleScreenState extends State<SpieleScreen> {
               onTap: () => _openSwipe(treffer, i),
             ),
         ],
+        const SizedBox(height: 8),
+        addButton,
       ],
     );
   }
@@ -427,10 +471,16 @@ class _SpielTile extends StatelessWidget {
 
 /// Spiele als Karten, nach links oder rechts wischen für das nächste Spiel.
 class _SwipeView extends StatefulWidget {
-  const _SwipeView({super.key, required this.spiele, this.initialIndex = 0});
+  const _SwipeView({
+    super.key,
+    required this.spiele,
+    required this.onEdit,
+    this.initialIndex = 0,
+  });
 
   final List<Spiel> spiele;
   final int initialIndex;
+  final ValueChanged<Spiel> onEdit;
 
   @override
   State<_SwipeView> createState() => _SwipeViewState();
@@ -465,7 +515,10 @@ class _SwipeViewState extends State<_SwipeView> {
             controller: _controller,
             itemCount: count,
             onPageChanged: (i) => setState(() => _index = i),
-            itemBuilder: (context, i) => _SpielCard(spiel: widget.spiele[i]),
+            itemBuilder: (context, i) => _SpielCard(
+              spiel: widget.spiele[i],
+              onEdit: () => widget.onEdit(widget.spiele[i]),
+            ),
           ),
         ),
         Padding(
@@ -504,9 +557,10 @@ class _SwipeViewState extends State<_SwipeView> {
 }
 
 class _SpielCard extends StatelessWidget {
-  const _SpielCard({required this.spiel});
+  const _SpielCard({required this.spiel, required this.onEdit});
 
   final Spiel spiel;
+  final VoidCallback onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -554,13 +608,30 @@ class _SpielCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                spiel.name,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.primary,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      spiel.name,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: Key('spiel-edit-${spiel.id}'),
+                    tooltip: context.t('spiele.edit'),
+                    onPressed: onEdit,
+                    icon: const FaIcon(
+                      FontAwesomeIcons.pen,
+                      size: 16,
+                      color: AppColors.muted,
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: 12),
               for (final (icon, label, value) in details)
