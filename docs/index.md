@@ -24,6 +24,10 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
     Dem Präsidenten eine Nachricht schicken.
 
+- **[Auftrag für Scharleitung](auftrag.md)**
+
+    Der Scharleitung einen Auftrag erteilen.
+
 - **[Wetter](wetter.md)**
 
     Aktuelles Wetter und Prognose für Wald/ZH.

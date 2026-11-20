@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'screens/auftrag_screen.dart';
 import 'screens/ereignis_screen.dart';
 import 'screens/feedback_screen.dart';
 import 'screens/gruppenstunde_screen.dart';
@@ -25,6 +26,7 @@ class Routes {
   static const strike = '/strike';
   static const ereignis = '/ereignis';
   static const praesident = '/praesident';
+  static const auftrag = '/auftrag';
   static const weather = '/wetter';
   static const success = '/erfolg';
   static const links = '/links';
@@ -39,6 +41,7 @@ class Routes {
     strike,
     ereignis,
     praesident,
+    auftrag,
     weather,
     success,
     links,
@@ -110,6 +113,7 @@ GoRouter createRouter(
       GoRoute(path: Routes.strike, builder: (_, _) => const StrikeScreen()),
       GoRoute(path: Routes.ereignis, builder: (_, _) => const EreignisScreen()),
       GoRoute(path: Routes.praesident, builder: (_, _) => const PraesidentdentScreen()),
+      GoRoute(path: Routes.auftrag, builder: (_, _) => const AuftragScreen()),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
       GoRoute(path: Routes.links, builder: (_, _) => const LinksScreen()),
