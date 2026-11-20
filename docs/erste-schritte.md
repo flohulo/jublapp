@@ -36,3 +36,4 @@ Neue Versionen installierst du einfach über die alte Version: `JUBLAPP-Setup.ex
 - [Strike-Verwaltung](strike.md): Strikes für Kinder dokumentieren.
 - [Ereignis melden](ereignis.md): Vorfälle, Unfälle oder Sachschäden melden.
 - [Links](links.md): Notfallnummern, wichtige Webseiten und Kontakte finden.
+- [Barkasse](barkasse.md): Einnahmen und Ausgaben der Kasse buchen.

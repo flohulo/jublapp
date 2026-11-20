@@ -6,6 +6,7 @@ import 'package:jublapp/router.dart';
 import 'package:jublapp/screens/strike_screen.dart';
 import 'package:jublapp/widgets/lang_switcher.dart';
 import 'package:jublapp/services/api_client.dart';
+import 'package:jublapp/services/barkasse_service.dart';
 import 'package:jublapp/services/platform_services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
@@ -726,6 +727,79 @@ void main() {
       expect(env.where('/api/lager').length, greaterThan(before));
       expect(find.byKey(const Key('lager-item-2')), findsOneWidget);
       expect(find.byKey(const Key('lager-item-1')), findsNothing);
+    });
+  });
+
+  group('Barkasse', () {
+    test('formatChf', () {
+      expect(formatChf(1250), '12.50');
+      expect(formatChf(-5), '-0.05');
+      expect(formatChf(0), '0.00');
+    });
+
+    testWidgets('zeigt Saldo und Buchungen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/uebersicht');
+      await tester.tap(find.text('Barkasse'));
+      await tester.pumpAndSettle();
+      expect(find.text('CHF 187.50'), findsOneWidget);
+      expect(find.text('Znüni'), findsOneWidget);
+      expect(find.text('-12.50'), findsOneWidget);
+      expect(find.text('+200.00'), findsOneWidget);
+    });
+
+    testWidgets('Einnahme buchen aktualisiert den Saldo', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/barkasse');
+      await tester.tap(find.text('Einnahme'));
+      await tester.pumpAndSettle();
+      await enter(tester, 'barkasse-amount', '20,00');
+      await enter(tester, 'barkasse-description', 'Lagerbeitrag');
+      await enter(tester, 'barkasse-name', 'Ben');
+      await tapKey(tester, 'barkasse-book');
+      final post = env.where('/api/barkasse').singleWhere(
+        (r) => r.method == 'POST',
+      );
+      expect(post.json['art'], 'einnahme');
+      expect(post.json['betrag'], '20,00');
+      expect(post.json['beschreibung'], 'Lagerbeitrag');
+      expect(post.json['erfasstVon'], 'Ben');
+      expect(find.text('CHF 207.50'), findsOneWidget);
+      expect(find.text('Lagerbeitrag'), findsOneWidget);
+    });
+
+    testWidgets('ungültige Angaben werden markiert', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/barkasse');
+      await enter(tester, 'barkasse-amount', '0');
+      await tapKey(tester, 'barkasse-book');
+      expect(
+        find.text('Bitte gültigen Betrag angeben, z. B. 12.50.'),
+        findsOneWidget,
+      );
+      expect(find.text('Bitte Beschreibung angeben.'), findsOneWidget);
+      expect(find.text('Bitte deinen Namen angeben.'), findsOneWidget);
+      expect(env.where('/api/barkasse').where((r) => r.method == 'POST'), isEmpty);
+    });
+
+    testWidgets('Buchung löschen fragt nach', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/barkasse');
+      await tapKey(tester, 'barkasse-delete-2');
+      expect(find.text('Buchung löschen?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('barkasse-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(env.buchungen.map((b) => b['id']), [1]);
+      expect(find.text('CHF 200.00'), findsOneWidget);
+    });
+
+    testWidgets('Ladefehler lässt sich erneut versuchen', (tester) async {
+      final env = TestEnv(barkasseFails: true);
+      await env.pumpApp(tester, initialLocation: '/barkasse');
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
+      env.barkasseFails = false;
+      await tapKey(tester, 'barkasse-retry');
+      expect(find.text('Znüni'), findsOneWidget);
     });
   });
 

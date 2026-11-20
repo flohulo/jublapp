@@ -11,6 +11,7 @@ import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/main.dart' show appProviders;
 import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/auth_service.dart';
+import 'package:jublapp/services/barkasse_service.dart';
 import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
@@ -111,9 +112,29 @@ class TestEnv {
     this.loginRateLimited = false,
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
     this.lagerFails = false,
+    this.barkasseFails = false,
+    List<Map<String, Object?>>? buchungen,
     this.identityPassword = 'geheim',
     List<Map<String, Object?>>? lager,
-  }) : lager =
+  }) : buchungen =
+           buchungen ??
+           [
+             {
+               'id': 1,
+               'datum': '2026-03-07',
+               'beschreibung': 'Startbetrag',
+               'betragRappen': 20000,
+               'erfasstVon': 'Kassier',
+             },
+             {
+               'id': 2,
+               'datum': '2026-03-08',
+               'beschreibung': 'Znüni',
+               'betragRappen': -1250,
+               'erfasstVon': 'Anna',
+             },
+           ],
+       lager =
            lager ??
            [
              {
@@ -142,6 +163,10 @@ class TestEnv {
   /// Lager in der gefälschten Datenbank (inkl. nicht aufgeschalteter).
   List<Map<String, Object?>> lager;
   bool lagerFails;
+
+  /// Buchungen in der gefälschten Barkasse.
+  List<Map<String, Object?>> buchungen;
+  bool barkasseFails;
 
   /// Passwort des Identity-Nutzers `admin@example.ch`.
   String identityPassword;
@@ -239,6 +264,8 @@ class TestEnv {
         return http.Response('{"error":"invalid_grant"}', 400, headers: json);
       case '/api/lager':
         return _handleLager(request, body, json);
+      case '/api/barkasse':
+        return _handleBarkasse(request, body, json);
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -309,6 +336,44 @@ class TestEnv {
     return http.Response('{"ok":true}', 200, headers: json);
   }
 
+  http.Response _handleBarkasse(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    if (barkasseFails) {
+      return http.Response(
+        '{"ok":false,"error":"unavailable","code":"TestFehler"}',
+        503,
+        headers: json,
+      );
+    }
+    int saldo() =>
+        buchungen.fold<int>(0, (s, b) => s + (b['betragRappen'] as int));
+    switch (request.method) {
+      case 'POST':
+        final data = jsonDecode(body) as Map<String, dynamic>;
+        final parts = (data['betrag'] as String).replaceAll(',', '.');
+        final rappen = (double.parse(parts) * 100).round();
+        final d = (data['datum'] as String).split('.');
+        buchungen.insert(0, {
+          'id': buchungen.length + 10,
+          'datum': '${d[2]}-${d[1]}-${d[0]}',
+          'beschreibung': data['beschreibung'],
+          'betragRappen': data['art'] == 'ausgabe' ? -rappen : rappen,
+          'erfasstVon': data['erfasstVon'],
+        });
+      case 'DELETE':
+        final id = int.tryParse(request.url.queryParameters['id'] ?? '');
+        buchungen.removeWhere((b) => b['id'] == id);
+    }
+    return http.Response(
+      jsonEncode({'ok': true, 'saldoRappen': saldo(), 'buchungen': buchungen}),
+      200,
+      headers: json,
+    );
+  }
+
   Future<void> pumpApp(
     WidgetTester tester, {
     String lang = 'de',
@@ -360,6 +425,7 @@ class TestEnv {
           forms: FormsService(api),
           config: ConfigService(api),
           lager: LagerService(api),
+          barkasse: BarkasseService(api),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,
