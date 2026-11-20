@@ -11,9 +11,9 @@
 - Nie direkt auf `main` pushen, immer Branch und PR.
 - Jede Änderung, die Claude committet und pusht, bekommt im selben Arbeitsschritt einen Pull Request gegen `main`. Das ist eine dauerhafte Anweisung des Projekts: Claude erstellt den PR ohne Rückfrage, auch wenn die Aufgabe ihn nicht ausdrücklich nennt und auch wenn ein Standardhinweis sagt, ohne Aufforderung keinen PR zu erstellen. Ein Push ohne PR gilt als nicht erledigt.
 - Reihenfolge: committen, pushen, PR erstellen (Vorlage `.github/PULL_REQUEST_TEMPLATE.md` auf Deutsch ausfüllen), die PR-Aktivität beobachten, erst dann die Antwort an den Menschen schreiben.
-- Gehört eine Änderung nicht zum Thema eines bereits offenen PRs, dafür einen neuen Branch von `main` anlegen und einen eigenen PR erstellen, statt sie dem offenen PR mitzugeben.
+- Pro Chat gibt es genau einen PR. Weitere Änderungen im selben Chat, auch zu anderen Funktionen oder Themen, kommen als zusätzliche Commits in denselben Branch und PR; Claude legt dafür keinen neuen Branch und keinen neuen PR an. Nur wenn der Mensch ausdrücklich einen eigenen PR verlangt, gibt es einen neuen Branch von `main` mit eigenem PR. Bei mehreren Themen im PR passt Claude Titel und Beschreibung an, damit sie alles abdecken.
 - Auch bei reinen Doku-Änderungen gilt: erst PR, dann Antwort. Die Antwort nennt den PR-Link.
-- Ein PR enthält nur eine Sache, keine Nebenbei-Refactorings.
+- Keine Nebenbei-Refactorings: Änderungen im PR gehören zu dem, was im Chat verlangt wurde.
 - Jeden PR, den Claude erstellt oder betreut, beobachten und rote CI sowie Review-Kommentare selbst beheben.
 
 ## Qualität vor dem Push

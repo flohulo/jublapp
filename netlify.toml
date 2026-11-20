@@ -24,7 +24,8 @@
   force = true
 
 # Flutter-Web-App (Single Page App): unbekannte Pfade -> index.html.
-# Echte Dateien (z. B. /handbuch/, /forms.html) haben Vorrang.
+# Echte Dateien (z. B. /handbuch/, /forms.html) haben Vorrang; für /handbuch und
+# /forms.html prüft die Edge Function "auth" zuerst die Sitzung.
 [[redirects]]
   from = "/*"
   to = "/index.html"
@@ -42,6 +43,15 @@
 [[edge_functions]]
   function = "auth"
   path = "/forms.html"
+
+# Handbuch (MkDocs unter /handbuch) nur mit PIN-Sitzung.
+[[edge_functions]]
+  function = "auth"
+  path = "/handbuch"
+
+[[edge_functions]]
+  function = "auth"
+  path = "/handbuch/*"
 
 # Sicherheits-Header für alle Antworten (die spezifischeren Cache-Regeln unten
 # kommen dazu). Die CSP enthält bewusst nur Direktiven, die die Flutter-Web-App
