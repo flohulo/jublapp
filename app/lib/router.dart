@@ -9,7 +9,7 @@ import 'screens/lager_screen.dart';
 import 'screens/links_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/overview_screen.dart';
-import 'screens/praesi_screen.dart';
+import 'screens/praesident_screen.dart';
 import 'screens/strike_screen.dart';
 import 'screens/success_screen.dart';
 import 'screens/weather_screen.dart';
@@ -24,7 +24,7 @@ class Routes {
   static const groupHour = '/gruppenstunde';
   static const strike = '/strike';
   static const ereignis = '/ereignis';
-  static const praesi = '/praesi';
+  static const praesident = '/praesident';
   static const weather = '/wetter';
   static const success = '/erfolg';
   static const links = '/links';
@@ -38,7 +38,7 @@ class Routes {
     groupHour,
     strike,
     ereignis,
-    praesi,
+    praesident,
     weather,
     success,
     links,
@@ -109,7 +109,7 @@ GoRouter createRouter(
       ),
       GoRoute(path: Routes.strike, builder: (_, _) => const StrikeScreen()),
       GoRoute(path: Routes.ereignis, builder: (_, _) => const EreignisScreen()),
-      GoRoute(path: Routes.praesi, builder: (_, _) => const PraesiScreen()),
+      GoRoute(path: Routes.praesident, builder: (_, _) => const PraesidentdentScreen()),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
       GoRoute(path: Routes.links, builder: (_, _) => const LinksScreen()),

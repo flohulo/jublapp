@@ -13,18 +13,23 @@ import '../services/forms_service.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
-/// Meldung an den Präsi. Netlify-Form `praesi` (url-encoded).
-class PraesiScreen extends StatefulWidget {
-  const PraesiScreen({super.key});
+/// Meldung an den Präsidenten. Netlify-Form `praesident` (url-encoded).
+class PraesidentdentScreen extends StatefulWidget {
+  const PraesidentdentScreen({super.key});
 
   @override
-  State<PraesiScreen> createState() => _PraesiScreenState();
+  State<PraesidentdentScreen> createState() => _PraesidentdentScreenState();
 }
 
-class _PraesiScreenState extends State<PraesiScreen> {
+class _PraesidentdentScreenState extends State<PraesidentdentScreen> {
   final _name = TextEditingController();
   final _subject = TextEditingController();
   final _message = TextEditingController();
+  final _timestamp = DateTime.now();
+  late final _dateCtrl = TextEditingController(
+    text: formatDateTime(_timestamp),
+  );
+  bool _anonymous = false;
 
   bool _busy = false;
   String _status = '';
@@ -35,6 +40,7 @@ class _PraesiScreenState extends State<PraesiScreen> {
   @override
   void dispose() {
     _redirect?.cancel();
+    _dateCtrl.dispose();
     _name.dispose();
     _subject.dispose();
     _message.dispose();
@@ -50,9 +56,11 @@ class _PraesiScreenState extends State<PraesiScreen> {
   }
 
   String? _validate(I18n i18n) {
-    if (_name.text.trim().isEmpty) return i18n.t('praesi.error_no_name');
-    if (_subject.text.trim().isEmpty) return i18n.t('praesi.error_no_subject');
-    if (_message.text.trim().isEmpty) return i18n.t('praesi.error_no_message');
+    if (!_anonymous && _name.text.trim().isEmpty) {
+      return i18n.t('praesident.error_no_name');
+    }
+    if (_subject.text.trim().isEmpty) return i18n.t('praesident.error_no_subject');
+    if (_message.text.trim().isEmpty) return i18n.t('praesident.error_no_message');
     return null;
   }
 
@@ -71,15 +79,16 @@ class _PraesiScreenState extends State<PraesiScreen> {
     }
 
     setState(() => _busy = true);
-    _setStatus(i18n.t('praesi.sending'));
+    _setStatus(i18n.t('praesident.sending'));
 
     int? statusCode;
     try {
       await forms.submitUrlEncoded({
-        'form-name': 'praesi',
+        'form-name': 'praesident',
         'bot-field': '',
-        'timestamp': DateTime.now().toUtc().toIso8601String(),
-        'melder_name': _name.text.trim(),
+        'timestamp': _timestamp.toUtc().toIso8601String(),
+        'anonym': _anonymous ? 'ja' : 'nein',
+        'melder_name': _anonymous ? '' : _name.text.trim(),
         'betreff': _subject.text.trim(),
         'nachricht': _message.text.trim(),
       });
@@ -88,9 +97,9 @@ class _PraesiScreenState extends State<PraesiScreen> {
       router.go(Routes.login);
     } catch (e) {
       if (e is ApiException) statusCode = e.statusCode;
-      reporter.reportSubmissionFailure('praesi', e, statusCode);
+      reporter.reportSubmissionFailure('praesident', e, statusCode);
       if (!mounted) return;
-      _setStatus(i18n.t('praesi.error_send'), error: true);
+      _setStatus(i18n.t('praesident.error_send'), error: true);
       setState(() => _busy = false);
     }
   }
@@ -98,7 +107,7 @@ class _PraesiScreenState extends State<PraesiScreen> {
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
-      title: context.t('praesi.title'),
+      title: context.t('praesident.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),
       action: HeaderAction(
@@ -109,27 +118,44 @@ class _PraesiScreenState extends State<PraesiScreen> {
       body: FormColumn(
         children: [
           FormGroup(
-            label: context.t('praesi.label_reporter_name'),
+            label: context.t('praesident.label_date'),
             child: JublaTextField(
-              fieldKey: const Key('praesi-name'),
-              controller: _name,
-              autofillHints: const [AutofillHints.name],
+              fieldKey: const Key('praesident-date'),
+              controller: _dateCtrl,
+              readOnly: true,
             ),
           ),
+          SwitchListTile(
+            key: const Key('praesident-anonymous'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t('praesident.label_anonymous')),
+            subtitle: Text(context.t('praesident.anonymous_hint')),
+            value: _anonymous,
+            onChanged: _busy ? null : (v) => setState(() => _anonymous = v),
+          ),
+          if (!_anonymous)
+            FormGroup(
+              label: context.t('praesident.label_reporter_name'),
+              child: JublaTextField(
+                fieldKey: const Key('praesident-name'),
+                controller: _name,
+                autofillHints: const [AutofillHints.name],
+              ),
+            ),
           FormGroup(
-            label: context.t('praesi.label_subject'),
+            label: context.t('praesident.label_subject'),
             child: JublaTextField(
-              fieldKey: const Key('praesi-subject'),
+              fieldKey: const Key('praesident-subject'),
               controller: _subject,
-              hint: context.t('praesi.subject_placeholder'),
+              hint: context.t('praesident.subject_placeholder'),
             ),
           ),
           FormGroup(
-            label: context.t('praesi.label_message'),
+            label: context.t('praesident.label_message'),
             child: JublaTextField(
-              fieldKey: const Key('praesi-message'),
+              fieldKey: const Key('praesident-message'),
               controller: _message,
-              hint: context.t('praesi.message_placeholder'),
+              hint: context.t('praesident.message_placeholder'),
               minLines: 5,
               maxLines: 10,
             ),

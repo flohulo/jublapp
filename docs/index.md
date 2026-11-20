@@ -20,9 +20,9 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
     Unfälle, Konflikte und Sachschäden dokumentieren.
 
-- **[Meldung an Präsi](praesi.md)**
+- **[Meldung an Präsident](praesident.md)**
 
-    Dem Präsi eine Nachricht schicken.
+    Dem Präsidenten eine Nachricht schicken.
 
 - **[Wetter](wetter.md)**
 

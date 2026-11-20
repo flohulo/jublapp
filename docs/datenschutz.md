@@ -37,9 +37,9 @@ Eine Ereignismeldung enthält Datum, deinen Namen und deine Funktion, Kategorie,
 
 Gib nur Angaben und Fotos ein, die für die Meldung nötig sind.
 
-### Meldung an Präsi
+### Meldung an Präsident
 
-Eine Meldung an den Präsi enthält deinen Namen, einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
+Eine Meldung an den Präsidenten enthält Datum und Zeit, deinen Namen (ausser du sendest anonym), einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
 
 ### Feedback
 

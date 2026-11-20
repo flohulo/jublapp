@@ -208,7 +208,7 @@ void main() {
         for (final entry in {
           'Strike': 'Strike-Verwaltung',
           'Ereignis melden': 'Ereignis melden',
-          'Meldung an Präsi': 'Meldung an Präsi',
+          'Meldung an Präsident': 'Meldung an Präsident',
           'Wetter (Beta)': 'Wetter (Beta)',
         }.entries) {
           await tester.tap(find.text(entry.key));
@@ -425,37 +425,38 @@ void main() {
     });
   });
 
-  group('Präsi-Meldung', () {
+  group('Präsident-Meldung', () {
     testWidgets('Pflichtfelder werden der Reihe nach geprüft', (tester) async {
       final env = TestEnv();
-      await env.pumpApp(tester, initialLocation: '/praesi');
+      await env.pumpApp(tester, initialLocation: '/praesident');
       await tapSave(tester);
       expect(find.text('Bitte deinen Namen eintragen.'), findsOneWidget);
 
-      await enter(tester, 'praesi-name', 'Anna Muster');
+      await enter(tester, 'praesident-name', 'Anna Muster');
       await tapSave(tester);
       expect(find.text('Bitte einen Betreff eintragen.'), findsOneWidget);
 
-      await enter(tester, 'praesi-subject', 'Elternbrief');
+      await enter(tester, 'praesident-subject', 'Elternbrief');
       await tapSave(tester);
       expect(find.text('Bitte eine Nachricht eintragen.'), findsOneWidget);
       expect(env.where('/forms.html'), isEmpty);
     });
 
-    testWidgets('sendet die Meldung als Netlify-Form praesi', (tester) async {
+    testWidgets('sendet die Meldung als Netlify-Form praesident', (tester) async {
       final env = TestEnv();
-      await env.pumpApp(tester, initialLocation: '/praesi');
-      await enter(tester, 'praesi-name', 'Anna Muster');
-      await enter(tester, 'praesi-subject', 'Elternbrief');
-      await enter(tester, 'praesi-message', 'Bitte kurz melden.');
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await enter(tester, 'praesident-name', 'Anna Muster');
+      await enter(tester, 'praesident-subject', 'Elternbrief');
+      await enter(tester, 'praesident-message', 'Bitte kurz melden.');
       await tapSave(tester);
       await settle(tester);
 
       final request = env.where('/forms.html').single;
       expect(request.headers['Cookie'], 'auth=${env.token}');
       final form = request.form;
-      expect(form['form-name'], 'praesi');
+      expect(form['form-name'], 'praesident');
       expect(form['bot-field'], '');
+      expect(form['anonym'], 'nein');
       expect(form['melder_name'], 'Anna Muster');
       expect(form['betreff'], 'Elternbrief');
       expect(form['nachricht'], 'Bitte kurz melden.');
@@ -463,12 +464,32 @@ void main() {
       expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
     });
 
+    testWidgets('anonym: ohne Name sendbar, Name wird nicht mitgesendet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await tester.tap(find.byKey(const Key('praesident-anonymous')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('praesident-name')), findsNothing);
+      await enter(tester, 'praesident-subject', 'Idee');
+      await enter(tester, 'praesident-message', 'Hallo');
+      await tapSave(tester);
+      await settle(tester);
+
+      final form = env.where('/forms.html').single.form;
+      expect(form['form-name'], 'praesident');
+      expect(form['anonym'], 'ja');
+      expect(form['melder_name'], '');
+      expect(form['timestamp'], isNotEmpty);
+    });
+
     testWidgets('Fehler beim Senden lässt erneutes Senden zu', (tester) async {
       final env = TestEnv(formStatus: 500);
-      await env.pumpApp(tester, initialLocation: '/praesi');
-      await enter(tester, 'praesi-name', 'Anna');
-      await enter(tester, 'praesi-subject', 'Test');
-      await enter(tester, 'praesi-message', 'Hallo');
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await enter(tester, 'praesident-name', 'Anna');
+      await enter(tester, 'praesident-subject', 'Test');
+      await enter(tester, 'praesident-message', 'Hallo');
       await tapSave(tester);
       await tester.pumpAndSettle();
       expect(
