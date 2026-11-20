@@ -21,10 +21,13 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag. Sie läuft
 | --------------------- | ---------------------------------------------------- |
 | **Strike**            | Strikes für mehrere Kinder erfassen              |
 | **Ereignis melden**   | Unfälle, Konflikte und Sachschäden dokumentieren     |
+| **Meldung an Präsident** | Dem Präsidenten eine Nachricht schicken, auch anonym |
+| **Auftrag für Scharleitung** | Aufträge als To-do in WorkFlowY erfassen         |
 | **Rapport**           | Gruppenstunde dokumentieren, im Monats-PDF           |
 | **Wetter**            | Wetter für die Gruppenstunde im Blick                |
 | **Links**             | Notfallnummern, Jubla-Webseiten und Kontakte         |
 | **Lager**             | Padlet pro Lager, per Datenbank aufgeschaltet        |
+| **Einkaufsliste**     | Gemeinsame Liste: Artikel hinzufügen und abhaken     |
 | **Feedback**          | Fehler melden und Ideen einreichen, direkt in der App |
 
 Die Anleitungen für Leitende stehen im Handbuch (Quelltext in [`docs/`](docs/index.md)). Es wird beim Deploy unter `dist/handbuch` veröffentlicht.
@@ -34,9 +37,10 @@ Die Anleitungen für Leitende stehen im Handbuch (Quelltext in [`docs/`](docs/in
 ```mermaid
 flowchart LR
     App["Flutter-App<br/>Web, Android, Windows"] -->|"/api/*"| Edge["Edge Function<br/>auth"]
-    Edge --> Fn["Netlify Functions<br/>strikes, Login, Konfiguration, Monatsexport"]
+    Edge --> Fn["Netlify Functions<br/>strikes, auftrag, Login, Konfiguration, Monatsexport"]
     Fn --> Google["Google<br/>Sheets"]
-    App -->|"Formulare"| Forms["Netlify Forms<br/>Ereignis, Feedback"]
+    Fn --> WF["WorkFlowY<br/>Aufträge"]
+    App -->|"Formulare"| Forms["Netlify Forms<br/>Ereignis, Präsident, Feedback"]
     App -.->|"Fehlerberichte"| GT["GlitchTip"]
 ```
 
@@ -61,7 +65,7 @@ npm run dev                  # Web-App bauen und lokal mit Backend starten
 npm test                     # flutter analyze und flutter test
 ```
 
-Mehr dazu, zur Projektstruktur und zu Übersetzungen steht in [CONTRIBUTING.md](CONTRIBUTING.md). Befehle zur Flutter-App findest du in [`app/README.md`](app/README.md).
+Alle Befehle, Umgebungsvariablen, CI und Release auf einer Seite: [DEVELOPMENT.md](DEVELOPMENT.md). Regeln für Beiträge und Übersetzungen stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Befehle zur Flutter-App findest du in [`app/README.md`](app/README.md).
 
 ## Mitmachen
 

@@ -4,6 +4,8 @@ Danke für dein Interesse! Das Jubla Reporting Tool ist eine Flutter-App (Web, A
 
 ## Lokal entwickeln
 
+Eine Übersicht aller Befehle, Umgebungsvariablen, CI-Workflows und des Release-Ablaufs steht in [DEVELOPMENT.md](DEVELOPMENT.md).
+
 Voraussetzungen: Node.js (aktuell), npm und das [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.47.9). Ausserdem wird die [Netlify CLI](https://docs.netlify.com/cli/get-started/) benötigt.
 
 ```bash
@@ -32,7 +34,7 @@ Für den Login brauchst du `PIN` und `SESSION_SECRET` (zufällig, mindestens 32 
 | `backend/functions/`      | Netlify Functions (API-Endpunkte)                 |
 | `backend/edge-functions/` | Netlify Edge Functions (z. B. Auth)               |
 | `app/`                    | Flutter-App (Web, Android, Windows)               |
-| `web-extras/forms.html`   | Netlify-Forms-Deklaration (Ereignis, Feedback)    |
+| `web-extras/forms.html`   | Netlify-Forms-Deklaration (Ereignis, Präsident, Feedback) |
 | `scripts/`                | Build-Skripte (Netlify, Web)                      |
 | `docs/`                   | Handbuch-Quelltext (MkDocs)                       |
 | `netlify.toml`            | Netlify-Konfiguration (Build, Redirects, Headers) |
