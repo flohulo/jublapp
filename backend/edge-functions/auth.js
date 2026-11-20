@@ -41,18 +41,25 @@ async function isValidSession(token) {
   );
 }
 
-// Schützt die API und den Formular-Endpunkt der Flutter-App.
-// Statische Dateien (App, Handbuch) sind öffentlich – sie enthalten keine Daten;
-// die App selbst leitet ohne Login auf die PIN-Eingabe.
+// Schützt die API, den Formular-Endpunkt der Flutter-App und das Handbuch.
+// Die App-Dateien selbst sind öffentlich – sie enthalten keine Daten; die App
+// leitet ohne Login auf die PIN-Eingabe. Das Handbuch (/handbuch) verlangt
+// dieselbe Sitzung; ohne gültiges Cookie wird auf die Anmeldeseite umgeleitet.
 // Geltungsbereich: siehe [[edge_functions]] in netlify.toml.
 export default async (request, context) => {
   const url = new URL(request.url);
 
-  const unauthorizedResponse = () =>
-    new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
+  const isHandbook =
+    url.pathname === "/handbuch" || url.pathname.startsWith("/handbuch/");
+
+  const unauthorizedResponse = () => {
+    // Im Browser geöffnete Handbuchseiten: zurück zur Anmeldung statt JSON.
+    if (isHandbook) return Response.redirect(new URL("/", url).toString(), 302);
+    return new Response(JSON.stringify({ ok: false, error: "Unauthorized" }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
     });
+  };
 
   const publicPaths = [
     "/api/login",

@@ -56,7 +56,7 @@ Weitere Details zu Android-Signatur, APK-Auswahl und Windows-Installer: [`app/RE
 | `app/test/` | Flutter-Tests; `helpers.dart` enthält `TestEnv` mit gefälschtem Backend |
 | `backend/functions/` | Netlify Functions: `login`, `logout`, `strikes`, `auftrag`, `lager`, `config`, `monthly-export` |
 | `backend/functions/lib/` | Gemeinsamer Code (Auth, Session, CORS, Sheets, Mail, WorkFlowY) und die Backend-Tests `*.test.js` |
-| `backend/edge-functions/auth.js` | Prüft das Sitzungs-Token vor `/api/*`, Functions und `/forms.html` |
+| `backend/edge-functions/auth.js` | Prüft das Sitzungs-Token vor `/api/*`, Functions, `/forms.html` und dem Handbuch (`/handbuch`, ohne Sitzung Umleitung auf `/`) |
 | `web-extras/forms.html` | Deklaration der Netlify Forms (`ereignis`, `praesident`, `feedback-form`) |
 | `netlify/database/migrations/` | SQL-Migrationen der Lager-Datenbank |
 | `scripts/` | Build-Skripte für Netlify und Web |
