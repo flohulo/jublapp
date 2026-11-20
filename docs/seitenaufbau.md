@@ -7,7 +7,7 @@ Die JUBL(A)PP ist für die Bedienung auf dem Smartphone ausgelegt und passt sich
 Der typische Weg zu einer Funktion ist:
 
 1. Melde dich mit dem PIN an, den du von der Scharleitung erhalten hast.
-2. Wähle auf der **Übersicht** den Bereich **Gruppenstunde**, **Links** oder **Lager**.
+2. Wähle auf der **Übersicht** den Bereich **Gruppenstunde**, **Links**, **Lager** oder **Einkaufsliste**.
 3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike** oder **Ereignis melden**.
 4. Nutze das **X** in der Kopfzeile, um zur vorherigen Bereichsseite zurückzukehren.
 
@@ -17,7 +17,7 @@ Unten auf der **Übersicht** steht dezent in Grau die installierte App-Version m
 
 Auf breiten Fenstern (ab 900 Pixel Breite) erscheint links eine rote Seitenleiste. Sie enthält:
 
-- die Bereiche **Übersicht**, **Gruppenstunde**, **Links** und **Lager**; der aktuelle Bereich ist hervorgehoben,
+- die Bereiche **Übersicht**, **Gruppenstunde**, **Links**, **Lager** und **Einkaufsliste**; der aktuelle Bereich ist hervorgehoben,
 - die Sprachwahl,
 - **Abmelden**.
 

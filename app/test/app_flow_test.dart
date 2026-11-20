@@ -729,6 +729,76 @@ void main() {
     });
   });
 
+  group('Einkaufsliste', () {
+    testWidgets('ist über die Übersicht erreichbar und zeigt die Artikel', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/uebersicht');
+      await tester.tap(find.text('Einkaufsliste'));
+      await tester.pumpAndSettle();
+      expect(find.text('Milch'), findsOneWidget);
+      expect(find.text('2 l'), findsOneWidget);
+      expect(find.text('Brot'), findsOneWidget);
+    });
+
+    testWidgets('Artikel hinzufügen sendet Artikel und Menge', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await enter(tester, 'einkauf-artikel', 'Äpfel');
+      await enter(tester, 'einkauf-menge', '1 kg');
+      await tapKey(tester, 'einkauf-add');
+      final post = env
+          .where('/api/einkauf')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.json, {'artikel': 'Äpfel', 'menge': '1 kg'});
+      expect(find.text('Äpfel'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('einkauf-artikel')))
+            .controller!
+            .text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('ohne Artikel wird nichts gesendet', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await tapKey(tester, 'einkauf-add');
+      expect(find.text('Bitte Artikel angeben.'), findsOneWidget);
+      expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
+    });
+
+    testWidgets('abhaken, löschen und Erledigte entfernen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await tapKey(tester, 'einkauf-item-1');
+      final put = env.where('/api/einkauf').singleWhere((r) => r.method == 'PUT');
+      expect(put.url.queryParameters['id'], '1');
+      expect(put.json, {'erledigt': true});
+
+      await tapKey(tester, 'einkauf-delete-2');
+      expect(env.einkauf.map((a) => a['id']), [1]);
+
+      await tester.tap(find.byTooltip('Erledigte entfernen'));
+      await tester.pumpAndSettle();
+      expect(env.einkauf, isEmpty);
+      expect(find.byKey(const Key('einkauf-empty')), findsOneWidget);
+    });
+
+    testWidgets('Ladefehler zeigt Code und lässt sich erneut versuchen', (
+      tester,
+    ) async {
+      final env = TestEnv(einkaufFails: true);
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
+      env.einkaufFails = false;
+      await tapKey(tester, 'einkauf-retry');
+      expect(find.text('Milch'), findsOneWidget);
+    });
+  });
+
   group('Mehrsprachigkeit', () {
     testWidgets(
       'Sprachumschalter wirkt sofort auf alle Texte und wird gespeichert',
