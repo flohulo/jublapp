@@ -899,11 +899,14 @@ void main() {
   });
 
   group('Einkaufsliste', () {
-    testWidgets('ist über die Übersicht erreichbar und zeigt die Artikel', (
+    testWidgets('ist über die Gruppenstunde erreichbar und zeigt die Artikel', (
       tester,
     ) async {
       final env = TestEnv();
       await env.pumpApp(tester, initialLocation: '/uebersicht');
+      expect(find.text('Einkaufsliste'), findsNothing);
+      await tester.tap(find.text('Gruppenstunde'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Einkaufsliste'));
       await tester.pumpAndSettle();
       expect(find.text('Milch'), findsOneWidget);

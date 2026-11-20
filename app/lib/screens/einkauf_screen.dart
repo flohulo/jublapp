@@ -110,7 +110,7 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
     return PageScaffold(
       title: context.t('einkauf.title'),
       leadingTooltip: context.t('common.close'),
-      onLeading: () => context.go(Routes.overview),
+      onLeading: () => context.go(Routes.groupHour),
       action: HeaderAction(
         key: const Key('einkauf-clear-done'),
         icon: FontAwesomeIcons.broom,

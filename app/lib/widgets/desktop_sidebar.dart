@@ -55,6 +55,7 @@ class DesktopSidebar extends StatelessWidget {
                   Routes.praesident,
                   Routes.auftrag,
                   Routes.weather,
+                  Routes.einkauf,
                 ].contains(path),
                 onTap: () => context.go(Routes.groupHour),
               ),
@@ -69,12 +70,6 @@ class DesktopSidebar extends StatelessWidget {
                 label: context.t('lager.title'),
                 selected: path == Routes.lager,
                 onTap: () => context.go(Routes.lager),
-              ),
-              _NavItem(
-                icon: const FaIcon(FontAwesomeIcons.cartShopping),
-                label: context.t('einkauf.title'),
-                selected: path == Routes.einkauf,
-                onTap: () => context.go(Routes.einkauf),
               ),
               const Spacer(),
               const Padding(

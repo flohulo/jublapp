@@ -1,12 +1,12 @@
 # Einkaufsliste
 
-Die Einkaufsliste ist eine gemeinsame Liste für alle Leitenden. Was jemand einträgt, sehen alle anderen sofort beim nächsten Öffnen. Du erreichst sie über die Karte **Einkaufsliste** auf der Übersicht.
+Die Einkaufsliste ist eine gemeinsame Liste für alle Leitenden. Was jemand einträgt, sehen alle anderen sofort beim nächsten Öffnen. Du findest sie unter **Gruppenstunde -> Einkaufsliste**.
 
 [Einkaufsliste in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/einkauf)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Einkaufsliste**. Das **X** führt zurück zur Übersicht; der **Besen** entfernt alle abgehakten Artikel. Darunter steht die Zeile zum Hinzufügen und danach die Liste: offene Artikel oben, abgehakte unten und durchgestrichen.
+Die Kopfzeile zeigt den Titel **Einkaufsliste**. Das **X** führt zurück zur Gruppenstunde; der **Besen** entfernt alle abgehakten Artikel. Darunter steht die Zeile zum Hinzufügen und danach die Liste: offene Artikel oben, abgehakte unten und durchgestrichen.
 
 Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und Bedienung](seitenaufbau.md).
 
