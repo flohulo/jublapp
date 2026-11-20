@@ -14,6 +14,7 @@ import 'package:jublapp/services/auth_service.dart';
 import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
+import 'package:jublapp/services/planung_service.dart';
 import 'package:jublapp/services/platform_services.dart';
 import 'package:jublapp/services/update_service.dart';
 import 'package:jublapp/services/weather_service.dart';
@@ -111,9 +112,33 @@ class TestEnv {
     this.loginRateLimited = false,
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
     this.lagerFails = false,
+    this.planungFails = false,
+    List<Map<String, Object?>>? termine,
     this.identityPassword = 'geheim',
     List<Map<String, Object?>>? lager,
-  }) : lager =
+  }) : termine =
+           termine ??
+           [
+             {
+               'id': 1,
+               'datum': '2026-12-05',
+               'titel': 'Wölfe',
+               'benoetigt': 2,
+               'leitende': [
+                 {'id': 11, 'name': 'Anna'},
+               ],
+             },
+             {
+               'id': 2,
+               'datum': '2026-12-12',
+               'titel': 'Füchse',
+               'benoetigt': 1,
+               'leitende': [
+                 {'id': 12, 'name': 'Ben'},
+               ],
+             },
+           ],
+       lager =
            lager ??
            [
              {
@@ -142,6 +167,10 @@ class TestEnv {
   /// Lager in der gefälschten Datenbank (inkl. nicht aufgeschalteter).
   List<Map<String, Object?>> lager;
   bool lagerFails;
+
+  /// Termine der gefälschten Leiterplanung.
+  List<Map<String, Object?>> termine;
+  bool planungFails;
 
   /// Passwort des Identity-Nutzers `admin@example.ch`.
   String identityPassword;
@@ -239,6 +268,8 @@ class TestEnv {
         return http.Response('{"error":"invalid_grant"}', 400, headers: json);
       case '/api/lager':
         return _handleLager(request, body, json);
+      case '/api/planung':
+        return _handlePlanung(request, body, json);
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -309,6 +340,65 @@ class TestEnv {
     return http.Response('{"ok":true}', 200, headers: json);
   }
 
+  http.Response _handlePlanung(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    if (planungFails) {
+      return http.Response(
+        '{"ok":false,"error":"unavailable","code":"TestFehler"}',
+        503,
+        headers: json,
+      );
+    }
+    final q = request.url.queryParameters;
+    final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    List<Map<String, Object?>> people(Map<String, Object?> t) =>
+        (t['leitende'] as List).cast<Map<String, Object?>>();
+    switch (request.method) {
+      case 'GET':
+        return http.Response(
+          jsonEncode({'ok': true, 'termine': termine}),
+          200,
+          headers: json,
+        );
+      case 'POST' when q.containsKey('termin'):
+        final t = termine.firstWhere(
+          (t) => t['id'] == int.parse(q['termin']!),
+        );
+        final name = data['name'] as String;
+        if (people(t).any((e) => e['name'] == name)) {
+          return http.Response(
+            '{"ok":false,"error":"duplicate"}',
+            409,
+            headers: json,
+          );
+        }
+        t['leitende'] = [
+          ...people(t),
+          {'id': 100 + people(t).length, 'name': name},
+        ];
+      case 'POST':
+        final d = (data['datum'] as String).split('.');
+        termine.add({
+          'id': termine.length + 10,
+          'datum': '${d[2]}-${d[1]}-${d[0]}',
+          'titel': data['titel'],
+          'benoetigt': data['benoetigt'],
+          'leitende': <Map<String, Object?>>[],
+        });
+      case 'DELETE' when q.containsKey('eintrag'):
+        final id = int.parse(q['eintrag']!);
+        for (final t in termine) {
+          t['leitende'] = people(t).where((e) => e['id'] != id).toList();
+        }
+      case 'DELETE':
+        termine.removeWhere((t) => t['id'] == int.parse(q['id']!));
+    }
+    return http.Response('{"ok":true}', 200, headers: json);
+  }
+
   Future<void> pumpApp(
     WidgetTester tester, {
     String lang = 'de',
@@ -360,6 +450,7 @@ class TestEnv {
           forms: FormsService(api),
           config: ConfigService(api),
           lager: LagerService(api),
+          planung: PlanungService(api),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,

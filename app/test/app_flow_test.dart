@@ -729,6 +729,107 @@ void main() {
     });
   });
 
+  group('Leiterplanung', () {
+    testWidgets('zeigt Termine mit fehlenden Leitenden', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/gruppenstunde');
+      await tester.tap(find.text('Leiterplanung'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sa 05.12.2026'), findsOneWidget);
+      expect(find.text('Wölfe'), findsOneWidget);
+      expect(
+        find.text('Es fehlen noch 1 von 2 Leitenden'),
+        findsOneWidget,
+      );
+      expect(find.text('Besetzt (1 Leitende)'), findsOneWidget);
+      expect(find.text('Anna'), findsOneWidget);
+    });
+
+    testWidgets('eintragen und austragen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-eintragen-1');
+      await tester.enterText(find.byKey(const Key('planung-name')), 'Chiara');
+      await tester.tap(find.byKey(const Key('planung-name-ok')));
+      await tester.pumpAndSettle();
+      final post = env.where('/api/planung').singleWhere(
+        (r) => r.method == 'POST',
+      );
+      expect(post.url.queryParameters['termin'], '1');
+      expect(post.json, {'name': 'Chiara'});
+      expect(find.text('Chiara'), findsOneWidget);
+      expect(find.byKey(const Key('planung-status-1')), findsOneWidget);
+      expect(find.text('Besetzt (2 Leitende)'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('planung-person-11')),
+          matching: find.byTooltip('Entfernen'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Austragen?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('planung-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.text('Anna'), findsNothing);
+    });
+
+    testWidgets('doppelter Name wird gemeldet', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-eintragen-1');
+      await tester.enterText(find.byKey(const Key('planung-name')), 'Anna');
+      await tester.tap(find.byKey(const Key('planung-name-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Dieser Name ist schon eingetragen.'), findsOneWidget);
+    });
+
+    testWidgets('Gruppenstunde anlegen und löschen', (tester) async {
+      final env = TestEnv(termine: []);
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.byKey(const Key('planung-empty')), findsOneWidget);
+      await tester.tap(find.byTooltip('Gruppenstunde hinzufügen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planung-termin-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte Datum wählen.'), findsOneWidget);
+      expect(find.text('Bitte Gruppe oder Programm angeben.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('planung-termin-date')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('planung-termin-title')),
+        'Biber',
+      );
+      await tester.enterText(find.byKey(const Key('planung-termin-needed')), '3');
+      await tester.tap(find.byKey(const Key('planung-termin-ok')));
+      await tester.pumpAndSettle();
+      final post = env.where('/api/planung').singleWhere(
+        (r) => r.method == 'POST',
+      );
+      expect(post.json['titel'], 'Biber');
+      expect(post.json['benoetigt'], 3);
+      expect(post.json['datum'], matches(RegExp(r'^\d{2}\.\d{2}\.\d{4}$')));
+      expect(find.text('Biber'), findsOneWidget);
+
+      await tapKey(tester, 'planung-delete-10');
+      await tester.tap(find.byKey(const Key('planung-confirm')));
+      await tester.pumpAndSettle();
+      expect(env.termine, isEmpty);
+    });
+
+    testWidgets('Ladefehler lässt sich erneut versuchen', (tester) async {
+      final env = TestEnv(planungFails: true);
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
+      env.planungFails = false;
+      await tapKey(tester, 'planung-retry');
+      expect(find.text('Wölfe'), findsOneWidget);
+    });
+  });
+
   group('Mehrsprachigkeit', () {
     testWidgets(
       'Sprachumschalter wirkt sofort auf alle Texte und wird gespeichert',

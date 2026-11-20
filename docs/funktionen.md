@@ -6,6 +6,7 @@ Die JUBL(A)PP bietet Leitenden praktische Werkzeuge für die Gruppenstunde. Wäh
 | ----------------- | --------------------------------------------------- | ------------------------------------- |
 | Strike-Verwaltung | Strikes für mehrere Kinder erfassen             | [Strike-Verwaltung öffnen](strike.md) |
 | Ereignis melden   | Unfälle, Konflikte und Sachschäden dokumentieren    | [Ereignis melden öffnen](ereignis.md) |
+| Leiterplanung     | Leitende für Gruppenstunden einteilen               | [Leiterplanung öffnen](leiterplanung.md) |
 | Wetter            | Wetter und Prognose für die Gruppenstunde ansehen   | [Wetter öffnen](wetter.md)            |
 | Links             | Notfallnummern, Jubla-Webseiten und Kontakte finden | [Links öffnen](links.md)              |
 | Lager             | Padlets der Lager ansehen                           | [Lager öffnen](lager.md)              |

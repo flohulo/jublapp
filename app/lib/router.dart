@@ -9,6 +9,7 @@ import 'screens/lager_screen.dart';
 import 'screens/links_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/overview_screen.dart';
+import 'screens/planung_screen.dart';
 import 'screens/strike_screen.dart';
 import 'screens/success_screen.dart';
 import 'screens/weather_screen.dart';
@@ -24,6 +25,7 @@ class Routes {
   static const strike = '/strike';
   static const ereignis = '/ereignis';
   static const weather = '/wetter';
+  static const planung = '/leiterplanung';
   static const success = '/erfolg';
   static const links = '/links';
   static const lager = '/lager';
@@ -37,6 +39,7 @@ class Routes {
     strike,
     ereignis,
     weather,
+    planung,
     success,
     links,
     lager,
@@ -107,6 +110,7 @@ GoRouter createRouter(
       GoRoute(path: Routes.strike, builder: (_, _) => const StrikeScreen()),
       GoRoute(path: Routes.ereignis, builder: (_, _) => const EreignisScreen()),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
+      GoRoute(path: Routes.planung, builder: (_, _) => const PlanungScreen()),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
       GoRoute(path: Routes.links, builder: (_, _) => const LinksScreen()),
       GoRoute(path: Routes.lager, builder: (_, _) => const LagerScreen()),

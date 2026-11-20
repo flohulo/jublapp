@@ -53,6 +53,10 @@ Jedes Lager hat ein eigenes Padlet. Name und Padlet-Adresse der Lager speichert 
 
 Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet es sich in einer Ansicht innerhalb der App, in der Windows-App im Browser. In allen Fällen verbindet sich dein Gerät mit Padlet, und es gelten die Datenschutzbestimmungen von Padlet.
 
+### Leiterplanung
+
+Für die Leiterplanung speichert der Server die Gruppenstunden (Datum, Gruppe oder Programm, Anzahl benötigter Leitender) und die **Namen der eingetragenen Leitenden** in der Datenbank bei Netlify (Netlify DB). Alle angemeldeten Leitenden sehen diese Angaben.
+
 ### Links
 
 Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in der Telefon- oder Mail-App deines Geräts.
@@ -77,7 +81,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
-| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
+| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Leiterplanung, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
 | Google (Sheets, Gmail) | Speicherung der Strikes und Alarme, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
