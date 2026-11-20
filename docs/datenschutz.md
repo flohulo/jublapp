@@ -2,15 +2,11 @@
 
 Diese Erklärung beschreibt, welche Personendaten die JUBL(A)PP verarbeitet, wozu und wer sie erhält. Sie gilt für die Web-App, die Android-App und die Windows-App.
 
-> **Entwurf:** Dieser Text beschreibt die technische Datenverarbeitung nach dem Stand des Quellcodes. Angaben in `[eckigen Klammern]` muss die Schar ergänzen. Vor der Veröffentlichung sollte der Text von einer fachkundigen Person geprüft werden.
-
 ## Verantwortliche Stelle
 
 Verantwortlich für die Datenbearbeitung ist:
 
-- **Name:** `[Name der Schar, z. B. Jubla Wald ZH]`
-- **Adresse:** `[Strasse, PLZ Ort]`
-- **E-Mail:** `[Kontaktadresse der Schar]`
+- Jubla Wald/ZH
 
 Anfragen zum Datenschutz richtest du an diese Adresse.
 
@@ -108,6 +104,6 @@ Die Verbindung zur App und zum Server ist verschlüsselt (HTTPS). Das Login-Cook
 
 Wir passen diese Erklärung an, wenn sich die App ändert. Die aktuelle Fassung steht im Handbuch.
 
-Stand: `[Datum eintragen]`
+Stand: `20.11.2026`
 
 [Zurück zur Startseite](index.md)
