@@ -68,6 +68,12 @@ class DesktopSidebar extends StatelessWidget {
                 selected: path == Routes.lager,
                 onTap: () => context.go(Routes.lager),
               ),
+              _NavItem(
+                icon: const FaIcon(FontAwesomeIcons.cashRegister),
+                label: context.t('barkasse.title'),
+                selected: path == Routes.barkasse,
+                onTap: () => context.go(Routes.barkasse),
+              ),
               const Spacer(),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),

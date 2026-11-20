@@ -62,6 +62,11 @@ class OverviewScreen extends StatelessWidget {
                   label: context.t('uebersicht.card_lager'),
                   onTap: () => context.push(Routes.lager),
                 ),
+                MenuCard(
+                  icon: FontAwesomeIcons.cashRegister,
+                  label: context.t('uebersicht.card_barkasse'),
+                  onTap: () => context.push(Routes.barkasse),
+                ),
               ],
             ),
           ),
