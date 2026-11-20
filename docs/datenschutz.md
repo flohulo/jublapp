@@ -104,6 +104,6 @@ Die Verbindung zur App und zum Server ist verschlüsselt (HTTPS). Das Login-Cook
 
 Wir passen diese Erklärung an, wenn sich die App ändert. Die aktuelle Fassung steht im Handbuch.
 
-Stand: `20.11.2026`
+Stand: 20.11.2026
 
 [Zurück zur Startseite](index.md)
