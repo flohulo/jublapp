@@ -39,6 +39,14 @@ Eine Ereignismeldung enthält Datum, deinen Namen und deine Funktion, Kategorie,
 
 Gib nur Angaben und Fotos ein, die für die Meldung nötig sind.
 
+### Meldung an Präsident
+
+Eine Meldung an den Präsidenten enthält Datum und Zeit, deinen Namen (ausser du sendest anonym), einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
+
+### Auftrag für Scharleitung
+
+Ein Auftrag enthält deinen Namen, einen Titel, eine optionale Beschreibung und den Zeitpunkt. Er wird an den Server der Schar gesendet und dort als Eintrag in WorkFlowY gespeichert. Gib nur Angaben ein, die für den Auftrag nötig sind, und keine Personendaten von Kindern.
+
 ### Feedback
 
 Beim Feedback gibst du Kategorie und Nachricht ein. Die **E-Mail-Adresse ist freiwillig** und dient nur für Rückfragen. Das Feedback wird über Netlify Forms übermittelt.
@@ -52,6 +60,10 @@ Die Wetter-Seite fragt die Prognose für Wald/ZH direkt bei Open-Meteo (`api.ope
 Jedes Lager hat ein eigenes Padlet. Name und Padlet-Adresse der Lager speichert der Server in einer Datenbank bei Netlify (Netlify DB); Personendaten sind darin nicht enthalten.
 
 Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet es sich in einer Ansicht innerhalb der App, in der Windows-App im Browser. In allen Fällen verbindet sich dein Gerät mit Padlet, und es gelten die Datenschutzbestimmungen von Padlet.
+
+### Einkaufsliste
+
+Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
 
 ### Leiterplanung
 
@@ -81,7 +93,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
-| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Leiterplanung, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
+| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Einkaufsliste und Leiterplanung, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
 | Google (Sheets, Gmail) | Speicherung der Strikes und Alarme, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |

@@ -35,5 +35,8 @@ Neue Versionen installierst du einfach über die alte Version: `JUBLAPP-Setup.ex
 - [Aufbau und Bedienung](seitenaufbau.md): Navigation und wiederkehrende Elemente kennenlernen.
 - [Strike-Verwaltung](strike.md): Strikes für Kinder dokumentieren.
 - [Ereignis melden](ereignis.md): Vorfälle, Unfälle oder Sachschäden melden.
+- [Meldung an Präsident](praesident.md): dem Präsidenten eine Nachricht schicken.
+- [Auftrag für Scharleitung](auftrag.md): der Scharleitung einen Auftrag erteilen.
 - [Leiterplanung](leiterplanung.md): sehen, wer welche Gruppenstunde leitet, und sich eintragen.
 - [Links](links.md): Notfallnummern, wichtige Webseiten und Kontakte finden.
+- [Einkaufsliste](einkauf.md): gemeinsam festhalten, was eingekauft werden muss.

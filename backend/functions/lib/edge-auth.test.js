@@ -51,6 +51,24 @@ test("ohne Cookie, mit verändertem oder abgelaufenem Token: 401", withEnv(ok, a
   assert.equal(await edge("auth=nonsense"), 401);
 }));
 
+test("Handbuch verlangt die Sitzung, ohne Cookie Umleitung auf die Anmeldung", withEnv(ok, async () => {
+  const token = createSessionToken();
+  for (const path of ["/handbuch", "/handbuch/", "/handbuch/datenschutz/", "/handbuch/assets/x.css"]) {
+    assert.equal(await edge(`auth=${token}`, path), "next", path);
+    assert.equal(await edge(undefined, path), 302, path);
+    assert.equal(await edge("auth=nonsense", path), 302, path);
+  }
+  // Andere Pfade mit ähnlichem Namen gelten nicht als Handbuch (JSON-401).
+  assert.equal(await edge(undefined, "/handbuchx"), 401);
+}));
+
+test("Umleitung vom Handbuch führt auf die Startseite", withEnv(ok, async () => {
+  globalThis.Netlify = { env: { get: (key) => process.env[key] } };
+  const { default: handler } = await import("../../edge-functions/auth.js");
+  const response = await handler(new Request("https://example.test/handbuch/"), { next: () => "next" });
+  assert.equal(response.headers.get("location"), "https://example.test/");
+}));
+
 test("PIN-Änderung oder fehlende Konfiguration: 401", async () => {
   let token;
   await withEnv(ok, () => {

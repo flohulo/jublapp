@@ -30,6 +30,10 @@ class _LoginScreenState extends State<LoginScreen>
   bool _error = false;
   String _errorKey = '';
 
+  /// Seite aus dem Footer (Handbuch, Datenschutz), die nach dem Login geöffnet
+  /// wird. Ohne Sitzung leitet der Server das Handbuch auf die Anmeldung um.
+  _PendingPage? _pending;
+
   @override
   void dispose() {
     _pin.dispose();
@@ -43,6 +47,8 @@ class _LoginScreenState extends State<LoginScreen>
     // Router und Zielseite vor dem await lesen: danach kann der Router die
     // Login-Seite schon ersetzt haben und der GoRouterState fehlt im Kontext.
     final router = GoRouter.of(context);
+    final opener = context.read<UrlOpener>();
+    final pending = _pending;
     final target = Routes.returnTarget(
       GoRouterState.of(context).uri.queryParameters[Routes.fromParam],
     );
@@ -53,7 +59,8 @@ class _LoginScreenState extends State<LoginScreen>
     });
     final result = await auth.login(_pin.text);
     if (result == LoginResult.success) {
-      router.go(target);
+      router.go(pending == null ? target : Routes.overview);
+      if (pending != null) await opener.open(pending.url, sameTab: true);
       return;
     }
     if (!mounted) return;
@@ -160,7 +167,11 @@ class _LoginScreenState extends State<LoginScreen>
                               ),
                             ),
                           const Spacer(),
-                          const _Footer(),
+                          _Footer(
+                            pending: _pending,
+                            onPick: (page) => setState(() => _pending = page),
+                            onClear: () => setState(() => _pending = null),
+                          ),
                         ],
                       ),
                     ),
@@ -283,8 +294,23 @@ class _LoginForm extends StatelessWidget {
   }
 }
 
+/// Seite, die nach der Anmeldung geöffnet werden soll.
+class _PendingPage {
+  const _PendingPage(this.labelKey, this.url);
+  final String labelKey;
+  final Uri url;
+}
+
 class _Footer extends StatelessWidget {
-  const _Footer();
+  const _Footer({
+    required this.pending,
+    required this.onPick,
+    required this.onClear,
+  });
+
+  final _PendingPage? pending;
+  final ValueChanged<_PendingPage> onPick;
+  final VoidCallback onClear;
 
   @override
   Widget build(BuildContext context) {
@@ -298,15 +324,51 @@ class _Footer extends StatelessWidget {
           spacing: 16,
           children: [
             _FooterLink(
+              linkKey: const Key('login-link-handbook'),
               label: i18n.t('common.handbook'),
-              url: AppConfig.handbookUrl,
+              onTap: () => onPick(
+                _PendingPage('common.handbook', Uri.parse(AppConfig.handbookUrl)),
+              ),
             ),
             _FooterLink(
+              linkKey: const Key('login-link-privacy'),
               label: i18n.t('common.privacy'),
-              url: AppConfig.privacyUrl,
+              onTap: () => onPick(
+                _PendingPage('common.privacy', Uri.parse(AppConfig.privacyUrl)),
+              ),
             ),
           ],
         ),
+        if (pending != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Flexible(
+                  child: Text(
+                    i18n.t('login.after_login_hint', {
+                      'page': i18n.t(pending!.labelKey),
+                    }),
+                    key: const Key('login-pending-hint'),
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('login-pending-clear'),
+                  tooltip: i18n.t('common.cancel'),
+                  visualDensity: VisualDensity.compact,
+                  onPressed: onClear,
+                  icon: const Icon(Icons.close, size: 16),
+                ),
+              ],
+            ),
+          ),
         const SizedBox(height: 4),
         Text(
           i18n.t('common.developed_by'),
@@ -340,16 +402,21 @@ class _Footer extends StatelessWidget {
 }
 
 class _FooterLink extends StatelessWidget {
-  const _FooterLink({required this.label, required this.url});
+  const _FooterLink({
+    required this.linkKey,
+    required this.label,
+    required this.onTap,
+  });
 
+  final Key linkKey;
   final String label;
-  final String url;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: () =>
-          context.read<UrlOpener>().open(Uri.parse(url), sameTab: true),
+      key: linkKey,
+      onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 4),
         child: Text(
