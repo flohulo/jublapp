@@ -55,6 +55,7 @@ class DesktopSidebar extends StatelessWidget {
                   Routes.praesident,
                   Routes.auftrag,
                   Routes.weather,
+                  Routes.einkauf,
                 ].contains(path),
                 onTap: () => context.go(Routes.groupHour),
               ),

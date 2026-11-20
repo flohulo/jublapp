@@ -11,6 +11,7 @@ import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/main.dart' show appProviders;
 import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/auth_service.dart';
+import 'package:jublapp/services/einkauf_service.dart';
 import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
@@ -112,9 +113,17 @@ class TestEnv {
     this.loginRateLimited = false,
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
     this.lagerFails = false,
+    this.einkaufFails = false,
+    List<Map<String, Object?>>? einkauf,
     this.identityPassword = 'geheim',
     List<Map<String, Object?>>? lager,
-  }) : lager =
+  }) : einkauf =
+           einkauf ??
+           [
+             {'id': 1, 'artikel': 'Milch', 'menge': '2 l', 'erledigt': false},
+             {'id': 2, 'artikel': 'Brot', 'menge': '', 'erledigt': true},
+           ],
+       lager =
            lager ??
            [
              {
@@ -144,6 +153,10 @@ class TestEnv {
   /// Lager in der gefälschten Datenbank (inkl. nicht aufgeschalteter).
   List<Map<String, Object?>> lager;
   bool lagerFails;
+
+  /// Artikel auf der gefälschten Einkaufsliste.
+  List<Map<String, Object?>> einkauf;
+  bool einkaufFails;
 
   /// Passwort des Identity-Nutzers `admin@example.ch`.
   String identityPassword;
@@ -250,6 +263,8 @@ class TestEnv {
         return http.Response('{"error":"invalid_grant"}', 400, headers: json);
       case '/api/lager':
         return _handleLager(request, body, json);
+      case '/api/einkauf':
+        return _handleEinkauf(request, body, json);
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -320,6 +335,52 @@ class TestEnv {
     return http.Response('{"ok":true}', 200, headers: json);
   }
 
+  http.Response _handleEinkauf(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    if (einkaufFails) {
+      return http.Response(
+        '{"ok":false,"error":"unavailable","code":"TestFehler"}',
+        503,
+        headers: json,
+      );
+    }
+    final id = int.tryParse(request.url.queryParameters['id'] ?? '');
+    final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    switch (request.method) {
+      case 'GET':
+        final sorted = [
+          ...einkauf.where((a) => a['erledigt'] != true),
+          ...einkauf.where((a) => a['erledigt'] == true),
+        ];
+        return http.Response(
+          jsonEncode({'ok': true, 'artikel': sorted}),
+          200,
+          headers: json,
+        );
+      case 'POST':
+        final nextId = einkauf.fold<int>(
+              0,
+              (m, a) => (a['id'] as int) > m ? a['id'] as int : m,
+            ) +
+            1;
+        einkauf.add({'id': nextId, 'erledigt': false, ...data});
+      case 'PUT':
+        einkauf
+            .firstWhere((a) => a['id'] == id)
+            .addAll(Map<String, Object?>.from(data));
+      case 'DELETE':
+        if (request.url.queryParameters['erledigt'] == '1') {
+          einkauf.removeWhere((a) => a['erledigt'] == true);
+        } else {
+          einkauf.removeWhere((a) => a['id'] == id);
+        }
+    }
+    return http.Response('{"ok":true}', 200, headers: json);
+  }
+
   Future<void> pumpApp(
     WidgetTester tester, {
     String lang = 'de',
@@ -371,6 +432,7 @@ class TestEnv {
           forms: FormsService(api),
           config: ConfigService(api),
           lager: LagerService(api),
+          einkauf: EinkaufService(api),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,

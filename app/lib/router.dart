@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
 import 'screens/auftrag_screen.dart';
+import 'screens/einkauf_screen.dart';
 import 'screens/ereignis_screen.dart';
 import 'screens/feedback_screen.dart';
 import 'screens/gruppenstunde_screen.dart';
@@ -32,6 +33,7 @@ class Routes {
   static const links = '/links';
   static const lager = '/lager';
   static const lagerAdmin = '/lager/verwalten';
+  static const einkauf = '/einkauf';
   static const feedback = '/feedback';
 
   static const all = [
@@ -47,6 +49,7 @@ class Routes {
     links,
     lager,
     lagerAdmin,
+    einkauf,
     feedback,
   ];
 
@@ -122,6 +125,7 @@ GoRouter createRouter(
         path: Routes.lagerAdmin,
         builder: (_, _) => const LagerAdminScreen(),
       ),
+      GoRoute(path: Routes.einkauf, builder: (_, _) => const EinkaufScreen()),
       GoRoute(path: Routes.feedback, builder: (_, _) => const FeedbackScreen()),
     ],
   );

@@ -38,3 +38,4 @@ Neue Versionen installierst du einfach über die alte Version: `JUBLAPP-Setup.ex
 - [Meldung an Präsident](praesident.md): dem Präsidenten eine Nachricht schicken.
 - [Auftrag für Scharleitung](auftrag.md): der Scharleitung einen Auftrag erteilen.
 - [Links](links.md): Notfallnummern, wichtige Webseiten und Kontakte finden.
+- [Einkaufsliste](einkauf.md): gemeinsam festhalten, was eingekauft werden muss.
