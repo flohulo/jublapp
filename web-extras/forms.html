@@ -7,7 +7,7 @@
   <body>
     <!--
       Reine Deklaration für Netlify Forms (wird beim Deploy erkannt).
-      Die Flutter-App sendet Ereignis und Feedback per POST an /forms.html;
+      Die Flutter-App sendet Ereignis, Präsident-Meldung und Feedback per POST an /forms.html;
       alle Felder müssen hier mit exakt denselben Namen deklariert sein
       (siehe app/lib/screens/ereignis_screen.dart und feedback_screen.dart).
     -->
@@ -43,6 +43,16 @@
       <input type="file" name="foto_8" />
       <input type="file" name="foto_9" />
       <input type="file" name="foto_10" />
+    </form>
+
+    <form name="praesident" method="POST" data-netlify="true" netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="praesident" />
+      <input name="bot-field" />
+      <input name="timestamp" />
+      <input name="anonym" />
+      <input name="melder_name" />
+      <input name="betreff" />
+      <textarea name="nachricht"></textarea>
     </form>
 
     <form name="feedback-form" method="POST" data-netlify="true" hidden>

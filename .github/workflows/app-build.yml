@@ -1,37 +1,61 @@
 name: App bauen (APK, EXE, Installer, Web)
 
-# Baut alle Plattformen. Wird vom Release-Workflow aufgerufen, kann von Hand
-# gestartet werden und läuft bei Änderungen an der App in Pull Requests.
-# In Pull Requests wird nur Android gebaut: Windows kostet doppelte Minuten und
-# Web baut Netlify bereits als Deploy-Vorschau. Artefakte werden dort nur einen
-# Tag aufbewahrt.
+# Baut die Plattformen. Läuft nie automatisch bei Pull Requests oder Pushes:
+# - Release: wird vom Release-Workflow aufgerufen und baut alles.
+# - Von Hand: "Run workflow" in GitHub Actions, Plattformen wählbar.
+# - Per Kommentar im Pull Request: siehe pr-build.yml (`/build android`).
+# Artefakte aus PR-Builds werden nur einen Tag aufbewahrt.
 on:
   workflow_dispatch:
+    inputs:
+      android:
+        description: Android (APK) bauen
+        type: boolean
+        default: true
+      windows:
+        description: Windows (EXE, Installer) bauen
+        type: boolean
+        default: true
+      web:
+        description: Web (ZIP) bauen
+        type: boolean
+        default: true
   workflow_call:
-  pull_request:
-    paths:
-      - "app/**"
-      - "scripts/**"
-      - "update-version.js"
-      - "package.json"
-      - ".github/workflows/app-build.yml"
+    inputs:
+      android:
+        type: boolean
+        default: true
+      windows:
+        type: boolean
+        default: true
+      web:
+        type: boolean
+        default: true
+      # Commit, der gebaut wird (leer = Standard des Aufrufers). Wird von
+      # pr-build.yml mit dem Stand des Pull Requests gesetzt.
+      ref:
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: app-build-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: app-build-${{ github.event_name }}-${{ github.ref }}-${{ inputs.ref }}
+  cancel-in-progress: false
 
 env:
   FLUTTER_VERSION: "3.47.9"
 
 jobs:
   android:
+    if: inputs.android
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-node@v7
         with:
@@ -84,16 +108,18 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
+          retention-days: ${{ inputs.ref != '' && 1 || 7 }}
           name: android-apk
           path: JUBLAPP-*.apk
 
   windows:
-    if: github.event_name != 'pull_request'
+    if: inputs.windows
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-node@v7
         with:
@@ -120,7 +146,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
+          retention-days: ${{ inputs.ref != '' && 1 || 7 }}
           name: windows-exe
           path: JUBLAPP-windows.zip
 
@@ -142,17 +168,19 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
+          retention-days: ${{ inputs.ref != '' && 1 || 7 }}
           name: windows-installer
           path: installer-out/JUBLAPP-Setup.exe
           if-no-files-found: error
 
   web:
-    if: github.event_name != 'pull_request'
+    if: inputs.web
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
 
       - uses: actions/setup-node@v7
         with:
@@ -172,6 +200,6 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          retention-days: ${{ github.event_name == 'pull_request' && 1 || 7 }}
+          retention-days: ${{ inputs.ref != '' && 1 || 7 }}
           name: web
           path: JUBLAPP-web.zip
