@@ -18,6 +18,7 @@
   "login.error_invalid": "PIN incorrect.",
   "login.error_rate_limited": "Trop de tentatives échouées. Réessaie dans 15 minutes.",
   "login.error_failed": "Connexion impossible. Vérifiez votre connexion et réessayez.",
+  "login.after_login_hint": "Après la connexion, s'ouvre : {page}",
   "uebersicht.title": "Aperçu",
   "uebersicht.card_gruppenstunde": "Heure de groupe",
   "uebersicht.card_links": "Liens",

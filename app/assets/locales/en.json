@@ -18,6 +18,7 @@
   "login.error_invalid": "Wrong PIN.",
   "login.error_rate_limited": "Too many failed attempts. Please try again in 15 minutes.",
   "login.error_failed": "Login not possible. Please check your connection and try again.",
+  "login.after_login_hint": "After signing in, this opens: {page}",
   "uebersicht.title": "Overview",
   "uebersicht.card_gruppenstunde": "Group meeting",
   "uebersicht.card_links": "Links",

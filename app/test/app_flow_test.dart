@@ -129,6 +129,45 @@ void main() {
       expect(env.auth.loggedIn, isFalse);
     });
 
+    testWidgets('Handbuch-Link: nach dem Login wird das Handbuch geöffnet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, loggedIn: false);
+      await tester.ensureVisible(find.byKey(const Key('login-link-handbook')));
+      await tester.tap(find.byKey(const Key('login-link-handbook')));
+      await tester.pump();
+      // Vor der Anmeldung wird noch nichts geöffnet, nur ein Hinweis gezeigt.
+      expect(env.opener.opened, isEmpty);
+      expect(find.byKey(const Key('login-pending-hint')), findsOneWidget);
+
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await tester.pumpAndSettle();
+      expect(env.opener.opened.single.path, '/handbuch/');
+    });
+
+    testWidgets('Datenschutz-Link: Auswahl lässt sich zurücknehmen', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, loggedIn: false);
+      await tester.ensureVisible(find.byKey(const Key('login-link-privacy')));
+      await tester.tap(find.byKey(const Key('login-link-privacy')));
+      await tester.pump();
+      expect(find.byKey(const Key('login-pending-hint')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('login-pending-clear')));
+      await tester.pump();
+      expect(find.byKey(const Key('login-pending-hint')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('login-link-privacy')));
+      await tester.pump();
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await tester.pumpAndSettle();
+      expect(env.opener.opened.single.path, '/handbuch/datenschutz/');
+    });
+
     testWidgets('richtiger PIN: Cookie wird gespeichert und mitgesendet', (
       tester,
     ) async {

@@ -18,6 +18,7 @@
   "login.error_invalid": "PIN errato.",
   "login.error_rate_limited": "Troppi tentativi falliti. Riprova tra 15 minuti.",
   "login.error_failed": "Accesso non riuscito. Controlla la connessione e riprova.",
+  "login.after_login_hint": "Dopo l'accesso si apre: {page}",
   "uebersicht.title": "Panoramica",
   "uebersicht.card_gruppenstunde": "Incontro di gruppo",
   "uebersicht.card_links": "Link",

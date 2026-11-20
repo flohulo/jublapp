@@ -31,7 +31,7 @@ Webseiten öffnen sich in der Android-App direkt in einer Seite innerhalb der Ap
 ## Kontakt & Support
 
 - **Handbuch** öffnet diese Dokumentation.
-- **Datenschutz** öffnet die [Datenschutzerklärung](datenschutz.md). Handbuch und Datenschutzerklärung sind nur nach der Anmeldung mit dem PIN lesbar.
+- **Datenschutz** öffnet die [Datenschutzerklärung](datenschutz.md). Handbuch und Datenschutzerklärung sind nur nach der Anmeldung mit dem PIN lesbar. Wählst du auf der Anmeldeseite **Handbuch** oder **Datenschutz**, öffnet die App die Seite direkt nach der Anmeldung.
 - **Schar E-Mail** startet eine E-Mail an die hinterlegte Kontaktadresse der Schar.
 - **Feedback** öffnet das Formular für Rückmeldungen und Fehlermeldungen.
 
