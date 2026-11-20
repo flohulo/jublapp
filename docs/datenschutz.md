@@ -39,6 +39,14 @@ Eine Ereignismeldung enthält Datum, deinen Namen und deine Funktion, Kategorie,
 
 Gib nur Angaben und Fotos ein, die für die Meldung nötig sind.
 
+### Meldung an Präsident
+
+Eine Meldung an den Präsidenten enthält Datum und Zeit, deinen Namen (ausser du sendest anonym), einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
+
+### Auftrag für Scharleitung
+
+Ein Auftrag enthält deinen Namen, einen Titel, eine optionale Beschreibung und den Zeitpunkt. Er wird an den Server der Schar gesendet und dort als Eintrag in WorkFlowY gespeichert. Gib nur Angaben ein, die für den Auftrag nötig sind, und keine Personendaten von Kindern.
+
 ### Feedback
 
 Beim Feedback gibst du Kategorie und Nachricht ein. Die **E-Mail-Adresse ist freiwillig** und dient nur für Rückfragen. Das Feedback wird über Netlify Forms übermittelt.
@@ -56,6 +64,10 @@ Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet e
 ### Spiele
 
 Die Spieledatenbank liest die Spiele aus der Google-Tabelle der Schar. Suche und Filter laufen auf deinem Gerät. Legst du ein Spiel an oder bearbeitest es, speichert der Server die Angaben zum Spiel in der Google-Tabelle; dein Name wird dabei nicht gespeichert. Schreibe keine Personendaten in die Spielbeschreibung.
+
+### Einkaufsliste
+
+Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
 
 ### Links
 
@@ -81,7 +93,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
-| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
+| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Einkaufsliste, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
 | Google (Sheets, Gmail) | Speicherung der Strikes, Alarme und Spiele, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |

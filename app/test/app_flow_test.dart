@@ -129,6 +129,45 @@ void main() {
       expect(env.auth.loggedIn, isFalse);
     });
 
+    testWidgets('Handbuch-Link: nach dem Login wird das Handbuch geöffnet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, loggedIn: false);
+      await tester.ensureVisible(find.byKey(const Key('login-link-handbook')));
+      await tester.tap(find.byKey(const Key('login-link-handbook')));
+      await tester.pump();
+      // Vor der Anmeldung wird noch nichts geöffnet, nur ein Hinweis gezeigt.
+      expect(env.opener.opened, isEmpty);
+      expect(find.byKey(const Key('login-pending-hint')), findsOneWidget);
+
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await tester.pumpAndSettle();
+      expect(env.opener.opened.single.path, '/handbuch/');
+    });
+
+    testWidgets('Datenschutz-Link: Auswahl lässt sich zurücknehmen', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, loggedIn: false);
+      await tester.ensureVisible(find.byKey(const Key('login-link-privacy')));
+      await tester.tap(find.byKey(const Key('login-link-privacy')));
+      await tester.pump();
+      expect(find.byKey(const Key('login-pending-hint')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('login-pending-clear')));
+      await tester.pump();
+      expect(find.byKey(const Key('login-pending-hint')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('login-link-privacy')));
+      await tester.pump();
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await tester.pumpAndSettle();
+      expect(env.opener.opened.single.path, '/handbuch/datenschutz/');
+    });
+
     testWidgets('richtiger PIN: Cookie wird gespeichert und mitgesendet', (
       tester,
     ) async {
@@ -208,6 +247,8 @@ void main() {
         for (final entry in {
           'Strike': 'Strike-Verwaltung',
           'Ereignis melden': 'Ereignis melden',
+          'Meldung an Präsident': 'Meldung an Präsident',
+          'Auftrag für Scharleitung': 'Auftrag erfassen',
           'Wetter (Beta)': 'Wetter (Beta)',
         }.entries) {
           await tester.tap(find.text(entry.key));
@@ -421,6 +462,134 @@ void main() {
       await tapKey(tester, 'photo-gallery');
       expect(find.text('Maximal 10 Fotos möglich.'), findsOneWidget);
       expect(find.byType(Image), findsNWidgets(10));
+    });
+  });
+
+  group('Präsident-Meldung', () {
+    testWidgets('Pflichtfelder werden der Reihe nach geprüft', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await tapSave(tester);
+      expect(find.text('Bitte deinen Namen eintragen.'), findsOneWidget);
+
+      await enter(tester, 'praesident-name', 'Anna Muster');
+      await tapSave(tester);
+      expect(find.text('Bitte einen Betreff eintragen.'), findsOneWidget);
+
+      await enter(tester, 'praesident-subject', 'Elternbrief');
+      await tapSave(tester);
+      expect(find.text('Bitte eine Nachricht eintragen.'), findsOneWidget);
+      expect(env.where('/forms.html'), isEmpty);
+    });
+
+    testWidgets('sendet die Meldung als Netlify-Form praesident', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await enter(tester, 'praesident-name', 'Anna Muster');
+      await enter(tester, 'praesident-subject', 'Elternbrief');
+      await enter(tester, 'praesident-message', 'Bitte kurz melden.');
+      await tapSave(tester);
+      await settle(tester);
+
+      final request = env.where('/forms.html').single;
+      expect(request.headers['Cookie'], 'auth=${env.token}');
+      final form = request.form;
+      expect(form['form-name'], 'praesident');
+      expect(form['bot-field'], '');
+      expect(form['anonym'], 'nein');
+      expect(form['melder_name'], 'Anna Muster');
+      expect(form['betreff'], 'Elternbrief');
+      expect(form['nachricht'], 'Bitte kurz melden.');
+      expect(form['timestamp'], isNotEmpty);
+      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
+    });
+
+    testWidgets('anonym: ohne Name sendbar, Name wird nicht mitgesendet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await tester.tap(find.byKey(const Key('praesident-anonymous')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('praesident-name')), findsNothing);
+      await enter(tester, 'praesident-subject', 'Idee');
+      await enter(tester, 'praesident-message', 'Hallo');
+      await tapSave(tester);
+      await settle(tester);
+
+      final form = env.where('/forms.html').single.form;
+      expect(form['form-name'], 'praesident');
+      expect(form['anonym'], 'ja');
+      expect(form['melder_name'], '');
+      expect(form['timestamp'], isNotEmpty);
+    });
+
+    testWidgets('Fehler beim Senden lässt erneutes Senden zu', (tester) async {
+      final env = TestEnv(formStatus: 500);
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      await enter(tester, 'praesident-name', 'Anna');
+      await enter(tester, 'praesident-subject', 'Test');
+      await enter(tester, 'praesident-message', 'Hallo');
+      await tapSave(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Fehler beim Senden. Bitte versuche es nochmals.'),
+        findsOneWidget,
+      );
+      env.formStatus = 200;
+      await tapSave(tester);
+      await settle(tester);
+      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
+    });
+  });
+
+  group('Auftrag', () {
+    testWidgets('Pflichtfelder werden der Reihe nach geprüft', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/auftrag');
+      await tapSave(tester);
+      expect(find.text('Bitte deinen Namen eintragen.'), findsOneWidget);
+
+      await enter(tester, 'auftrag-name', 'Anna Muster');
+      await tapSave(tester);
+      expect(find.text('Bitte einen Auftrag eintragen.'), findsOneWidget);
+      expect(env.where('/api/auftrag'), isEmpty);
+    });
+
+    testWidgets('sendet den Auftrag als JSON an /api/auftrag', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/auftrag');
+      await enter(tester, 'auftrag-name', 'Anna Muster');
+      await enter(tester, 'auftrag-title', 'Zelte prüfen');
+      await enter(tester, 'auftrag-description', 'Vor dem Lager');
+      await tapSave(tester);
+      await settle(tester);
+
+      final request = env.where('/api/auftrag').single;
+      expect(request.headers['Cookie'], 'auth=${env.token}');
+      final json = request.json;
+      expect(json['melder_name'], 'Anna Muster');
+      expect(json['titel'], 'Zelte prüfen');
+      expect(json['beschreibung'], 'Vor dem Lager');
+      expect(json['timestamp'], isNotEmpty);
+      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
+    });
+
+    testWidgets('Fehler beim Senden lässt erneutes Senden zu', (tester) async {
+      final env = TestEnv(auftragStatus: 502);
+      await env.pumpApp(tester, initialLocation: '/auftrag');
+      await enter(tester, 'auftrag-name', 'Anna');
+      await enter(tester, 'auftrag-title', 'Test');
+      await tapSave(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Fehler beim Senden. Bitte versuche es nochmals.'),
+        findsOneWidget,
+      );
+      env.auftragStatus = 200;
+      await tapSave(tester);
+      await settle(tester);
+      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
     });
   });
 
@@ -726,6 +895,79 @@ void main() {
       expect(env.where('/api/lager').length, greaterThan(before));
       expect(find.byKey(const Key('lager-item-2')), findsOneWidget);
       expect(find.byKey(const Key('lager-item-1')), findsNothing);
+    });
+  });
+
+  group('Einkaufsliste', () {
+    testWidgets('ist über die Gruppenstunde erreichbar und zeigt die Artikel', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/uebersicht');
+      expect(find.text('Einkaufsliste'), findsNothing);
+      await tester.tap(find.text('Gruppenstunde'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Einkaufsliste'));
+      await tester.pumpAndSettle();
+      expect(find.text('Milch'), findsOneWidget);
+      expect(find.text('2 l'), findsOneWidget);
+      expect(find.text('Brot'), findsOneWidget);
+    });
+
+    testWidgets('Artikel hinzufügen sendet Artikel und Menge', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await enter(tester, 'einkauf-artikel', 'Äpfel');
+      await enter(tester, 'einkauf-menge', '1 kg');
+      await tapKey(tester, 'einkauf-add');
+      final post = env
+          .where('/api/einkauf')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.json, {'artikel': 'Äpfel', 'menge': '1 kg'});
+      expect(find.text('Äpfel'), findsOneWidget);
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('einkauf-artikel')))
+            .controller!
+            .text,
+        isEmpty,
+      );
+    });
+
+    testWidgets('ohne Artikel wird nichts gesendet', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await tapKey(tester, 'einkauf-add');
+      expect(find.text('Bitte Artikel angeben.'), findsOneWidget);
+      expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
+    });
+
+    testWidgets('abhaken, löschen und Erledigte entfernen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await tapKey(tester, 'einkauf-item-1');
+      final put = env.where('/api/einkauf').singleWhere((r) => r.method == 'PUT');
+      expect(put.url.queryParameters['id'], '1');
+      expect(put.json, {'erledigt': true});
+
+      await tapKey(tester, 'einkauf-delete-2');
+      expect(env.einkauf.map((a) => a['id']), [1]);
+
+      await tester.tap(find.byTooltip('Erledigte entfernen'));
+      await tester.pumpAndSettle();
+      expect(env.einkauf, isEmpty);
+      expect(find.byKey(const Key('einkauf-empty')), findsOneWidget);
+    });
+
+    testWidgets('Ladefehler zeigt Code und lässt sich erneut versuchen', (
+      tester,
+    ) async {
+      final env = TestEnv(einkaufFails: true);
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
+      env.einkaufFails = false;
+      await tapKey(tester, 'einkauf-retry');
+      expect(find.text('Milch'), findsOneWidget);
     });
   });
 
