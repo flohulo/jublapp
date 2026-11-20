@@ -8,7 +8,7 @@ Der typische Weg zu einer Funktion ist:
 
 1. Melde dich mit dem PIN an, den du von der Scharleitung erhalten hast.
 2. Wähle auf der **Übersicht** den Bereich **Gruppenstunde**, **Links** oder **Lager**.
-3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike** oder **Ereignis melden**.
+3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike**, **Ereignis melden** oder **Rapport**.
 4. Nutze das **X** in der Kopfzeile, um zur vorherigen Bereichsseite zurückzukehren.
 
 Unten auf der **Übersicht** steht dezent in Grau die installierte App-Version mit der Build-Nummer, zum Beispiel _Version 0.12.0 (Build 1200)_. Nenne sie bei Fehlermeldungen, damit wir die Version eindeutig erkennen.

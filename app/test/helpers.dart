@@ -105,6 +105,7 @@ class TestEnv {
     this.token = 'tok123',
     this.alarms = const [],
     this.strikeStatus = 200,
+    this.rapportStatus = 200,
     this.formStatus = 200,
     this.scharEmail = 'schar@example.ch',
     this.weatherFails = false,
@@ -134,6 +135,7 @@ class TestEnv {
   final String token;
   List<Map<String, Object?>> alarms;
   int strikeStatus;
+  int rapportStatus;
   int formStatus;
   String scharEmail;
   bool weatherFails;
@@ -226,6 +228,14 @@ class TestEnv {
           200,
           headers: json,
         );
+      case '/api/rapport':
+        return rapportStatus == 200
+            ? http.Response('{"ok":true,"mailSent":true}', 200, headers: json)
+            : http.Response(
+                '{"ok":false,"error":"save_failed"}',
+                rapportStatus,
+                headers: json,
+              );
       case '/.netlify/identity/token':
         final form = Uri.splitQueryString(body);
         if (form['username'] == 'admin@example.ch' &&

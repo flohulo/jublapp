@@ -329,6 +329,72 @@ void main() {
     });
   });
 
+  group('Rapport', () {
+    testWidgets('ist über die Gruppenstunde erreichbar', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/gruppenstunde');
+      await tester.tap(find.text('Rapport'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('rapport-program')), findsOneWidget);
+    });
+
+    testWidgets('fehlende Angaben werden markiert, nichts wird gesendet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/rapport');
+      await tapSave(tester);
+      expect(find.text('Bitte Gruppe angeben.'), findsOneWidget);
+      expect(find.text('Bitte Hauptleitung angeben.'), findsOneWidget);
+      expect(find.text('Bitte Gruppendynamik wählen.'), findsOneWidget);
+      expect(find.text('Bitte Anzahl Kinder angeben.'), findsOneWidget);
+      expect(find.text('Bitte Programm beschreiben.'), findsOneWidget);
+      expect(env.where('/api/rapport'), isEmpty);
+    });
+
+    testWidgets('sendet den Rapport und wechselt zur Erfolgsseite', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/rapport');
+      await enter(tester, 'rapport-group', 'Wölfe');
+      await enter(tester, 'rapport-main-leader', 'Anna');
+      await enter(tester, 'rapport-leaders', 'Ben, Chiara');
+      await enter(tester, 'rapport-kids', '12');
+      await chooseDropdown(tester, 'rapport-dynamics', '2 – gut');
+      await enter(tester, 'rapport-program', 'Geländespiel');
+      await enter(tester, 'rapport-notes', 'Regen');
+      await tapSave(tester);
+      await tester.pump();
+      final body = env.where('/api/rapport').single.json;
+      expect(body['gruppe'], 'Wölfe');
+      expect(body['hauptleitung'], 'Anna');
+      expect(body['leitende'], 'Ben, Chiara');
+      expect(body['anzahlKinder'], 12);
+      expect(body['dynamik'], 2);
+      expect(body['programm'], 'Geländespiel');
+      expect(body['bemerkungen'], 'Regen');
+      expect(body['datum'], matches(RegExp(r'^\d{2}\.\d{2}\.\d{4}$')));
+      expect(find.text('Rapport gespeichert.'), findsOneWidget);
+      await settle(tester);
+      expect(find.byKey(const Key('back-to-overview')), findsOneWidget);
+    });
+
+    testWidgets('Serverfehler wird angezeigt, Formular bleibt', (tester) async {
+      final env = TestEnv(rapportStatus: 500);
+      await env.pumpApp(tester, initialLocation: '/rapport');
+      await enter(tester, 'rapport-group', 'Wölfe');
+      await enter(tester, 'rapport-main-leader', 'Anna');
+      await enter(tester, 'rapport-kids', '3');
+      await chooseDropdown(tester, 'rapport-dynamics', '1 – sehr gut');
+      await enter(tester, 'rapport-program', 'Spiele');
+      await tapSave(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Fehler beim Speichern: save_failed'), findsOneWidget);
+      expect(find.byKey(const Key('rapport-program')), findsOneWidget);
+    });
+  });
+
   group('Ereignis', () {
     testWidgets('Pflichtfelder werden der Reihe nach geprüft', (tester) async {
       final env = TestEnv();
