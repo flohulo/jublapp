@@ -20,6 +20,10 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
     Unfälle, Konflikte und Sachschäden dokumentieren.
 
+- **[Meldung an Präsi](praesi.md)**
+
+    Dem Präsi eine Nachricht schicken.
+
 - **[Wetter](wetter.md)**
 
     Aktuelles Wetter und Prognose für Wald/ZH.

@@ -208,6 +208,7 @@ void main() {
         for (final entry in {
           'Strike': 'Strike-Verwaltung',
           'Ereignis melden': 'Ereignis melden',
+          'Meldung an Präsi': 'Meldung an Präsi',
           'Wetter (Beta)': 'Wetter (Beta)',
         }.entries) {
           await tester.tap(find.text(entry.key));
@@ -421,6 +422,63 @@ void main() {
       await tapKey(tester, 'photo-gallery');
       expect(find.text('Maximal 10 Fotos möglich.'), findsOneWidget);
       expect(find.byType(Image), findsNWidgets(10));
+    });
+  });
+
+  group('Präsi-Meldung', () {
+    testWidgets('Pflichtfelder werden der Reihe nach geprüft', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesi');
+      await tapSave(tester);
+      expect(find.text('Bitte deinen Namen eintragen.'), findsOneWidget);
+
+      await enter(tester, 'praesi-name', 'Anna Muster');
+      await tapSave(tester);
+      expect(find.text('Bitte einen Betreff eintragen.'), findsOneWidget);
+
+      await enter(tester, 'praesi-subject', 'Elternbrief');
+      await tapSave(tester);
+      expect(find.text('Bitte eine Nachricht eintragen.'), findsOneWidget);
+      expect(env.where('/forms.html'), isEmpty);
+    });
+
+    testWidgets('sendet die Meldung als Netlify-Form praesi', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesi');
+      await enter(tester, 'praesi-name', 'Anna Muster');
+      await enter(tester, 'praesi-subject', 'Elternbrief');
+      await enter(tester, 'praesi-message', 'Bitte kurz melden.');
+      await tapSave(tester);
+      await settle(tester);
+
+      final request = env.where('/forms.html').single;
+      expect(request.headers['Cookie'], 'auth=${env.token}');
+      final form = request.form;
+      expect(form['form-name'], 'praesi');
+      expect(form['bot-field'], '');
+      expect(form['melder_name'], 'Anna Muster');
+      expect(form['betreff'], 'Elternbrief');
+      expect(form['nachricht'], 'Bitte kurz melden.');
+      expect(form['timestamp'], isNotEmpty);
+      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
+    });
+
+    testWidgets('Fehler beim Senden lässt erneutes Senden zu', (tester) async {
+      final env = TestEnv(formStatus: 500);
+      await env.pumpApp(tester, initialLocation: '/praesi');
+      await enter(tester, 'praesi-name', 'Anna');
+      await enter(tester, 'praesi-subject', 'Test');
+      await enter(tester, 'praesi-message', 'Hallo');
+      await tapSave(tester);
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Fehler beim Senden. Bitte versuche es nochmals.'),
+        findsOneWidget,
+      );
+      env.formStatus = 200;
+      await tapSave(tester);
+      await settle(tester);
+      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
     });
   });
 

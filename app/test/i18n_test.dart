@@ -92,7 +92,7 @@ void main() {
       // Direkt als String übergebene Schlüssel (z. B. in Listen/Konstanten).
       used.addAll(
         RegExp(
-          r"""'((?:common|login|uebersicht|gruppenstunde|strike|ereignis|erfolg|links|wetter|feedback)\.[a-z0-9_]+)'""",
+          r"""'((?:common|login|uebersicht|gruppenstunde|strike|ereignis|praesi|erfolg|links|wetter|feedback)\.[a-z0-9_]+)'""",
         ).allMatches(text).map((m) => m.group(1)!),
       );
     }

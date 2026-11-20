@@ -37,6 +37,10 @@ Eine Ereignismeldung enthält Datum, deinen Namen und deine Funktion, Kategorie,
 
 Gib nur Angaben und Fotos ein, die für die Meldung nötig sind.
 
+### Meldung an Präsi
+
+Eine Meldung an den Präsi enthält deinen Namen, einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
+
 ### Feedback
 
 Beim Feedback gibst du Kategorie und Nachricht ein. Die **E-Mail-Adresse ist freiwillig** und dient nur für Rückfragen. Das Feedback wird über Netlify Forms übermittelt.
