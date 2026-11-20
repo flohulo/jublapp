@@ -1,0 +1,90 @@
+name: PR-Build per Kommentar
+
+# Baut Apps für einen Pull Request nur auf Zuruf. Kommentar im PR:
+#   /build android
+#   /build windows web
+#   /build all
+# Nur Kommentare von Inhaber:in, Mitgliedern und Mitarbeitenden des Repos
+# werden beachtet, und nur für PRs aus diesem Repo (nicht aus Forks), weil der
+# Build Secrets (Android-Schlüssel) nutzt. Das Workflow-File muss auf `main`
+# liegen, damit GitHub den Kommentar-Auslöser beachtet.
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    name: Auftrag aus Kommentar lesen
+    # Nur Kommentare in Pull Requests, die mit /build beginnen.
+    if: github.event.issue.pull_request && startsWith(github.event.comment.body, '/build')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      android: ${{ steps.select.outputs.android }}
+      windows: ${{ steps.select.outputs.windows }}
+      web: ${{ steps.select.outputs.web }}
+      ref: ${{ steps.select.outputs.ref }}
+    steps:
+      - id: select
+        env:
+          COMMENT_BODY: ${{ github.event.comment.body }}
+          ASSOCIATION: ${{ github.event.comment.author_association }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          out() { echo "$1=$2" >> "$GITHUB_OUTPUT"; }
+          none() {
+            echo "::notice::$1"
+            out android false; out windows false; out web false; out ref ""
+            exit 0
+          }
+
+          case "$ASSOCIATION" in
+            OWNER|MEMBER|COLLABORATOR) ;;
+            *) none "Kommentar von $ASSOCIATION wird ignoriert." ;;
+          esac
+
+          # Erste Zeile "/build ..." lesen; Plattformen als Wörter.
+          line=$(printf '%s\n' "$COMMENT_BODY" | tr -d '\r' | grep -m1 -E '^/build( |$)' || true)
+          android=false; windows=false; web=false
+          for word in ${line#/build}; do
+            case "$word" in
+              android) android=true ;;
+              windows) windows=true ;;
+              web) web=true ;;
+              all) android=true; windows=true; web=true ;;
+            esac
+          done
+          if [ "$android$windows$web" = "falsefalsefalse" ]; then
+            none "Keine Plattform erkannt. Beispiel: /build android (android, windows, web oder all)."
+          fi
+
+          # Stand des PRs; Forks werden nicht gebaut (Secrets).
+          info=$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '.head.sha + " " + .head.repo.full_name')
+          sha=${info%% *}
+          head_repo=${info#* }
+          if [ "$head_repo" != "$REPO" ]; then
+            none "PR stammt aus einem Fork ($head_repo) und wird nicht gebaut."
+          fi
+
+          out android "$android"; out windows "$windows"; out web "$web"; out ref "$sha"
+          echo "Baue $sha: android=$android windows=$windows web=$web"
+
+  build:
+    name: Apps bauen
+    needs: prepare
+    if: needs.prepare.outputs.ref != ''
+    uses: ./.github/workflows/app-build.yml
+    with:
+      android: ${{ needs.prepare.outputs.android == 'true' }}
+      windows: ${{ needs.prepare.outputs.windows == 'true' }}
+      web: ${{ needs.prepare.outputs.web == 'true' }}
+      ref: ${{ needs.prepare.outputs.ref }}
+    secrets: inherit
