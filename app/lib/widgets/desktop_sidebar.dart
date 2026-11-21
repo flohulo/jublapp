@@ -17,7 +17,10 @@ class DesktopSidebar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final path = GoRouterState.of(context).uri.path;
+    // Nicht GoRouterState.of: Das wirft ausserhalb eines Route-Builders, z. B.
+    // auf Seiten, die per Navigator.push geöffnet werden (Formulare), oder
+    // während eine Seite beim Abmelden aus dem Baum genommen wird.
+    final path = GoRouter.of(context).state.uri.path;
     return SizedBox(
       width: AppTheme.sidebarWidth,
       child: ColoredBox(
