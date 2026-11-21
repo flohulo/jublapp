@@ -117,7 +117,7 @@ Apps werden nie automatisch bei Pull Requests gebaut. Auf Zuruf kommentierst du 
 
 Es zählen nur Kommentare von Inhaber:in, Mitgliedern und Mitarbeitenden, und nur für PRs aus diesem Repo. Die Artefakte liegen einen Tag unter Actions. Dieser Workflow greift erst, wenn `pr-build.yml` auf `main` liegt. Von Hand: Actions -> "App bauen" -> Run workflow, Plattformen wählbar.
 
-Netlify baut für jeden PR eine Deploy-Vorschau und für `main` die Produktion. Renovate aktualisiert npm und pub alle 2 Wochen montags.
+Netlify baut für jeden PR eine Deploy-Vorschau und für `main` einen Branch-Deploy (`main--<site>.netlify.app`) zum Testen. Die Produktion (Live-URL) baut Netlify aus dem Branch `production`, den der Release-Workflow bei jedem Release auf den Release-Tag setzt. Neue Funktionen sind im Web also erst mit dem Release live. Einen dringenden Fix gibt es nur über einen Release. Renovate aktualisiert npm und pub alle 2 Wochen montags.
 
 ## Pull Requests und Release
 
