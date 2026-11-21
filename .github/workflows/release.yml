@@ -3,8 +3,9 @@ name: Release
 # release-please pflegt den Release-PR (Changelog + Version in package.json);
 # ein Folgeschritt ergänzt dort die Build-Nummer in der pubspec.
 # Wird dieser gemergt, entsteht ein Entwurf-Release; danach werden APK, EXE-ZIP, Windows-Installer und
-# Web-ZIP gebaut, angehängt und der Release veröffentlicht. Die Webseite selbst
-# deployt Netlify bei jedem Push auf main.
+# Web-ZIP gebaut, angehängt und der Release veröffentlicht. Zuletzt wird der Branch
+# `production` auf den Release-Stand gesetzt; Netlify baut die Live-URL nur aus
+# diesem Branch. `main` wird dort nur als Branch-Deploy gebaut.
 on:
   push:
     branches: [main]
@@ -114,3 +115,16 @@ jobs:
           )
           gh release upload "$TAG" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
           gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
+
+      - name: Branch production auf den Release-Stand setzen
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          # Netlify baut die Live-URL aus `production`. Nur Fast-Forward, nie erzwungen.
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$TAG" --jq .sha)
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/production" > /dev/null 2>&1; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/heads/production" -f sha="$sha" -F force=false
+          else
+            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/production -f sha="$sha"
+          fi
