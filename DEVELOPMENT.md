@@ -74,7 +74,7 @@ Vorlage: `.env.example`. Lokal in `.env.local`, auf Netlify unter Site configura
 | `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_PRIVATE_KEY`, `GOOGLE_SHEET_ID`, `SHEET_NAME` | Google Sheets (Strikes, Alarme) |
 | `SMTP_USER`, `SMTP_PASS` | Mailversand (Alarme, Monatsexport) |
 | `SCHARLEITUNG_EMAIL` | Empfänger der Mails |
-| `SCHAR_EMAIL`, `SUPPORT_PHONE` | Kontakt in der App (Links-Seite) |
+| `SCHAR_EMAIL` | Kontakt in der App (Links-Seite) |
 | `WORKFLOWY_API_KEY` | Pflicht für Aufträge: API-Key von der "API key"-Seite in WorkFlowY |
 | `WORKFLOWY_PARENT_ID` | Optional: Zielknoten für Aufträge (ID, Kurz-ID aus der URL, Shortcut-Key oder `inbox`). Leer = Inbox. |
 | `ALLOWED_ORIGIN` | Optional: CORS-Origin für die lokale Entwicklung |
