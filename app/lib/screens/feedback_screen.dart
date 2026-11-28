@@ -97,6 +97,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
+      busy: _busy,
       title: context.t('feedback.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.links),

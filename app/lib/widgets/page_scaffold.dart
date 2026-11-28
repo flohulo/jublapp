@@ -25,6 +25,7 @@ class PageScaffold extends StatelessWidget {
     this.padBody = false,
     this.fillBody = false,
     this.backgroundColor = AppColors.bgInner,
+    this.busy = false,
   });
 
   final String title;
@@ -43,6 +44,10 @@ class PageScaffold extends StatelessWidget {
   /// Seiten.
   final bool fillBody;
   final Color backgroundColor;
+
+  /// Während des Sendens: halbtransparenter grauer Schleier über dem ganzen
+  /// Bildschirm mit Ladebalken. Sperrt dabei alle Eingaben.
+  final bool busy;
 
   @override
   Widget build(BuildContext context) {
@@ -92,33 +97,70 @@ class PageScaffold extends StatelessWidget {
       value: SystemUiOverlayStyle.light.copyWith(
         statusBarColor: AppColors.primary,
       ),
-      child: Scaffold(
-        backgroundColor: AppColors.bgOuter,
-        body: wide
-            ? Row(
-                children: [
-                  const DesktopSidebar(),
-                  Expanded(
-                    child: Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          maxWidth: AppTheme.desktopContentWidth,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Scaffold(
+            backgroundColor: AppColors.bgOuter,
+            body: wide
+                ? Row(
+                    children: [
+                      const DesktopSidebar(),
+                      Expanded(
+                        child: Center(
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              maxWidth: AppTheme.desktopContentWidth,
+                            ),
+                            child: page,
+                          ),
                         ),
-                        child: page,
                       ),
+                    ],
+                  )
+                : Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: AppTheme.maxContentWidth,
+                      ),
+                      child: page,
                     ),
                   ),
-                ],
-              )
-            : Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    maxWidth: AppTheme.maxContentWidth,
-                  ),
-                  child: page,
-                ),
-              ),
+          ),
+          if (busy) const _BusyOverlay(),
+        ],
       ),
+    );
+  }
+}
+
+/// Heller, durchsichtiger Grauschleier mit Ladebalken über dem ganzen Bildschirm.
+class _BusyOverlay extends StatelessWidget {
+  const _BusyOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      key: const Key('busy-overlay'),
+      fit: StackFit.expand,
+      children: [
+        // Fängt alle Tipps ab, solange gesendet wird.
+        ModalBarrier(
+          dismissible: false,
+          color: Colors.grey.shade300.withValues(alpha: 0.7),
+        ),
+        const Center(
+          child: SizedBox(
+            width: 220,
+            child: LinearProgressIndicator(
+              minHeight: 6,
+              borderRadius: BorderRadius.all(Radius.circular(3)),
+              color: AppColors.primary,
+              backgroundColor: Colors.white,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
