@@ -12,7 +12,7 @@ Darunter stehen die kommenden Gruppenstunden, die nächste zuoberst. Jede Karte 
 
 - Wochentag und Datum sowie die Gruppe oder das Programm,
 - ob noch Leitende fehlen (roter Rand und Hinweis) oder ob die Gruppenstunde besetzt ist (grüner Rand),
-- die eingetragenen Leitenden und die Schaltfläche **Eintragen**.
+- die eingetragenen Leitenden und der Knopf **Eintragen**.
 
 Vergangene Gruppenstunden werden nicht mehr angezeigt.
 

@@ -10,7 +10,7 @@ Die Kopfzeile zeigt den Titel **Lager**. Das **X** führt zurück zur App-Übers
 
 Die Seite listet alle Lager auf, die aufgeschaltet sind. Ist kein Lager aufgeschaltet, steht dort ein Hinweis.
 
-- **Im Browser (Web):** Tippe auf ein Lager. Sein Padlet ist direkt in die Seite eingebettet, du kannst es dort wie auf padlet.com lesen und bedienen. Der Pfeil in der Kopfzeile führt zurück zur Liste. Ist nur ein Lager aufgeschaltet, öffnet sich dessen Padlet sofort.
+- **Im Browser:** Tippe auf ein Lager. Sein Padlet ist direkt in die Seite eingebettet, du kannst es dort wie auf padlet.com lesen und bedienen. Der Pfeil in der Kopfzeile führt zurück zur Liste. Ist nur ein Lager aufgeschaltet, öffnet sich dessen Padlet sofort.
 - **In der Android-App:** Tippe auf ein Lager. Sein Padlet öffnet sich in einer Ansicht innerhalb der App.
 - **In der Windows-App:** Tippe auf ein Lager. Sein Padlet öffnet sich im Browser deines Geräts.
 

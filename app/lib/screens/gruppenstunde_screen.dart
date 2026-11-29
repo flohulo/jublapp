@@ -29,6 +29,11 @@ class GruppenstundeScreen extends StatelessWidget {
             onTap: () => context.push(Routes.ereignis),
           ),
           MenuCard(
+            icon: FontAwesomeIcons.clipboardList,
+            label: context.t('gruppenstunde.card_rapport'),
+            onTap: () => context.push(Routes.rapport),
+          ),
+          MenuCard(
             icon: FontAwesomeIcons.calendarCheck,
             label: context.t('gruppenstunde.card_planung'),
             onTap: () => context.push(Routes.planung),
@@ -37,11 +42,6 @@ class GruppenstundeScreen extends StatelessWidget {
             icon: FontAwesomeIcons.envelope,
             label: context.t('gruppenstunde.card_praesident'),
             onTap: () => context.push(Routes.praesident),
-          ),
-          MenuCard(
-            icon: FontAwesomeIcons.listCheck,
-            label: context.t('gruppenstunde.card_auftrag'),
-            onTap: () => context.push(Routes.auftrag),
           ),
           MenuCard(
             icon: FontAwesomeIcons.cartShopping,

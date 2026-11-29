@@ -124,9 +124,8 @@ class ImagePickerPhotoPicker implements PhotoPicker {
 
 /// Server-Konfiguration (`/api/config`).
 class RemoteConfig {
-  const RemoteConfig({this.scharEmail = '', this.supportPhone = ''});
+  const RemoteConfig({this.scharEmail = ''});
   final String scharEmail;
-  final String supportPhone;
 }
 
 class ConfigService {
@@ -140,9 +139,6 @@ class ConfigService {
     }
     final data =
         jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
-    return RemoteConfig(
-      scharEmail: (data['SCHAR_EMAIL'] ?? '') as String,
-      supportPhone: (data['SUPPORT_PHONE'] ?? '') as String,
-    );
+    return RemoteConfig(scharEmail: (data['SCHAR_EMAIL'] ?? '') as String);
   }
 }

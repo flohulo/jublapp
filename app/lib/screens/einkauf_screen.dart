@@ -7,14 +7,24 @@ import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/api_client.dart';
 import '../services/einkauf_service.dart';
+import '../services/lager_service.dart';
+import '../services/vorlage_service.dart';
 import '../theme.dart';
+import '../widgets/admin_login_dialog.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
-/// Gemeinsame Einkaufsliste: Artikel hinzufügen, abhaken, löschen und
-/// erledigte Artikel gesammelt entfernen.
+/// Gemeinsame Einkaufsliste: Artikel hinzufügen, abhaken und löschen.
+///
+/// Mit [vorlageId] (Link eines Schubladen-Codes, `/einkauf?vorlage=3`) fragt
+/// die Seite nach, ob der Artikel des Codes auf die Liste soll.
+///
+/// Fünfmal schnell auf den Titel tippen öffnet die Admin-Anmeldung zur
+/// Verwaltung der Schubladen-Codes (wie bei den Lagern).
 class EinkaufScreen extends StatefulWidget {
-  const EinkaufScreen({super.key});
+  const EinkaufScreen({super.key, this.vorlageId});
+
+  final int? vorlageId;
 
   @override
   State<EinkaufScreen> createState() => _EinkaufScreenState();
@@ -31,10 +41,18 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
   bool _busy = false;
   String? _artikelError;
 
+  static const int _tapsNeeded = 5;
+  static const Duration _tapWindow = Duration(seconds: 2);
+  int _titleTaps = 0;
+  DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
+
   @override
   void initState() {
     super.initState();
-    _load();
+    final vorlageId = widget.vorlageId;
+    _load().then((_) {
+      if (vorlageId != null && mounted) _scan(vorlageId);
+    });
   }
 
   @override
@@ -88,6 +106,99 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
     }
   }
 
+  /// Schubladen-Code gescannt: Artikel laden, nachfragen, dann hinzufügen.
+  Future<void> _scan(int id) async {
+    final i18n = context.read<I18n>();
+    final messenger = ScaffoldMessenger.of(context);
+    EinkaufVorlage vorlage;
+    try {
+      vorlage = await context.read<VorlageService>().load(id);
+    } on UnauthorizedException {
+      return;
+    } catch (e) {
+      final key = e is ApiException && e.message == 'not_found'
+          ? 'einkauf.scan_unknown'
+          : 'einkauf.scan_failed';
+      messenger.showSnackBar(SnackBar(content: Text(i18n.t(key))));
+      return;
+    }
+    if (!mounted) return;
+    final schonOffen = (_items ?? const <EinkaufArtikel>[]).any(
+      (a) =>
+          !a.erledigt &&
+          a.artikel.toLowerCase() == vorlage.artikel.toLowerCase(),
+    );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        key: const Key('einkauf-scan-dialog'),
+        title: Text(i18n.t('einkauf.scan_title')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              vorlage.menge.isEmpty
+                  ? i18n.t('einkauf.scan_text', {'artikel': vorlage.artikel})
+                  : i18n.t('einkauf.scan_text_amount', {
+                      'artikel': vorlage.artikel,
+                      'menge': vorlage.menge,
+                    }),
+            ),
+            if (schonOffen) ...[
+              const SizedBox(height: 12),
+              Text(
+                i18n.t('einkauf.scan_already'),
+                key: const Key('einkauf-scan-already'),
+                style: const TextStyle(color: AppColors.muted),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(i18n.t('common.cancel')),
+          ),
+          FilledButton(
+            key: const Key('einkauf-scan-add'),
+            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(i18n.t('einkauf.add')),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    var added = false;
+    await _change((s) async {
+      await s.add(vorlage.artikel, vorlage.menge);
+      added = true;
+    });
+    if (added) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(
+            i18n.t('einkauf.scan_added', {'artikel': vorlage.artikel}),
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onTitleTap() async {
+    final now = DateTime.now();
+    _titleTaps = now.difference(_lastTap) > _tapWindow ? 1 : _titleTaps + 1;
+    _lastTap = now;
+    if (_titleTaps < _tapsNeeded) return;
+    _titleTaps = 0;
+    if (!context.read<LagerService>().isAdmin) {
+      final ok = await showAdminLoginDialog(context);
+      if (ok != true || !mounted) return;
+    }
+    await context.push(Routes.einkaufAdmin);
+  }
+
   Future<void> _add() async {
     final artikel = _artikel.text.trim();
     if (artikel.isEmpty) {
@@ -106,19 +217,11 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasDone = _items?.any((i) => i.erledigt) ?? false;
     return PageScaffold(
       title: context.t('einkauf.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),
-      action: HeaderAction(
-        key: const Key('einkauf-clear-done'),
-        icon: FontAwesomeIcons.broom,
-        tooltip: context.t('einkauf.clear_done'),
-        onPressed: hasDone && !_busy
-            ? () => _change((s) => s.removeDone())
-            : null,
-      ),
+      onTitleTap: _onTitleTap,
       padBody: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

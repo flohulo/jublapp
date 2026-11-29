@@ -279,6 +279,7 @@ class _EreignisScreenState extends State<EreignisScreen> {
     final picker = context.read<PhotoPicker>();
     final placeholder = context.t('common.please_select');
     return PageScaffold(
+      busy: _busy,
       title: context.t('ereignis.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),

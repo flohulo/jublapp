@@ -50,8 +50,6 @@ class EinkaufService {
 
   Future<void> remove(int id) => _send('DELETE', '$path?id=$id');
 
-  Future<void> removeDone() => _send('DELETE', '$path?erledigt=1');
-
   Future<void> _send(
     String method,
     String url, [

@@ -4,7 +4,7 @@ Danke für dein Interesse! Das Jubla Reporting Tool ist eine Flutter-App (Web, A
 
 ## Lokal entwickeln
 
-Eine Übersicht aller Befehle, Umgebungsvariablen, CI-Workflows und des Release-Ablaufs steht in [DEVELOPMENT.md](DEVELOPMENT.md).
+Eine Übersicht aller Befehle, Umgebungsvariablen, CI-Workflows und des Release-Ablaufs steht im [Entwickler-Handbuch](entwicklung/README.md).
 
 Voraussetzungen: Node.js (aktuell), npm und das [Flutter SDK](https://docs.flutter.dev/get-started/install) (3.47.9). Ausserdem wird die [Netlify CLI](https://docs.netlify.com/cli/get-started/) benötigt.
 
@@ -36,13 +36,19 @@ Für den Login brauchst du `PIN` und `SESSION_SECRET` (zufällig, mindestens 32 
 | `app/`                    | Flutter-App (Web, Android, Windows)               |
 | `web-extras/forms.html`   | Netlify-Forms-Deklaration (Ereignis, Präsident, Feedback) |
 | `scripts/`                | Build-Skripte (Netlify, Web)                      |
-| `docs/`                   | Handbuch-Quelltext (MkDocs)                       |
+| `docs/`                   | Anwender-Handbuch für Leitende (MkDocs)           |
+| `entwicklung/`            | Entwickler-Handbuch (nur im Repository)           |
 | `netlify.toml`            | Netlify-Konfiguration (Build, Redirects, Headers) |
 | `mkdocs.yml`              | Handbuch-Navigation und -Konfiguration            |
 
-## Dokumentation (Handbuch)
+## Dokumentation (zwei Handbücher)
 
-Das Handbuch liegt unter `docs/` und wird mit [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) gebaut. Es wird beim Netlify-Deploy automatisch unter `dist/handbuch` veröffentlicht.
+Es gibt zwei Handbücher mit klarer Trennung:
+
+- **Anwender-Handbuch** (`docs/`): für die Leitenden, in der App verlinkt. Einfaches Deutsch, aus Sicht der Bedienung, ohne Fachbegriffe, ohne Technik und ohne Admin-Abläufe.
+- **Entwickler-Handbuch** (`entwicklung/`): alles Technische (Aufbau, Endpunkte, Datenbank, Sheet-Spalten, Umgebungsvariablen, CI, Release) und die Admin-Abläufe. Nur im README verlinkt, nicht veröffentlicht.
+
+Das Anwender-Handbuch wird mit [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) gebaut. Es wird beim Netlify-Deploy automatisch unter `dist/handbuch` veröffentlicht.
 
 Änderungen an Seiten oder an `mkdocs.yml` vor dem Pull Request lokal prüfen:
 

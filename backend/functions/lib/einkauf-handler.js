@@ -8,7 +8,6 @@
 // POST   {artikel,menge} -> { ok, artikel }
 // PUT    ?id=1 {...}     -> { ok, artikel }
 // DELETE ?id=1           -> { ok }
-// DELETE ?erledigt=1     -> { ok, entfernt }
 const { corsHeaders } = require("./cors");
 const { validateArtikel, MAX_ITEMS } = require("./einkauf-store");
 
@@ -73,9 +72,6 @@ function createHandler(getStore, isAuthed) {
             : respond(404, { ok: false, error: "not_found" });
         }
         case "DELETE": {
-          if (query.erledigt === "1") {
-            return respond(200, { ok: true, entfernt: await store.removeDone() });
-          }
           const id = parseId(query);
           if (id === null) return respond(400, { ok: false, error: "invalid_id" });
           return (await store.remove(id))

@@ -4,39 +4,52 @@ In wenigen Minuten bist du angemeldet und kannst loslegen.
 
 ## Anmelden
 
-1. Öffne die JUBL(A)PP im Browser oder in der installierten App.
-2. Gib den **PIN** ein, den du von der Scharleitung erhältst.
-3. Bestätige die Eingabe. Du landest auf der **Übersicht**.
+1. Öffne die JUBL(A)PP: im Browser unter [jubla-wald-reporting.netlify.app](https://jubla-wald-reporting.netlify.app) oder in der App auf deinem Handy oder Computer.
+2. Gib den **PIN** ein. Den PIN bekommst du von der Scharleitung.
+3. Tippe auf **Einloggen**. Du landest auf der **Übersicht**.
 
-Rufst du direkt eine bestimmte Seite auf (z. B. über ein Lesezeichen), landest du nach dem Login automatisch auf dieser Seite.
+Du bleibst 3 Tage angemeldet. Danach fragt die App wieder nach dem PIN.
 
-!!! warning "Login gesperrt"
-    Nach 5 falschen Eingaben sperrt die App den Login für 15 Minuten. Warte ab und versuche es danach erneut mit dem richtigen PIN.
+Hast du einen Link auf eine bestimmte Seite geöffnet, zum Beispiel über einen QR-Code an einer Schublade, kommst du nach dem Anmelden direkt dorthin.
 
-!!! tip "PIN schützen"
-    Gib den PIN nicht weiter und melde dich auf gemeinsam genutzten Geräten nach Gebrauch ab.
+!!! warning "Zu viele falsche Versuche"
+    Nach 5 falschen PIN-Eingaben kannst du dich 15 Minuten lang nicht anmelden. Warte kurz und versuche es dann mit dem richtigen PIN.
 
-## App installieren
+!!! tip "PIN für dich behalten"
+    Gib den PIN nicht an Kinder oder andere Personen weiter. Auf einem fremden oder gemeinsamen Gerät meldest du dich nach dem Gebrauch ab.
 
-Die JUBL(A)PP läuft im Browser, ohne Installation. Für Android und Windows gibt es zusätzlich eine App. Die Dateien findest du bei den [Releases](https://github.com/flohulo/jublapp/releases).
+## App aufs Gerät holen
 
-### Windows
+Du kannst die JUBL(A)PP einfach im Browser benutzen. Wenn du sie lieber wie eine normale App öffnen willst, hast du drei Möglichkeiten.
 
-Lade die Datei `JUBLAPP-Setup.exe` herunter.
+### Auf den Startbildschirm (alle Handys)
 
-1. Doppelklicke auf `JUBLAPP-Setup.exe`. Bei der Warnung von Windows SmartScreen wählst du **Weitere Informationen** und danach **Trotzdem ausführen**.
-2. Folge dem Installationsassistenten. Administratorrechte brauchst du nicht, die App wird nur für dein Benutzerkonto installiert.
-3. Starte JUBL(A)PP über das Startmenü.
+1. Öffne die JUBL(A)PP im Browser deines Handys.
+2. Wähle im Menü des Browsers **Zum Startbildschirm hinzufügen**.
+3. Auf deinem Startbildschirm erscheint jetzt ein Symbol der JUBL(A)PP.
 
-Neue Versionen installierst du einfach über die alte Version: `JUBLAPP-Setup.exe` der neuen Version ausführen. Deinstallieren kannst du die App über die Windows-Einstellungen.
+### Android-App
+
+1. Öffne die [Download-Seite](https://github.com/flohulo/jublapp/releases/latest) auf deinem Handy.
+2. Lade die Datei `JUBLAPP-arm64-v8a.apk` herunter.
+3. Öffne die heruntergeladene Datei. Fragt das Handy, ob du Apps aus dieser Quelle installieren willst, erlaube es.
+4. Tippe auf **Installieren** und danach auf **Öffnen**.
+
+### Windows-App
+
+1. Öffne die [Download-Seite](https://github.com/flohulo/jublapp/releases/latest) am Computer und lade `JUBLAPP-Setup.exe` herunter.
+2. Doppelklicke auf die Datei. Warnt Windows vor einer unbekannten App, klicke auf **Weitere Informationen** und dann auf **Trotzdem ausführen**.
+3. Folge den Schritten des Installationsprogramms. Danach findest du JUBL(A)PP im Startmenü.
+
+Gibt es eine neue Version, zeigt dir die App einen Hinweis. Mehr dazu unter [Aufbau und Bedienung](seitenaufbau.md#neue-version).
 
 ## Wie geht es weiter?
 
-- [Aufbau und Bedienung](seitenaufbau.md): Navigation und wiederkehrende Elemente kennenlernen.
-- [Strike-Verwaltung](strike.md): Strikes für Kinder dokumentieren.
-- [Ereignis melden](ereignis.md): Vorfälle, Unfälle oder Sachschäden melden.
-- [Meldung an Präsident](praesident.md): dem Präsidenten eine Nachricht schicken.
-- [Auftrag für Scharleitung](auftrag.md): der Scharleitung einen Auftrag erteilen.
-- [Leiterplanung](leiterplanung.md): sehen, wer welche Gruppenstunde leitet, und sich eintragen.
-- [Links](links.md): Notfallnummern, wichtige Webseiten und Kontakte finden.
-- [Einkaufsliste](einkauf.md): gemeinsam festhalten, was eingekauft werden muss.
+- [Aufbau und Bedienung](seitenaufbau.md): So findest du dich in der App zurecht.
+- [Strike](strike.md): Strikes für Kinder festhalten.
+- [Ereignis melden](ereignis.md): Unfälle, Konflikte oder Schäden melden.
+- [Rapport](rapport.md): Aufschreiben, wie die Gruppenstunde war.
+- [Leiterplanung](leiterplanung.md): Sehen, wer welche Gruppenstunde leitet, und dich eintragen.
+- [Meldung](praesident.md): Eine allgemeine Meldung schicken.
+- [Einkaufsliste](einkauf.md): Gemeinsam festhalten, was eingekauft werden muss.
+- [Links](links.md): Notfallnummern, Webseiten und Kontakte finden.
