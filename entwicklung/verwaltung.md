@@ -10,6 +10,7 @@ Lager und Schubladen-Codes verwalten nur Admins mit einem Konto bei Netlify Iden
 
 - **Konto anlegen:** Netlify -> Site -> Identity -> Invite users. Der Einladungs- bzw. Passwort-Link führt über `web-extras/passwort.html`, dort setzt die Person ihr Passwort.
 - **In der App:** Auf der Seite **Lager** oder **Einkaufsliste** fünfmal schnell auf den Titel tippen. Es erscheint die Admin-Anmeldung (E-Mail und Passwort). Die Anmeldung gilt für beide Verwaltungen, bleibt nur im Speicher und läuft nach etwa einer Stunde ab; dann erscheint sie bei der nächsten Aktion erneut.
+- **Passwort-Manager:** E-Mail und Passwort bilden eine Autofill-Gruppe; im Browser und auf Android können Passwort-Manager sie ausfüllen und nach der Anmeldung speichern. In der Windows-App gibt es kein automatisches Ausfüllen (Flutter unterstützt das unter Windows nicht); Einfügen aus dem Passwort-Manager geht.
 - **Abmelden:** In der Verwaltung **Admin abmelden**.
 
 ## Lager verwalten
