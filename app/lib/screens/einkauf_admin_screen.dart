@@ -8,7 +8,9 @@ import 'package:qr_flutter/qr_flutter.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/api_client.dart';
+import '../services/file_saver.dart';
 import '../services/lager_service.dart';
+import '../services/qr_image.dart';
 import '../services/vorlage_service.dart';
 import '../theme.dart';
 import '../widgets/admin_login_dialog.dart';
@@ -107,17 +109,16 @@ class _EinkaufAdminScreenState extends State<EinkaufAdminScreen> {
   }
 
   Future<void> _edit([EinkaufVorlage? existing]) async {
-    final result = await showDialog<(String, String)>(
+    final result = await showDialog<VorlageInput>(
       context: context,
       builder: (_) => _VorlageFormDialog(existing: existing),
     );
     if (result == null || !mounted) return;
     final service = context.read<VorlageService>();
-    final (artikel, menge) = result;
     final ok = await _run(
       () => existing == null
-          ? service.create(artikel, menge)
-          : service.update(existing.id, artikel, menge),
+          ? service.create(result)
+          : service.update(existing.id, result),
     );
     if (ok) await _load();
   }
@@ -147,6 +148,16 @@ class _EinkaufAdminScreenState extends State<EinkaufAdminScreen> {
     if (confirmed != true || !mounted) return;
     final service = context.read<VorlageService>();
     if (await _run(() => service.remove(v.id))) await _load();
+  }
+
+  /// Menge und Einstellungen in einer Zeile, z. B. „2 l · ohne Anmeldung“.
+  Widget? _subtitle(BuildContext context, EinkaufVorlage v) {
+    final parts = [
+      if (v.menge.isNotEmpty) v.menge,
+      if (v.ohneLogin) context.t('einkauf.admin_flag_ohne_login'),
+      if (v.mengeFrei) context.t('einkauf.admin_flag_menge_frei'),
+    ];
+    return parts.isEmpty ? null : Text(parts.join(' · '));
   }
 
   Future<void> _showQr(EinkaufVorlage v) => showDialog<void>(
@@ -212,7 +223,7 @@ class _EinkaufAdminScreenState extends State<EinkaufAdminScreen> {
                     icon: const FaIcon(FontAwesomeIcons.qrcode, size: 20),
                   ),
                   title: Text(v.artikel),
-                  subtitle: v.menge.isEmpty ? null : Text(v.menge),
+                  subtitle: _subtitle(context, v),
                   trailing: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -247,22 +258,58 @@ class _EinkaufAdminScreenState extends State<EinkaufAdminScreen> {
   }
 }
 
-/// QR-Code eines Schubladen-Codes zum Ausdrucken (Screenshot) und der Link
-/// zum Kopieren, z. B. für einen NFC-Kleber.
-class _QrDialog extends StatelessWidget {
+/// QR-Code eines Schubladen-Codes zum Herunterladen (PNG mit Beschriftung)
+/// und der Link zum Kopieren, z. B. für einen NFC-Kleber.
+class _QrDialog extends StatefulWidget {
   const _QrDialog({required this.vorlage});
   final EinkaufVorlage vorlage;
 
   @override
+  State<_QrDialog> createState() => _QrDialogState();
+}
+
+class _QrDialogState extends State<_QrDialog> {
+  bool _saving = false;
+
+  EinkaufVorlage get vorlage => widget.vorlage;
+
+  String get _label => vorlage.menge.isEmpty
+      ? vorlage.artikel
+      : '${vorlage.artikel} (${vorlage.menge})';
+
+  Future<void> _download() async {
+    final saver = context.read<FileSaver>();
+    final messenger = ScaffoldMessenger.of(context);
+    final i18n = context.read<I18n>();
+    setState(() => _saving = true);
+    try {
+      final bytes = await qrPng(VorlageService.link(vorlage.id), _label);
+      final where = await saver.save(
+        qrFileName(vorlage.artikel),
+        bytes,
+        'image/png',
+      );
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(i18n.t('einkauf.admin_downloaded', {'file': where})),
+        ),
+      );
+    } catch (_) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(i18n.t('einkauf.admin_download_failed'))),
+      );
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final link = VorlageService.link(vorlage.id);
+    final canSave = context.read<FileSaver>().supported;
     return AlertDialog(
       key: const Key('vorlage-qr-dialog'),
-      title: Text(
-        vorlage.menge.isEmpty
-            ? vorlage.artikel
-            : '${vorlage.artikel} (${vorlage.menge})',
-      ),
+      title: Text(_label),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -292,10 +339,27 @@ class _QrDialog extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              context.t('einkauf.admin_qr_hint'),
+              context.t(
+                canSave
+                    ? 'einkauf.admin_qr_hint'
+                    : 'einkauf.admin_download_unsupported',
+              ),
+              key: const Key('vorlage-qr-hint'),
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 13),
             ),
+            if (canSave) ...[
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                key: const Key('vorlage-download'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                ),
+                onPressed: _saving ? null : _download,
+                icon: const FaIcon(FontAwesomeIcons.download, size: 16),
+                label: Text(context.t('einkauf.admin_download')),
+              ),
+            ],
           ],
         ),
       ),
@@ -331,6 +395,8 @@ class _VorlageFormDialog extends StatefulWidget {
 class _VorlageFormDialogState extends State<_VorlageFormDialog> {
   late final _artikel = TextEditingController(text: widget.existing?.artikel);
   late final _menge = TextEditingController(text: widget.existing?.menge);
+  late bool _ohneLogin = widget.existing?.ohneLogin ?? false;
+  late bool _mengeFrei = widget.existing?.mengeFrei ?? false;
   bool _error = false;
 
   @override
@@ -346,7 +412,14 @@ class _VorlageFormDialogState extends State<_VorlageFormDialog> {
       setState(() => _error = true);
       return;
     }
-    Navigator.of(context).pop((artikel, _menge.text.trim()));
+    Navigator.of(context).pop(
+      VorlageInput(
+        artikel: artikel,
+        menge: _menge.text.trim(),
+        ohneLogin: _ohneLogin,
+        mengeFrei: _mengeFrei,
+      ),
+    );
   }
 
   @override
@@ -381,6 +454,22 @@ class _VorlageFormDialogState extends State<_VorlageFormDialog> {
               decoration: InputDecoration(
                 labelText: context.t('einkauf.placeholder_amount'),
               ),
+            ),
+            SwitchListTile(
+              key: const Key('vorlage-ohne-login'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t('einkauf.admin_ohne_login')),
+              subtitle: Text(context.t('einkauf.admin_ohne_login_hint')),
+              value: _ohneLogin,
+              onChanged: (v) => setState(() => _ohneLogin = v),
+            ),
+            SwitchListTile(
+              key: const Key('vorlage-menge-frei'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t('einkauf.admin_menge_frei')),
+              subtitle: Text(context.t('einkauf.admin_menge_frei_hint')),
+              value: _mengeFrei,
+              onChanged: (v) => setState(() => _mengeFrei = v),
             ),
           ],
         ),

@@ -4,6 +4,7 @@ const { corsHeaders } = require("./lib/cors");
 const { getAccessToken } = require("./lib/google-auth");
 const { appendRow, getAllRows } = require("./lib/sheets-api");
 const { sendMail } = require("./lib/mailer");
+const { parseKids } = require("./lib/strike-kids");
 
 const STRIKES_SHEET = "Strikes";
 const ALARMS_SHEET = "Alarme";
@@ -28,7 +29,7 @@ function ensureISODate(dateStr) {
   }
 }
 
-// Spalten: [0]Timestamp [1]Datum [2]Leiter [3]Name [4]Strikes [5]Ausschluss [6]Version
+// Spalten: [0]Timestamp [1]Datum [2]Leiter [3]Name [4]Strikes [5]Ausschluss [6]Version [7]Begründung
 async function buildHistoryMap(token) {
   const rows = await getAllRows(token, STRIKES_SHEET);
   const map = new Map();
@@ -101,7 +102,7 @@ function buildBannedMail(banned, datum, leiterName) {
   const orgName = "JUBL(A)PP";
   return {
     subject: `🚫 Ausschluss nächste GruStu – ${names} (${datum})`,
-    text: `Hoi ${adminLabel}\n\nAn der GruStu vom ${datum} (erfasst von ${leiterName}) haben folgende Kinder\n3 Strikes erreicht und dürfen bei der nächsten GruStu NICHT teilnehmen:\n\n${banned.map((k) => `  🚫  ${k.name}`).join("\n")}\n\nBitte informiert die Eltern entsprechend.\n\n──────────────────────\n${orgName} · Strike-System`,
+    text: `Hoi ${adminLabel}\n\nAn der GruStu vom ${datum} (erfasst von ${leiterName}) haben folgende Kinder\n3 Strikes erreicht und dürfen bei der nächsten GruStu NICHT teilnehmen:\n\n${banned.map((k) => `  🚫  ${k.name}${k.begruendung ? ` (Begründung: ${k.begruendung})` : ""}`).join("\n")}\n\nBitte informiert die Eltern entsprechend.\n\n──────────────────────\n${orgName} · Strike-System`,
   };
 }
 
@@ -111,6 +112,7 @@ function buildPatternMail(warnings, datum) {
   let text = `Hoi ${adminLabel}\n\nDas Strike-System hat bei der GruStu vom ${datum} bei folgenden Kindern\nein wiederkehrendes Muster erkannt:\n\n`;
   warnings.forEach((w) => {
     text += `👤 ${w.name} (${w.strikes} Strike${w.strikes !== 1 ? "s" : ""} heute)\n`;
+    if (w.begruendung) text += `   Begründung heute: ${w.begruendung}\n`;
     w.reasons.forEach((r) => (text += `   → ${r}\n`));
     if (w.history.length > 0) {
       const last5 = w.history.slice(-5);
@@ -174,21 +176,7 @@ exports.handler = async (event) => {
   body.kids = Array.isArray(body.kids) ? body.kids : [];
 
   if (body.kids.length === 0) {
-    const seen = new Map();
-    for (let i = 1; i <= MAX_KIDS; i++) {
-      const name = body[`child_name_${i}`];
-      const strikes = parseInt(body[`child_strikes_${i}`], 10);
-      if (name && name.trim() !== "" && !isNaN(strikes) && strikes > 0) {
-        const key = name.trim().toLowerCase();
-        if (seen.has(key)) {
-          seen.get(key).strikes = Math.max(seen.get(key).strikes, strikes);
-        } else {
-          const entry = { name: name.trim(), strikes };
-          seen.set(key, entry);
-          body.kids.push(entry);
-        }
-      }
-    }
+    body.kids = parseKids(body, MAX_KIDS);
   }
 
   const { action } = body;
@@ -214,6 +202,7 @@ exports.handler = async (event) => {
           kid.strikes,
           kid.strikes >= 3 ? "JA" : "NEIN",
           body.version || "1.6",
+          kid.begruendung || "",
         ]);
       }
 
@@ -236,6 +225,7 @@ exports.handler = async (event) => {
         try {
           const history = getKidHistory(historyMap, kid.name);
           const w = analyzeKid(kid.name, kid.strikes, history, isoDatum);
+          if (w) w.begruendung = kid.begruendung || "";
 
           if (w) {
             warnings.push(w);

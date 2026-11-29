@@ -292,11 +292,15 @@ void main() {
       await enter(tester, 'strike-leader', 'Flo');
       await enter(tester, 'strike-name-5', 'Lea');
       await enter(tester, 'strike-count-5', '2');
+      await enter(tester, 'strike-reason-5', ' hat gestört ');
       await tapSave(tester);
       await tester.pump();
       final body = env.where('/api/strikes').single.json;
       expect(body['child_name_5'], 'Lea');
       expect(body['child_strikes_5'], '2');
+      // Begründung ist optional und wird getrimmt mitgeschickt.
+      expect(body['child_reason_5'], 'hat gestört');
+      expect(body['child_reason_1'], '');
     });
 
     testWidgets('ohne Kind erscheint eine Meldung, nichts wird gesendet', (
@@ -1014,14 +1018,19 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('einkauf-scan-already')), findsNothing);
-      expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
+      expect(env.where('/api/schublade').where((r) => r.method == 'POST'), isEmpty);
+      // Ohne "Menge frei" gibt es kein Mengenfeld.
+      expect(find.byKey(const Key('einkauf-scan-menge')), findsNothing);
       await tester.tap(find.byKey(const Key('einkauf-scan-add')));
       await tester.pumpAndSettle();
       final post = env
-          .where('/api/einkauf')
+          .where('/api/schublade')
           .singleWhere((r) => r.method == 'POST');
-      expect(post.json, {'artikel': 'Zucker', 'menge': ''});
+      expect(post.url.queryParameters['id'], '8');
+      expect(post.json, isEmpty);
+      expect(env.einkauf.last['artikel'], 'Zucker');
       expect(find.text('Zucker steht jetzt auf der Einkaufsliste.'), findsOneWidget);
+      expect(find.text('Zucker'), findsOneWidget);
     });
 
     testWidgets('Abbrechen fügt nichts hinzu, Hinweis bei offenem Artikel', (
@@ -1037,7 +1046,64 @@ void main() {
       expect(find.byKey(const Key('einkauf-scan-already')), findsOneWidget);
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
-      expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
+      expect(env.where('/api/schublade').where((r) => r.method == 'POST'), isEmpty);
+    });
+
+    testWidgets('Menge frei: angemeldet die Menge selbst eingeben', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf?vorlage=9');
+      expect(find.text('Eier auf die Einkaufsliste setzen?'), findsOneWidget);
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('einkauf-scan-menge')),
+      );
+      expect(field.controller!.text, '6 Stück');
+      await tester.enterText(find.byKey(const Key('einkauf-scan-menge')), '12');
+      await tester.tap(find.byKey(const Key('einkauf-scan-add')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/schublade')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.json, {'menge': '12'});
+      expect(env.einkauf.last['menge'], '12');
+    });
+
+    testWidgets('ohne Anmeldung: Code ohne PIN hinzufügen, Erfolgsmeldung', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(
+        tester,
+        loggedIn: false,
+        initialLocation: '/einkauf?vorlage=9',
+      );
+      expect(find.byKey(const Key('pin-field')), findsNothing);
+      expect(find.byKey(const Key('einkauf-scan-dialog')), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('einkauf-scan-menge')), '10');
+      await tester.tap(find.byKey(const Key('einkauf-scan-add')));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Eier steht jetzt auf der Einkaufsliste. Danke!'),
+        findsOneWidget,
+      );
+      expect(env.einkauf.last, containsPair('menge', '10'));
+      // Kein Einblick in die Liste ohne Anmeldung.
+      expect(find.text('Milch'), findsNothing);
+      expect(env.where('/api/einkauf'), isEmpty);
+    });
+
+    testWidgets('ohne Anmeldung: Abbrechen fügt nichts hinzu', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(
+        tester,
+        loggedIn: false,
+        initialLocation: '/einkauf?vorlage=9',
+      );
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Nichts hinzugefügt.'), findsOneWidget);
+      expect(env.where('/api/schublade').where((r) => r.method == 'POST'), isEmpty);
     });
 
     testWidgets('gelöschter Code wird gemeldet', (tester) async {
@@ -1117,7 +1183,12 @@ void main() {
           .where('/api/einkauf-vorlage')
           .singleWhere((r) => r.method == 'POST');
       expect(post.headers['Authorization'], 'Bearer jwt-admin');
-      expect(post.json, {'artikel': 'Mehl', 'menge': '1 kg'});
+      expect(post.json, {
+        'artikel': 'Mehl',
+        'menge': '1 kg',
+        'ohneLogin': false,
+        'mengeFrei': false,
+      });
       expect(find.text('Mehl'), findsOneWidget);
 
       await tapKey(tester, 'vorlage-qr-7');
@@ -1136,6 +1207,81 @@ void main() {
       await tester.pumpAndSettle();
       expect(env.vorlagen.map((v) => v['id']), isNot(contains(8)));
       expect(find.byKey(const Key('vorlage-row-8')), findsNothing);
+    });
+
+    Future<void> adminLogin(WidgetTester tester) async {
+      await tapTitle(tester, 5);
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(
+        find.byKey(const Key('admin-password')),
+        'geheim',
+      );
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Admin schaltet ohne Anmeldung und Menge frei ein', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await adminLogin(tester);
+      expect(find.text('6 Stück · ohne Anmeldung · Menge frei'), findsOneWidget);
+      await tapKey(tester, 'vorlage-edit-7');
+      await tester.tap(find.byKey(const Key('vorlage-ohne-login')));
+      await tester.tap(find.byKey(const Key('vorlage-menge-frei')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('vorlage-save')));
+      await tester.pumpAndSettle();
+      final put = env
+          .where('/api/einkauf-vorlage')
+          .singleWhere((r) => r.method == 'PUT');
+      expect(put.json, {
+        'artikel': 'Milch',
+        'menge': '2 l',
+        'ohneLogin': true,
+        'mengeFrei': true,
+      });
+    });
+
+    testWidgets('QR-Code als Bild herunterladen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await adminLogin(tester);
+      await tapKey(tester, 'vorlage-qr-7');
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('vorlage-download')));
+        // PNG erzeugen braucht echte Zeit (Bild-Kodierung).
+        for (var i = 0; i < 50 && env.files.saved.isEmpty; i++) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+        }
+      });
+      await tester.pumpAndSettle();
+      expect(env.files.saved, hasLength(1));
+      final (name, bytes, mime) = env.files.saved.single;
+      expect(name, 'schublade-milch.png');
+      expect(mime, 'image/png');
+      // PNG-Signatur
+      expect(bytes.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
+      expect(find.text('Gespeichert: schublade-milch.png'), findsOneWidget);
+    });
+
+    testWidgets('ohne Speichern (Android) erscheint ein Hinweis', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      env.files.supported = false;
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await adminLogin(tester);
+      await tapKey(tester, 'vorlage-qr-7');
+      expect(find.byKey(const Key('vorlage-download')), findsNothing);
+      expect(
+        find.textContaining('Herunterladen geht im Browser'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('Verwaltung ohne Admin-Anmeldung geht zurück', (tester) async {

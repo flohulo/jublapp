@@ -24,12 +24,14 @@ Lager und Schubladen-Codes verwalten nur Admins mit einem Konto bei Netlify Iden
 QR-Codes oder NFC-Kleber an Schubladen, mit denen Leitende einen Artikel ohne Tippen auf die Einkaufsliste setzen (nach einer Rückfrage).
 
 1. Auf der **Einkaufsliste** fünfmal auf den Titel tippen und anmelden.
-2. **Code hinzufügen:** Artikel und bei Bedarf Menge eingeben, speichern.
-3. Mit dem **QR-Symbol** den QR-Code anzeigen. Zum Ausdrucken einen Screenshot machen, zum Testen direkt scannen. **Link kopieren** liefert den Link (`https://jubla-wald-reporting.netlify.app/einkauf?vorlage=<id>`) für einen NFC-Kleber (mit einer beliebigen NFC-App beschreiben).
-4. Mit dem **Stift** Artikel oder Menge ändern. Der Link enthält nur die Nummer, aufgeklebte Codes bleiben gültig.
+2. **Code hinzufügen:** Artikel und bei Bedarf Menge eingeben. Zwei Einstellungen:
+    - **Ohne Anmeldung hinzufügen:** Wer scannt, braucht keinen PIN. Nach dem Bestätigen erscheint nur eine Erfolgsmeldung, die Liste bleibt verborgen. Sinnvoll für Codes, die auch Kinder oder Gäste scannen.
+    - **Menge beim Scannen eingeben:** Die Rückfrage zeigt ein Feld „Wie viel?“, vorausgefüllt mit der Menge des Codes. Leer gelassen gilt die Vorgabe.
+3. Mit dem **QR-Symbol** den QR-Code anzeigen. **Herunterladen** speichert ein PNG mit dem Code und dem Artikelnamen darunter (im Browser als Download, in der Windows-App im Ordner Downloads; in der Android-App nicht verfügbar, dort einen Screenshot machen oder die Verwaltung im Browser öffnen). **Link kopieren** liefert den Link (`https://jubla-wald-reporting.netlify.app/einkauf?vorlage=<id>`) für einen NFC-Kleber.
+4. Mit dem **Stift** Artikel, Menge oder Einstellungen ändern. Der Link enthält nur die Nummer, aufgeklebte Codes bleiben gültig.
 5. Mit dem **Papierkorb** löschen. Aufgeklebte Codes mit dieser Nummer melden danach „gibt es nicht mehr“.
 
-Höchstens 200 Codes. Der Link öffnet die Web-App; wer nicht angemeldet ist, gibt zuerst den PIN ein.
+Höchstens 200 Codes. Die Liste zeigt hinter der Menge, welche Einstellungen aktiv sind („ohne Anmeldung“, „Menge frei“).
 
 ## PIN ändern
 
