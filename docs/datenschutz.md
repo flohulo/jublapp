@@ -39,13 +39,9 @@ Eine Ereignismeldung enthält Datum, deinen Namen und deine Funktion, Kategorie,
 
 Gib nur Angaben und Fotos ein, die für die Meldung nötig sind.
 
-### Meldung an Präsident
+### Meldung
 
-Eine Meldung an den Präsidenten enthält Datum und Zeit, deinen Namen (ausser du sendest anonym), einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
-
-### Auftrag für Scharleitung
-
-Ein Auftrag enthält deinen Namen, einen Titel, eine optionale Beschreibung und den Zeitpunkt. Er wird an den Server der Schar gesendet und dort als Eintrag in WorkFlowY gespeichert. Gib nur Angaben ein, die für den Auftrag nötig sind, und keine Personendaten von Kindern.
+Eine Meldung enthält Datum und Zeit, deinen Namen (ausser du sendest anonym), einen Betreff und deine Nachricht. Sie wird über Netlify Forms übermittelt. Gib nur Angaben ein, die für die Meldung nötig sind.
 
 ### Feedback
 
