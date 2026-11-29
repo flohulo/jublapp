@@ -12,6 +12,7 @@ import 'services/api_client.dart';
 import 'services/auth_service.dart';
 import 'services/einkauf_service.dart';
 import 'services/error_reporter.dart';
+import 'services/file_saver.dart';
 import 'services/forms_service.dart';
 import 'services/lager_service.dart';
 import 'services/planung_service.dart';
@@ -78,6 +79,7 @@ List<SingleChildWidget> appProviders({
   required UpdateService update,
   required UrlOpener opener,
   required PhotoPicker photos,
+  FileSaver fileSaver = const FileSaver(),
 }) => [
   ChangeNotifierProvider<I18n>.value(value: i18n),
   Provider<ApiClient>.value(value: api),
@@ -94,4 +96,5 @@ List<SingleChildWidget> appProviders({
   ChangeNotifierProvider<UpdateService>.value(value: update),
   Provider<UrlOpener>.value(value: opener),
   Provider<PhotoPicker>.value(value: photos),
+  Provider<FileSaver>.value(value: fileSaver),
 ];

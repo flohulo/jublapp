@@ -39,7 +39,7 @@ Eine Codebasis für Web, Android und Windows (`app/`). Plattformspezifisches nur
 
 ## API-Endpunkte
 
-Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.netlify/functions/*` weiter. Die Edge Function lässt nur `login` und `logout` ohne Sitzung durch. Functions im neuen Format (`*.mjs`, default export) bekommen die Datenbankverbindung; `@netlify/database` muss dort statisch importiert werden. Die eigentliche Logik steckt in `lib/*-handler.js` und `lib/*-store.js`, damit die Tests ohne installierte Pakete laufen.
+Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.netlify/functions/*` weiter. Die Edge Function lässt nur `login`, `logout` und `schublade` ohne Sitzung durch. Functions im neuen Format (`*.mjs`, default export) bekommen die Datenbankverbindung; `@netlify/database` muss dort statisch importiert werden. Die eigentliche Logik steckt in `lib/*-handler.js` und `lib/*-store.js`, damit die Tests ohne installierte Pakete laufen.
 
 | Endpunkt | Datei | Methoden | Zugriff | Speicher |
 | --- | --- | --- | --- | --- |
@@ -50,6 +50,7 @@ Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.net
 | `/api/lager` | `lager.mjs` | GET aktive; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `lager` |
 | `/api/einkauf` | `einkauf.mjs` | GET, POST, PUT `?id=`, DELETE `?id=` | PIN | DB `einkauf` |
 | `/api/einkauf-vorlage` | `einkauf-vorlage.mjs` | GET `?id=`; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `einkauf_vorlage` |
+| `/api/schublade` | `schublade.mjs` | GET `?id=` (Artikel, Menge, mengeFrei), POST `?id=` `{menge?}` (auf die Liste) | ohne Sitzung erreichbar; die Function verlangt PIN-Login, ausser der Code hat `ohne_login` | DB `einkauf_vorlage`, `einkauf` |
 | `/api/planung` | `planung.mjs` | GET (ab heute, Zeitzone Europe/Zurich), POST Termin, DELETE `?id=`, POST `?termin=` (eintragen), DELETE `?eintrag=` (austragen) | PIN | DB `planung_termin`, `planung_eintrag` |
 | kein HTTP-Endpunkt | `monthly-export.js` | zeitgesteuert, am 1. jedes Monats um 00:00 UTC | intern | liest Sheets, schickt PDF per Mail |
 
@@ -61,8 +62,8 @@ Fehlercodes kommen als `{"ok": false, "error": "<code>"}`; bei Datenbankfehlern 
 | --- | --- | --- |
 | `lager` | `20261118120000_create_lager.sql` | Name, Padlet-Adresse, aufgeschaltet |
 | `einkauf` | `20261120120000_create_einkauf.sql` | Artikel, Menge, erledigt (höchstens 500) |
-| `einkauf_vorlage` | `20261129120000_create_einkauf_vorlage.sql` | Schubladen-Codes: Artikel, Menge (höchstens 200) |
-| `planung_termin`, `planung_eintrag` | `20261129130000_create_planung.sql` | Leiterplanung: Termine (Datum, Titel, benötigte Leitende) und eingetragene Namen; Einträge werden mit dem Termin gelöscht, ein Name pro Termin nur einmal |
+| `einkauf_vorlage` | `20261129120000_create_einkauf_vorlage.sql`, `20261129150000_einkauf_vorlage_optionen.sql` | Schubladen-Codes: Artikel, Menge, `ohne_login`, `menge_frei` (höchstens 200) |
+| `planung_termin`, `planung_eintrag` | `20261129160000_create_planung.sql` | Leiterplanung: Termine (Datum, Titel, benötigte Leitende) und eingetragene Namen; Einträge werden mit dem Termin gelöscht, ein Name pro Termin nur einmal |
 
 Migrationen laufen beim Deploy automatisch. Wichtig:
 
@@ -76,7 +77,7 @@ Ein Tabellendokument (`GOOGLE_SHEET_ID`), Zugriff über einen Service-Account. D
 
 | Blatt | Schreibt | Spalten |
 | --- | --- | --- |
-| `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version |
+| `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version, Begründung (optional, höchstens 300 Zeichen, Formularfeld `child_reason_N`, Auslesen in `lib/strike-kids.js`) |
 | `Alarme` | `strikes.js` | Zeitstempel, Datum, Name Kind, Strikes, Grund, Leiter:in |
 | `Reporting` (`SHEET_NAME`) | `rapport.js` | Zeitstempel, Datum, Erfasst von, Hauptleitung, Gruppe, Anzahl Kinder, Programm, Dynamik (1–5), Bemerkungen, Weitere Leitende, Version |
 
@@ -90,7 +91,7 @@ Ereignis (`ereignis`, bis zu zehn Fotos), Meldung (`praesident`) und Feedback (`
 
 - **PIN-Sitzung:** `login.js` prüft den PIN und setzt das HttpOnly-Cookie `auth` (3 Tage). Format `v1.<ID>.<Ablauf>.<HMAC>`; die Signatur deckt den PIN mit ab, ein neuer PIN beendet alle Sitzungen. Die Edge Function und `lib/session.js` prüfen dasselbe Format. Native Apps speichern das Token selbst und senden es als `Cookie`-Header.
 - **Admin (Netlify Identity):** Die App holt per `/.netlify/identity/token` ein JWT (nur im Speicher, etwa eine Stunde gültig) und sendet es als `Authorization: Bearer`. Die Functions prüfen es gegen `/.netlify/identity/user` (`identityUser` in `lib/lager-function.mjs`).
-- **Deep Links:** Ohne Sitzung leitet der Router auf `/?from=<Seite mit Query>` um; nach dem Login geht es zurück (`Routes.returnTarget` lässt nur bekannte Pfade zu). So funktionieren die Schubladen-Codes `/einkauf?vorlage=<id>` auch ohne Anmeldung.
+- **Deep Links:** Ohne Sitzung leitet der Router auf `/?from=<Seite mit Query>` um; nach dem Login geht es zurück (`Routes.returnTarget` lässt nur bekannte Pfade zu). Ausnahme Schubladen-Codes: Ohne Sitzung leitet der Router `/einkauf?vorlage=<id>` auf die öffentliche Seite `/schublade?vorlage=<id>` (`ScanScreen`) um. Erlaubt der Code das Hinzufügen ohne Anmeldung, fragt sie nach und zeigt nur eine Bestätigung; sonst geht es zum PIN und danach zurück zum Code. Angemeldete landen auf `/einkauf` mit der gleichen Rückfrage. Weil die Links fortlaufende Nummern enthalten, können Codes ohne Anmeldung durch Ausprobieren gefunden werden (bewusst so entschieden; betroffen ist nur das Hinzufügen der angelegten Artikel).
 
 ## Weitere Dienste
 

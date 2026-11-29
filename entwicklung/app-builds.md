@@ -44,4 +44,4 @@ Die `AppId` im Skript nicht ändern: Sie sorgt dafür, dass neue Versionen die a
 
 ## Links aus QR-Codes
 
-Die Schubladen-Codes (`/einkauf?vorlage=<id>`) öffnen auf allen Geräten die Web-App im Browser. App-Links in die native Android-App (Intent-Filter und `assetlinks.json`) sind nicht eingerichtet.
+Die Schubladen-Codes (`/einkauf?vorlage=<id>`) öffnen auf allen Geräten die Web-App im Browser. Das Herunterladen des QR-Bilds läuft über `lib/services/file_saver*.dart` (Web: Download per Link mit `download`-Attribut über `dart:js_interop`, Windows: Ordner Downloads über `dart:io`, sonst nicht unterstützt). App-Links in die native Android-App (Intent-Filter und `assetlinks.json`) sind nicht eingerichtet.

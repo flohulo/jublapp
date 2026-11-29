@@ -14,6 +14,7 @@ import 'screens/overview_screen.dart';
 import 'screens/praesident_screen.dart';
 import 'screens/rapport_screen.dart';
 import 'screens/planung_screen.dart';
+import 'screens/scan_screen.dart';
 import 'screens/strike_screen.dart';
 import 'screens/success_screen.dart';
 import 'screens/weather_screen.dart';
@@ -41,6 +42,9 @@ class Routes {
 
   /// Query-Parameter mit der Nummer eines Schubladen-Codes (QR/NFC).
   static const vorlageParam = 'vorlage';
+
+  /// Schubladen-Code ohne Anmeldung (öffentlich, siehe ScanScreen).
+  static const scan = '/schublade';
   static const feedback = '/feedback';
 
   static const all = [
@@ -59,6 +63,7 @@ class Routes {
     lagerAdmin,
     einkauf,
     einkaufAdmin,
+    scan,
     feedback,
   ];
 
@@ -113,6 +118,24 @@ GoRouter createRouter(
             ? Routes.returnTarget(state.uri.queryParameters[Routes.fromParam])
             : null;
       }
+      final vorlage = state.uri.queryParameters[Routes.vorlageParam];
+      if (path == Routes.scan) {
+        // Angemeldet: der Code öffnet direkt die Einkaufsliste.
+        return auth.loggedIn
+            ? Uri(
+                path: Routes.einkauf,
+                queryParameters: {Routes.vorlageParam: ?vorlage},
+              ).toString()
+            : null;
+      }
+      if (!auth.loggedIn && path == Routes.einkauf && vorlage != null) {
+        // Schubladen-Code ohne Anmeldung: die Scan-Seite prüft, ob der Code
+        // das erlaubt, und schickt sonst zum PIN.
+        return Uri(
+          path: Routes.scan,
+          queryParameters: {Routes.vorlageParam: vorlage},
+        ).toString();
+      }
       if (!auth.loggedIn) {
         // Gewünschte Seite merken, damit man nach dem Login dort landet.
         return Uri(
@@ -153,6 +176,14 @@ GoRouter createRouter(
       GoRoute(
         path: Routes.einkauf,
         builder: (_, state) => EinkaufScreen(
+          vorlageId: int.tryParse(
+            state.uri.queryParameters[Routes.vorlageParam] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.scan,
+        builder: (_, state) => ScanScreen(
           vorlageId: int.tryParse(
             state.uri.queryParameters[Routes.vorlageParam] ?? '',
           ),

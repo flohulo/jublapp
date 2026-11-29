@@ -42,6 +42,13 @@ test("gültiges Token wird durchgelassen, Login-Pfade sind öffentlich", withEnv
   assert.equal(await edge(undefined, "/api/login"), "next");
 }));
 
+test("Schubladen-Codes sind ohne Sitzung erreichbar, die Einkaufsliste nicht", withEnv(ok, async () => {
+  assert.equal(await edge(undefined, "/api/schublade?id=7"), "next");
+  assert.equal(await edge(undefined, "/.netlify/functions/schublade?id=7"), "next");
+  assert.equal(await edge(undefined, "/api/einkauf"), 401);
+  assert.equal(await edge(undefined, "/api/einkauf-vorlage?id=7"), 401);
+}));
+
 test("ohne Cookie, mit verändertem oder abgelaufenem Token: 401", withEnv(ok, async () => {
   assert.equal(await edge(undefined), 401);
   const token = createSessionToken();

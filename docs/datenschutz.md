@@ -23,9 +23,9 @@ Die App ist für Leitende der Schar gedacht. Der Zugang ist mit einem gemeinsame
 
 ### Strikes
 
-Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **Namen der Kinder** und die Anzahl Strikes. Die Angaben werden mit Zeitstempel, App-Version und dem Vermerk, ob ein Ausschluss folgt (ab 3 Strikes), in einer Google-Tabelle der Schar gespeichert.
+Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **Namen der Kinder**, die Anzahl Strikes und, wenn du sie angibst, eine kurze **Begründung**. Die Angaben werden mit Zeitstempel, App-Version und dem Vermerk, ob ein Ausschluss folgt (ab 3 Strikes), in einer Google-Tabelle der Schar gespeichert.
 
-Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen. Erkennt er eine Auffälligkeit, speichert er sie in der Tabelle „Alarme“ mit Datum, Kindername, Anzahl Strikes, Grund und deinem Namen. Zu Ausschlüssen und Auffälligkeiten schickt er E-Mails an die Scharleitung. Darin stehen Kindernamen und Strikes.
+Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen. Erkennt er eine Auffälligkeit, speichert er sie in der Tabelle „Alarme“ mit Datum, Kindername, Anzahl Strikes, Grund und deinem Namen. Zu Ausschlüssen und Auffälligkeiten schickt er E-Mails an die Scharleitung. Darin stehen Kindernamen, Strikes und die Begründung, falls angegeben. Schreibe in die Begründung nur, was für die Strikes nötig ist.
 
 ### Rapport
 
@@ -65,7 +65,7 @@ Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet e
 
 Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
 
-Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Artikel und Menge in derselben Datenbank. Der Code enthält einen Link mit einer Nummer, aber keine Personendaten. Die QR-Codes erzeugt die App selbst auf dem Gerät, ohne fremden Dienst.
+Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Artikel, Menge und zwei Einstellungen (ohne Anmeldung, Menge frei eingeben) in derselben Datenbank. Bei Codes ohne Anmeldung kann jede Person mit dem Link den Artikel auf die Liste setzen; sie sieht dabei die Liste nicht und es wird nichts über sie gespeichert. Der Code enthält einen Link mit einer Nummer, aber keine Personendaten. Die QR-Codes erzeugt die App selbst auf dem Gerät, ohne fremden Dienst.
 
 ### Leiterplanung
 

@@ -61,11 +61,15 @@ export default async (request, context) => {
     });
   };
 
+  // Ohne Sitzung erreichbar. Die Schubladen-Codes prüfen selbst, ob ein Code
+  // ohne Anmeldung freigegeben ist (backend/functions/lib/schublade-handler.js).
   const publicPaths = [
     "/api/login",
     "/api/logout",
+    "/api/schublade",
     "/.netlify/functions/login",
     "/.netlify/functions/logout",
+    "/.netlify/functions/schublade",
   ];
 
   if (publicPaths.some((path) => url.pathname.startsWith(path))) {

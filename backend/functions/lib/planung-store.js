@@ -2,7 +2,7 @@
 
 // Leiterplanung in Netlify DB (Postgres): Termine (planung_termin) und
 // eingetragene Leitende (planung_eintrag). Tabellen aus
-// netlify/database/migrations/20261129130000_create_planung.sql.
+// netlify/database/migrations/20261129160000_create_planung.sql.
 
 const MAX_TITEL = 100;
 const MAX_NAME = 60;

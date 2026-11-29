@@ -13,6 +13,7 @@ import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/auth_service.dart';
 import 'package:jublapp/services/einkauf_service.dart';
 import 'package:jublapp/services/error_reporter.dart';
+import 'package:jublapp/services/file_saver.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
 import 'package:jublapp/services/planung_service.dart';
@@ -48,6 +49,18 @@ class FakeUrlOpener implements UrlOpener {
   Future<bool> open(Uri uri, {bool sameTab = false}) async {
     opened.add(uri);
     return result;
+  }
+}
+
+class FakeFileSaver implements FileSaver {
+  @override
+  bool supported = true;
+  final List<(String, Uint8List, String)> saved = [];
+
+  @override
+  Future<String> save(String name, Uint8List bytes, String mimeType) async {
+    saved.add((name, bytes, mimeType));
+    return name;
   }
 }
 
@@ -147,6 +160,13 @@ class TestEnv {
            vorlagen ??
            [
              {'id': 7, 'artikel': 'Milch', 'menge': '2 l'},
+             {
+               'id': 9,
+               'artikel': 'Eier',
+               'menge': '6 Stück',
+               'ohneLogin': true,
+               'mengeFrei': true,
+             },
              {'id': 8, 'artikel': 'Zucker', 'menge': ''},
            ],
        einkauf =
@@ -206,6 +226,7 @@ class TestEnv {
   final List<RecordedRequest> requests = [];
   final opener = FakeUrlOpener();
   final photos = FakePhotoPicker();
+  final files = FakeFileSaver();
   late SharedPreferences prefs;
   late I18n i18n;
   late AuthService auth;
@@ -307,6 +328,8 @@ class TestEnv {
         return _handlePlanung(request, body, json);
       case '/api/einkauf-vorlage':
         return _handleVorlage(request, body, json);
+      case '/api/schublade':
+        return _handleSchublade(request, body, json);
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -374,6 +397,59 @@ class TestEnv {
       case 'DELETE':
         lager.removeWhere((l) => l['id'] == id);
     }
+    return http.Response('{"ok":true}', 200, headers: json);
+  }
+
+  /// Wie backend/functions/lib/schublade-handler.js.
+  http.Response _handleSchublade(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    final id = int.tryParse(request.url.queryParameters['id'] ?? '');
+    final match = vorlagen.where((v) => v['id'] == id).toList();
+    if (match.isEmpty) {
+      return http.Response(
+        '{"ok":false,"error":"not_found"}',
+        404,
+        headers: json,
+      );
+    }
+    final v = match.single;
+    final loggedIn = (request.headers['Cookie'] ?? '').contains('auth=');
+    if (v['ohneLogin'] != true && !loggedIn) {
+      return http.Response(
+        '{"ok":false,"error":"login_required"}',
+        401,
+        headers: json,
+      );
+    }
+    if (request.method == 'GET') {
+      return http.Response(
+        jsonEncode({
+          'ok': true,
+          'vorlage': {
+            'id': v['id'],
+            'artikel': v['artikel'],
+            'menge': v['menge'],
+            'mengeFrei': v['mengeFrei'] == true,
+          },
+        }),
+        200,
+        headers: json,
+      );
+    }
+    final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    final eingabe = (data['menge'] as String?)?.trim() ?? '';
+    final menge = v['mengeFrei'] == true && eingabe.isNotEmpty
+        ? eingabe
+        : v['menge'];
+    einkauf.add({
+      'id': einkauf.length + 50,
+      'artikel': v['artikel'],
+      'menge': menge,
+      'erledigt': false,
+    });
     return http.Response('{"ok":true}', 200, headers: json);
   }
 
@@ -579,6 +655,7 @@ class TestEnv {
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,
           photos: photos,
+          fileSaver: files,
         ),
         child: JublaApp(initialLocation: initialLocation),
       ),
