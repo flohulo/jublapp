@@ -11,8 +11,7 @@ import '../theme.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
-/// Gemeinsame Einkaufsliste: Artikel hinzufügen, abhaken, löschen und
-/// erledigte Artikel gesammelt entfernen.
+/// Gemeinsame Einkaufsliste: Artikel hinzufügen, abhaken und löschen.
 class EinkaufScreen extends StatefulWidget {
   const EinkaufScreen({super.key});
 
@@ -106,19 +105,10 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final hasDone = _items?.any((i) => i.erledigt) ?? false;
     return PageScaffold(
       title: context.t('einkauf.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),
-      action: HeaderAction(
-        key: const Key('einkauf-clear-done'),
-        icon: FontAwesomeIcons.broom,
-        tooltip: context.t('einkauf.clear_done'),
-        onPressed: hasDone && !_busy
-            ? () => _change((s) => s.removeDone())
-            : null,
-      ),
       padBody: true,
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

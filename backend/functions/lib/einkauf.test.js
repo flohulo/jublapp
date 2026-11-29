@@ -28,7 +28,6 @@ function fakeStore(overrides = {}) {
     create: async (v) => (calls.push(["create", v]), { id: 2, ...v }),
     update: async (id, v) => (calls.push(["update", id, v]), id === 9 ? null : { id, ...v }),
     remove: async (id) => (calls.push(["remove", id]), id !== 9),
-    removeDone: async () => (calls.push(["removeDone"]), 3),
     ...overrides,
   };
 }
@@ -61,7 +60,7 @@ test("POST lehnt ab, wenn die Liste voll ist", async () => {
   assert.equal((await res.json()).error, "list_full");
 });
 
-test("PUT hakt ab, DELETE entfernt einzeln oder alle erledigten", async () => {
+test("PUT hakt ab, DELETE entfernt einzeln", async () => {
   const store = fakeStore();
   assert.equal((await handler(store)(req("PUT", "?id=1", { erledigt: true }))).status, 200);
   assert.deepEqual(store.calls.at(-1), ["update", 1, { erledigt: true }]);
@@ -69,8 +68,6 @@ test("PUT hakt ab, DELETE entfernt einzeln oder alle erledigten", async () => {
   assert.equal((await handler(store)(req("PUT", "?id=x", { erledigt: true }))).status, 400);
   assert.equal((await handler(store)(req("DELETE", "?id=1"))).status, 200);
   assert.equal((await handler(store)(req("DELETE", "?id=9"))).status, 404);
-  const done = await (await handler(store)(req("DELETE", "?erledigt=1"))).json();
-  assert.equal(done.entfernt, 3);
 });
 
 test("Datenbankfehler ergibt 503 mit kurzem Code", async () => {

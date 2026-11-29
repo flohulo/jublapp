@@ -182,7 +182,6 @@
   "einkauf.placeholder_item": "Article",
   "einkauf.placeholder_amount": "Quantité",
   "einkauf.add": "Ajouter",
-  "einkauf.clear_done": "Retirer les articles cochés",
   "einkauf.empty": "La liste de courses est vide.",
   "einkauf.error_item": "Indique l'article.",
   "einkauf.error_save": "La modification n'a pas pu être enregistrée.",

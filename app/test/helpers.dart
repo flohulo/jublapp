@@ -382,11 +382,7 @@ class TestEnv {
             .firstWhere((a) => a['id'] == id)
             .addAll(Map<String, Object?>.from(data));
       case 'DELETE':
-        if (request.url.queryParameters['erledigt'] == '1') {
-          einkauf.removeWhere((a) => a['erledigt'] == true);
-        } else {
-          einkauf.removeWhere((a) => a['id'] == id);
-        }
+        einkauf.removeWhere((a) => a['id'] == id);
     }
     return http.Response('{"ok":true}', 200, headers: json);
   }

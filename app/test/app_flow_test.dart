@@ -1008,7 +1008,7 @@ void main() {
       expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
     });
 
-    testWidgets('abhaken, löschen und Erledigte entfernen', (tester) async {
+    testWidgets('abhaken und löschen, kein Sammel-Entfernen mehr', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester, initialLocation: '/einkauf');
       await tapKey(tester, 'einkauf-item-1');
@@ -1019,8 +1019,9 @@ void main() {
       await tapKey(tester, 'einkauf-delete-2');
       expect(env.einkauf.map((a) => a['id']), [1]);
 
-      await tester.tap(find.byTooltip('Erledigte entfernen'));
-      await tester.pumpAndSettle();
+      expect(find.byTooltip('Erledigte entfernen'), findsNothing);
+
+      await tapKey(tester, 'einkauf-delete-1');
       expect(env.einkauf, isEmpty);
       expect(find.byKey(const Key('einkauf-empty')), findsOneWidget);
     });

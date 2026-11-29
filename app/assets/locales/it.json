@@ -182,7 +182,6 @@
   "einkauf.placeholder_item": "Articolo",
   "einkauf.placeholder_amount": "Quantità",
   "einkauf.add": "Aggiungi",
-  "einkauf.clear_done": "Rimuovi gli articoli spuntati",
   "einkauf.empty": "La lista della spesa è vuota.",
   "einkauf.error_item": "Indica l'articolo.",
   "einkauf.error_save": "Non è stato possibile salvare la modifica.",

@@ -6,7 +6,7 @@ Die Einkaufsliste ist eine gemeinsame Liste für alle Leitenden. Was jemand eint
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Einkaufsliste**. Das **X** führt zurück zur Gruppenstunde; der **Besen** entfernt alle abgehakten Artikel. Darunter steht die Zeile zum Hinzufügen und danach die Liste: offene Artikel oben, abgehakte unten und durchgestrichen.
+Die Kopfzeile zeigt den Titel **Einkaufsliste**. Das **X** führt zurück zur Gruppenstunde. Darunter steht die Zeile zum Hinzufügen und danach die Liste: offene Artikel oben, abgehakte unten und durchgestrichen.
 
 Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und Bedienung](seitenaufbau.md).
 
@@ -20,7 +20,6 @@ Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und 
 
 - Tippe auf einen Artikel oder sein Kästchen, um ihn abzuhaken. Nochmals tippen hebt das wieder auf.
 - Mit dem **Papierkorb** löschst du einen einzelnen Artikel.
-- Mit dem **Besen** in der Kopfzeile entfernst du nach dem Einkauf alle abgehakten Artikel auf einmal.
 
 Die Liste fasst bis zu 500 Artikel. Ist sie voll, entferne zuerst abgehakte Artikel.
 

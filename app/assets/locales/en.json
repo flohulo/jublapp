@@ -182,7 +182,6 @@
   "einkauf.placeholder_item": "Item",
   "einkauf.placeholder_amount": "Amount",
   "einkauf.add": "Add",
-  "einkauf.clear_done": "Remove checked items",
   "einkauf.empty": "The shopping list is empty.",
   "einkauf.error_item": "Please enter an item.",
   "einkauf.error_save": "The change could not be saved.",
