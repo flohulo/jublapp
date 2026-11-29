@@ -21,8 +21,7 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag. Sie läuft
 | --------------------- | ---------------------------------------------------- |
 | **Strike**            | Strikes für mehrere Kinder erfassen              |
 | **Ereignis melden**   | Unfälle, Konflikte und Sachschäden dokumentieren     |
-| **Meldung an Präsident** | Dem Präsidenten eine Nachricht schicken, auch anonym |
-| **Auftrag für Scharleitung** | Aufträge als To-do in WorkFlowY erfassen         |
+| **Meldung**           | Eine allgemeine Meldung schicken, auch anonym        |
 | **Rapport**           | Gruppenstunde dokumentieren, im Monats-PDF           |
 | **Wetter**            | Wetter für die Gruppenstunde im Blick                |
 | **Links**             | Notfallnummern, Jubla-Webseiten und Kontakte         |
@@ -37,10 +36,9 @@ Die Anleitungen für Leitende stehen im Handbuch (Quelltext in [`docs/`](docs/in
 ```mermaid
 flowchart LR
     App["Flutter-App<br/>Web, Android, Windows"] -->|"/api/*"| Edge["Edge Function<br/>auth"]
-    Edge --> Fn["Netlify Functions<br/>strikes, auftrag, Login, Konfiguration, Monatsexport"]
+    Edge --> Fn["Netlify Functions<br/>strikes, Login, Konfiguration, Monatsexport"]
     Fn --> Google["Google<br/>Sheets"]
-    Fn --> WF["WorkFlowY<br/>Aufträge"]
-    App -->|"Formulare"| Forms["Netlify Forms<br/>Ereignis, Präsident, Feedback"]
+    App -->|"Formulare"| Forms["Netlify Forms<br/>Ereignis, Meldung, Feedback"]
     App -.->|"Fehlerberichte"| GT["GlitchTip"]
 ```
 

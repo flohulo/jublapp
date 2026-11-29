@@ -108,7 +108,6 @@ class TestEnv {
     this.strikeStatus = 200,
     this.rapportStatus = 200,
     this.formStatus = 200,
-    this.auftragStatus = 200,
     this.scharEmail = 'schar@example.ch',
     this.weatherFails = false,
     this.loginRateLimited = false,
@@ -147,7 +146,6 @@ class TestEnv {
   int strikeStatus;
   int rapportStatus;
   int formStatus;
-  int auftragStatus;
   String scharEmail;
   bool weatherFails;
   bool loginRateLimited;
@@ -230,15 +228,6 @@ class TestEnv {
           200,
           headers: json,
         );
-      case '/api/auftrag':
-        if (auftragStatus != 200) {
-          return http.Response(
-            '{"ok":false,"error":"Upstream error"}',
-            auftragStatus,
-            headers: json,
-          );
-        }
-        return http.Response('{"ok":true,"id":"n1"}', 200, headers: json);
       case '/api/strikes':
         if (strikeStatus != 200) {
           return http.Response(

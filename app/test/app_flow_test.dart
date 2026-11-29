@@ -247,8 +247,7 @@ void main() {
         for (final entry in {
           'Strike': 'Strike-Verwaltung',
           'Ereignis melden': 'Ereignis melden',
-          'Meldung an Präsident': 'Meldung an Präsident',
-          'Auftrag für Scharleitung': 'Auftrag erfassen',
+          'Meldung': 'Meldung',
           'Wetter (Beta)': 'Wetter (Beta)',
         }.entries) {
           await tester.tap(find.text(entry.key));
@@ -603,56 +602,6 @@ void main() {
         findsOneWidget,
       );
       env.formStatus = 200;
-      await tapSave(tester);
-      await settle(tester);
-      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
-    });
-  });
-
-  group('Auftrag', () {
-    testWidgets('Pflichtfelder werden der Reihe nach geprüft', (tester) async {
-      final env = TestEnv();
-      await env.pumpApp(tester, initialLocation: '/auftrag');
-      await tapSave(tester);
-      expect(find.text('Bitte deinen Namen eintragen.'), findsOneWidget);
-
-      await enter(tester, 'auftrag-name', 'Anna Muster');
-      await tapSave(tester);
-      expect(find.text('Bitte einen Auftrag eintragen.'), findsOneWidget);
-      expect(env.where('/api/auftrag'), isEmpty);
-    });
-
-    testWidgets('sendet den Auftrag als JSON an /api/auftrag', (tester) async {
-      final env = TestEnv();
-      await env.pumpApp(tester, initialLocation: '/auftrag');
-      await enter(tester, 'auftrag-name', 'Anna Muster');
-      await enter(tester, 'auftrag-title', 'Zelte prüfen');
-      await enter(tester, 'auftrag-description', 'Vor dem Lager');
-      await tapSave(tester);
-      await settle(tester);
-
-      final request = env.where('/api/auftrag').single;
-      expect(request.headers['Cookie'], 'auth=${env.token}');
-      final json = request.json;
-      expect(json['melder_name'], 'Anna Muster');
-      expect(json['titel'], 'Zelte prüfen');
-      expect(json['beschreibung'], 'Vor dem Lager');
-      expect(json['timestamp'], isNotEmpty);
-      expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
-    });
-
-    testWidgets('Fehler beim Senden lässt erneutes Senden zu', (tester) async {
-      final env = TestEnv(auftragStatus: 502);
-      await env.pumpApp(tester, initialLocation: '/auftrag');
-      await enter(tester, 'auftrag-name', 'Anna');
-      await enter(tester, 'auftrag-title', 'Test');
-      await tapSave(tester);
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Fehler beim Senden. Bitte versuche es nochmals.'),
-        findsOneWidget,
-      );
-      env.auftragStatus = 200;
       await tapSave(tester);
       await settle(tester);
       expect(find.text('Erfolgreich übermittelt'), findsOneWidget);
