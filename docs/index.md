@@ -20,13 +20,9 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
     Unfälle, Konflikte und Sachschäden dokumentieren.
 
-- **[Meldung an Präsident](praesident.md)**
+- **[Meldung](praesident.md)**
 
-    Dem Präsidenten eine Nachricht schicken.
-
-- **[Auftrag für Scharleitung](auftrag.md)**
-
-    Der Scharleitung einen Auftrag erteilen.
+    Eine allgemeine Meldung schicken.
 
 - **[Wetter](wetter.md)**
 

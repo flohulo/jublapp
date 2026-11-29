@@ -49,15 +49,15 @@ Weitere Details zu Android-Signatur, APK-Auswahl und Windows-Installer: [`app/RE
 
 | Pfad | Inhalt |
 | --- | --- |
-| `app/lib/screens/` | Screens (Strike, Ereignis, Präsident, Auftrag, Wetter, Links, Lager, Feedback, Login) |
+| `app/lib/screens/` | Screens (Strike, Ereignis, Meldung, Wetter, Links, Lager, Feedback, Login) |
 | `app/lib/services/` | `api_client.dart` (HTTP, Cookie), `forms_service.dart` (Netlify Forms), Wetter, Update, Fehlerberichte |
 | `app/lib/router.dart` | Routen (`Routes`), Weiterleitung und Login-Pflicht |
 | `app/assets/locales/` | Übersetzungen `de`, `fr`, `it`, `en` (einziger Ort für Texte) |
 | `app/test/` | Flutter-Tests; `helpers.dart` enthält `TestEnv` mit gefälschtem Backend |
-| `backend/functions/` | Netlify Functions: `login`, `logout`, `strikes`, `auftrag`, `lager`, `config`, `monthly-export` |
-| `backend/functions/lib/` | Gemeinsamer Code (Auth, Session, CORS, Sheets, Mail, WorkFlowY) und die Backend-Tests `*.test.js` |
+| `backend/functions/` | Netlify Functions: `login`, `logout`, `strikes`, `lager`, `config`, `monthly-export` |
+| `backend/functions/lib/` | Gemeinsamer Code (Auth, Session, CORS, Sheets, Mail) und die Backend-Tests `*.test.js` |
 | `backend/edge-functions/auth.js` | Prüft das Sitzungs-Token vor `/api/*`, Functions, `/forms.html` und dem Handbuch (`/handbuch`, ohne Sitzung Umleitung auf `/`) |
-| `web-extras/forms.html` | Deklaration der Netlify Forms (`ereignis`, `praesident`, `feedback-form`) |
+| `web-extras/forms.html` | Deklaration der Netlify Forms (`ereignis`, `praesident` (Meldung), `feedback-form`) |
 | `netlify/database/migrations/` | SQL-Migrationen der Lager-Datenbank |
 | `scripts/` | Build-Skripte für Netlify und Web |
 | `docs/` | Handbuch-Quelltext, Navigation in `mkdocs.yml` |
@@ -75,8 +75,6 @@ Vorlage: `.env.example`. Lokal in `.env.local`, auf Netlify unter Site configura
 | `SMTP_USER`, `SMTP_PASS` | Mailversand (Alarme, Monatsexport) |
 | `SCHARLEITUNG_EMAIL` | Empfänger der Mails |
 | `SCHAR_EMAIL` | Kontakt in der App (Links-Seite) |
-| `WORKFLOWY_API_KEY` | Pflicht für Aufträge: API-Key von der "API key"-Seite in WorkFlowY |
-| `WORKFLOWY_PARENT_ID` | Optional: Zielknoten für Aufträge (ID, Kurz-ID aus der URL, Shortcut-Key oder `inbox`). Leer = Inbox. |
 | `ALLOWED_ORIGIN` | Optional: CORS-Origin für die lokale Entwicklung |
 
 Die Datenbankverbindung (`NETLIFY_DB_URL`) setzt Netlify selbst. Eine geänderte Variable wirkt erst nach einem neuen Deploy.
@@ -129,6 +127,5 @@ Netlify baut für jeden PR eine Deploy-Vorschau und für `main` einen Branch-Dep
 ## Typische Stolpersteine
 
 - **`android`-Build scheitert am Upload:** "Artifact storage quota has been hit". Alte Artefakte unter Settings -> Actions löschen und den Job neu starten.
-- **Aufträge landen falsch oder gar nicht:** `WORKFLOWY_API_KEY` und `WORKFLOWY_PARENT_ID` prüfen (Scope Functions, passender Kontext, danach neu deployen). Die Function loggt nur den Status der WorkFlowY-API.
 - **Neuer Form-Eingang kommt nicht an:** Felder in `web-extras/forms.html` müssen exakt zu den Feldern der App passen. Benachrichtigungen unter Netlify -> Forms -> Notifications einrichten.
 - **Login nicht möglich (503):** `PIN` oder `SESSION_SECRET` fehlt.

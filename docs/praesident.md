@@ -1,6 +1,6 @@
-# Meldung an Präsident
+# Meldung
 
-Mit **Meldung an Präsident** schickst du dem Präsidenten eine kurze Nachricht, zum Beispiel wenn etwas geklärt werden muss, das kein Ereignis im Sinne der Ereignismeldung ist. Du findest die Funktion unter **Gruppenstunde -> Meldung an Präsident**.
+Mit **Meldung** schickst du eine allgemeine Meldung, zum Beispiel wenn etwas geklärt werden muss, das kein Ereignis im Sinne der Ereignismeldung ist. Du findest die Funktion unter **Gruppenstunde -> Meldung**.
 
 ## Meldung Schritt für Schritt erfassen
 
