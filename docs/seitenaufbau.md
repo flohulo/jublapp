@@ -18,10 +18,14 @@ Unten auf der **Übersicht** steht dezent in Grau die installierte App-Version m
 Auf breiten Fenstern (ab 900 Pixel Breite) erscheint links eine rote Seitenleiste. Sie enthält:
 
 - die Bereiche **Übersicht**, **Gruppenstunde**, **Links** und **Lager**; der aktuelle Bereich ist hervorgehoben,
-- die Sprachwahl,
+- die Sprachwahl, auf jeder Seite,
 - **Abmelden**.
 
-Der Inhalt steht rechts daneben in einer breiteren Spalte, Kacheln werden zu dritt nebeneinander gezeigt. Auf dem Smartphone und in schmalen Fenstern bleibt alles wie gewohnt, mit Sprachwahl in der Kopfzeile.
+Der Inhalt steht rechts daneben in einer breiteren Spalte, Kacheln werden zu dritt nebeneinander gezeigt. Auf dem Smartphone und in schmalen Fenstern bleibt alles wie gewohnt.
+
+## Sprache wählen
+
+Auf dem Smartphone und in schmalen Fenstern wählst du die Sprache auf dem Anmeldebildschirm oder auf der **Übersicht** oben rechts. Auf den übrigen Seiten erscheint die Sprachwahl nicht, damit die Kopfzeile übersichtlich bleibt. In der Computer-Ansicht steht sie immer in der Seitenleiste. Die gewählte Sprache gilt für alle Seiten und bleibt gespeichert.
 
 ## Die wichtigsten Seitenelemente
 

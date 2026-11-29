@@ -21,7 +21,7 @@ class PageScaffold extends StatelessWidget {
     this.onLeading,
     this.action,
     this.onTitleTap,
-    this.showLangSwitcher = true,
+    this.showLangSwitcher = false,
     this.padBody = false,
     this.fillBody = false,
     this.backgroundColor = AppColors.bgInner,
@@ -37,6 +37,10 @@ class PageScaffold extends StatelessWidget {
 
   /// Wird bei jedem Tipp auf den Titel aufgerufen (z. B. versteckter Zugang).
   final VoidCallback? onTitleTap;
+
+  /// Sprachwahl in der Kopfzeile. Auf dem Handy nur auf der Übersicht (die
+  /// Anmeldung hat ihre eigene); in der Computer-Ansicht steckt sie immer in
+  /// der Seitenleiste.
   final bool showLangSwitcher;
   final bool padBody;
 

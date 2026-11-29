@@ -48,7 +48,7 @@ Die Web-App kannst du auf dem Handy auch zum Startbildschirm hinzufügen. Dann �
 | **Links** | Notfallnummern, Jubla-Webseiten und Kontakte; dort auch **Feedback** für Fehler und Ideen |
 | **Lager** | Das Padlet jedes Lagers |
 
-Die App gibt es auf Deutsch, Französisch, Italienisch und Englisch. Die Sprache wählst du auf dem Handy oben rechts, am Computer in der Seitenleiste.
+Die App gibt es auf Deutsch, Französisch, Italienisch und Englisch. Die Sprache wählst du auf dem Handy auf dem Anmeldebildschirm oder der Übersicht oben rechts, am Computer jederzeit in der Seitenleiste.
 
 ## Hilfe und Feedback
 

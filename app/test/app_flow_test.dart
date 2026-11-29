@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
 import 'package:jublapp/screens/strike_screen.dart';
+import 'package:jublapp/widgets/desktop_sidebar.dart';
 import 'package:jublapp/widgets/lang_switcher.dart';
 import 'package:jublapp/services/api_client.dart';
 import 'package:jublapp/services/platform_services.dart';
@@ -1147,6 +1148,43 @@ void main() {
   });
 
   group('Mehrsprachigkeit', () {
+    testWidgets(
+      'Sprachwahl auf dem Handy nur bei Anmeldung und Übersicht',
+      (tester) async {
+        final env = TestEnv();
+        await env.pumpApp(tester, loggedIn: false);
+        expect(find.byType(LangSwitcher), findsOneWidget);
+        await env.pumpApp(tester, initialLocation: '/uebersicht');
+        expect(find.byKey(LangSwitcher.menuKey), findsOneWidget);
+        for (final route in ['/gruppenstunde', '/strike', '/einkauf', '/links']) {
+          await env.pumpApp(tester, initialLocation: route);
+          expect(find.byType(LangSwitcher), findsNothing, reason: route);
+        }
+      },
+    );
+
+    testWidgets('Computer-Ansicht: Sprachwahl auf jeder Seite in der Seitenleiste', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      for (final route in ['/uebersicht', '/strike', '/einkauf']) {
+        await env.pumpApp(
+          tester,
+          initialLocation: route,
+          size: const Size(1280, 900),
+        );
+        expect(find.byType(LangSwitcher), findsOneWidget, reason: route);
+        expect(
+          find.descendant(
+            of: find.byType(DesktopSidebar),
+            matching: find.byType(LangSwitcher),
+          ),
+          findsOneWidget,
+          reason: route,
+        );
+      }
+    });
+
     testWidgets(
       'Sprachumschalter wirkt sofort auf alle Texte und wird gespeichert',
       (tester) async {
