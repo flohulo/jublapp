@@ -180,6 +180,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
+      busy: _busy,
       title: context.t('strike.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),

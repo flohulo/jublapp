@@ -6,7 +6,6 @@ exports.handler = async (event, context) => {
     },
     body: JSON.stringify({
       SCHAR_EMAIL: process.env.SCHAR_EMAIL || "",
-      SUPPORT_PHONE: process.env.SUPPORT_PHONE || "",
     }),
   };
 };

@@ -107,6 +107,7 @@ class _PraesidentdentScreenState extends State<PraesidentdentScreen> {
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
+      busy: _busy,
       title: context.t('praesident.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),

@@ -45,7 +45,7 @@ Pflichtfelder müssen ausgefüllt oder ausgewählt werden, bevor ein Formular ab
 
 ### Rückmeldungen
 
-Nach dem Absenden zeigt die App an, ob die Übermittlung erfolgreich war oder ob ein Fehler aufgetreten ist. Warte bei Fotos, bis die Vorschau fertig geladen ist. Wenn ein Fehler angezeigt wird, prüfe deine Internetverbindung. Schicke das Formular erst erneut ab, wenn du geklärt hast, ob der erste Versuch erfolgreich war.
+Während des Sendens legt sich ein halbtransparenter grauer Schleier mit Ladebalken über den ganzen Bildschirm; solange er sichtbar ist, sind keine Eingaben möglich. Nach dem Absenden zeigt die App an, ob die Übermittlung erfolgreich war oder ob ein Fehler aufgetreten ist. Warte bei Fotos, bis die Vorschau fertig geladen ist. Wenn ein Fehler angezeigt wird, prüfe deine Internetverbindung. Schicke das Formular erst erneut ab, wenn du geklärt hast, ob der erste Versuch erfolgreich war.
 
 ## Bedienung und Sorgfalt
 

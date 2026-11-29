@@ -112,6 +112,7 @@ class _AuftragScreenState extends State<AuftragScreen> {
   @override
   Widget build(BuildContext context) {
     return PageScaffold(
+      busy: _busy,
       title: context.t('auftrag.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),
