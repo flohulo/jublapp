@@ -26,6 +26,6 @@ Fehlt eine Pflichtangabe, markiert die App das Feld und sendet nichts ab.
 
 ## Was passiert nach dem Speichern?
 
-Der Rapport wird in der Google-Tabelle der Schar im Blatt „Reporting“ gespeichert und per E-Mail an die Scharleitung geschickt. Er erscheint ausserdem im monatlichen PDF-Export an die Scharleitung. Nach dem Speichern öffnet die App die Bestätigungsseite.
+Der Rapport wird gespeichert und per E-Mail an die Scharleitung geschickt. Zusätzlich erscheint er in der Monatsübersicht, die die Scharleitung jeden Monat bekommt. Nach dem Speichern siehst du eine Bestätigung.
 
 [Zur Übersicht aller Funktionen](funktionen.md)

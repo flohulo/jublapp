@@ -85,7 +85,7 @@ jobs:
             # Leerzeichen und Zeilenenden (z. B. \r von Windows) entfernen, sonst
             # lehnt base64 -d den Wert mit "invalid input" ab.
             if ! echo "$ANDROID_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > app/android/app/release.keystore; then
-              echo "::error::ANDROID_KEYSTORE_BASE64 ist kein gültiges Base64. Secret neu aus der Datei release.keystore erzeugen (siehe app/README.md)."
+              echo "::error::ANDROID_KEYSTORE_BASE64 ist kein gültiges Base64. Secret neu aus der Datei release.keystore erzeugen (siehe entwicklung/app-builds.md)."
               exit 1
             fi
           else

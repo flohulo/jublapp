@@ -1,0 +1,97 @@
+# Aufbau
+
+[Zurück zum Entwickler-Handbuch](README.md)
+
+## Architektur
+
+```mermaid
+flowchart LR
+    App["Flutter-App<br/>Web, Android, Windows"] -->|"/api/*"| Edge["Edge Function<br/>auth"]
+    Edge --> Fn["Netlify Functions"]
+    Fn --> Google["Google<br/>Sheets, Gmail"]
+    Fn --> DB["Netlify DB<br/>Postgres"]
+    App -->|"Formulare"| Forms["Netlify Forms<br/>Ereignis, Meldung, Feedback"]
+    App -.->|"Fehlerberichte"| GT["GlitchTip"]
+    App -.->|"Wetter"| OM["Open-Meteo"]
+```
+
+Eine Codebasis für Web, Android und Windows (`app/`). Plattformspezifisches nur, wo es nicht anders geht (Cookie-Handling in `api_client.dart`, Kamera in `platform_services.dart`, Einbetten in `embedded_page*.dart`).
+
+## Projektstruktur
+
+| Pfad | Inhalt |
+| --- | --- |
+| `app/lib/screens/` | Screens (Login, Übersicht, Gruppenstunde, Strike, Ereignis, Meldung, Rapport, Einkaufsliste und Schubladen-Codes, Wetter, Links, Lager und Lager-Verwaltung, Feedback) |
+| `app/lib/services/` | `api_client.dart` (HTTP, Cookie), `forms_service.dart` (Netlify Forms), `lager_service.dart` (inkl. Admin-Anmeldung), `einkauf_service.dart`, `vorlage_service.dart`, Wetter, Update, Fehlerberichte |
+| `app/lib/router.dart` | Routen (`Routes`), Weiterleitung und Login-Pflicht |
+| `app/lib/widgets/` | Gemeinsame Bausteine: `PageScaffold`, Formularfelder, Seitenleiste, Sprachwahl, Admin-Dialog |
+| `app/assets/locales/` | Übersetzungen `de`, `fr`, `it`, `en` (einziger Ort für Texte) |
+| `app/test/` | Flutter-Tests; `helpers.dart` enthält `TestEnv` mit gefälschtem Backend |
+| `backend/functions/` | Netlify Functions (siehe unten) |
+| `backend/functions/lib/` | Gemeinsamer Code (Auth, Session, CORS, Sheets, Mail, Handler und Stores) und die Backend-Tests `*.test.js` |
+| `backend/edge-functions/auth.js` | Prüft das Sitzungs-Token vor `/api/*`, Functions, `/forms.html` und dem Handbuch |
+| `web-extras/forms.html` | Deklaration der Netlify Forms |
+| `web-extras/passwort.html` | Zwischenseite für Netlify-Identity-Links (Passwort setzen) |
+| `netlify/database/migrations/` | SQL-Migrationen der Datenbank |
+| `scripts/` | Build-Skripte für Netlify und Web |
+| `docs/` | Anwender-Handbuch, Navigation in `mkdocs.yml` |
+| `entwicklung/` | Dieses Entwickler-Handbuch |
+
+## API-Endpunkte
+
+Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.netlify/functions/*` weiter. Die Edge Function lässt nur `login` und `logout` ohne Sitzung durch. Functions im neuen Format (`*.mjs`, default export) bekommen die Datenbankverbindung; `@netlify/database` muss dort statisch importiert werden. Die eigentliche Logik steckt in `lib/*-handler.js` und `lib/*-store.js`, damit die Tests ohne installierte Pakete laufen.
+
+| Endpunkt | Datei | Methoden | Zugriff | Speicher |
+| --- | --- | --- | --- | --- |
+| `/api/login`, `/api/logout` | `login.js`, `logout.js` | POST | offen, Rate-Limit 5 Fehlversuche / 15 min | Netlify Blobs (Zähler) |
+| `/api/config` | `config.js` | GET | PIN | `SCHAR_EMAIL` |
+| `/api/strikes` | `strikes.js` | POST | PIN | Sheet `Strikes`, `Alarme`, Mail |
+| `/api/rapport` | `rapport.js` | POST | PIN | Sheet `Reporting`, Mail |
+| `/api/lager` | `lager.mjs` | GET aktive; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `lager` |
+| `/api/einkauf` | `einkauf.mjs` | GET, POST, PUT `?id=`, DELETE `?id=` | PIN | DB `einkauf` |
+| `/api/einkauf-vorlage` | `einkauf-vorlage.mjs` | GET `?id=`; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `einkauf_vorlage` |
+| kein HTTP-Endpunkt | `monthly-export.js` | zeitgesteuert, am 1. jedes Monats um 00:00 UTC | intern | liest Sheets, schickt PDF per Mail |
+
+Fehlercodes kommen als `{"ok": false, "error": "<code>"}`; bei Datenbankfehlern zusätzlich ein kurzer `code` (Postgres-Code oder Fehlername) ohne Meldungstext.
+
+## Datenbank (Netlify DB)
+
+| Tabelle | Migration | Inhalt |
+| --- | --- | --- |
+| `lager` | `20261118120000_create_lager.sql` | Name, Padlet-Adresse, aufgeschaltet |
+| `einkauf` | `20261120120000_create_einkauf.sql` | Artikel, Menge, erledigt (höchstens 500) |
+| `einkauf_vorlage` | `20261129120000_create_einkauf_vorlage.sql` | Schubladen-Codes: Artikel, Menge (höchstens 200) |
+
+Migrationen laufen beim Deploy automatisch. Wichtig:
+
+- Angewendete Migrationen nie ändern oder löschen, Schemaänderungen immer als neue Datei.
+- Die Nummer einer neuen Migration muss grösser sein als die höchste bereits angewendete. Sonst meldet Netlify „out of order“ und der Deploy bricht ab. Liegen mehrere PRs mit Migrationen offen, vor dem Merge die Nummer des später gemergten PRs anheben.
+- Deploy-Vorschauen haben eine eigene Datenbank. Wurde dort eine neuere Migration angewendet und kommt danach per Merge eine ältere dazu, scheitert die Vorschau mit demselben Fehler; dann die Vorschau-Datenbank zurücksetzen (`netlify database status` zeigt den Zustand).
+
+## Google Sheet
+
+Ein Tabellendokument (`GOOGLE_SHEET_ID`), Zugriff über einen Service-Account. Die Blätter müssen existieren; Zeile 1 sind Überschriften.
+
+| Blatt | Schreibt | Spalten |
+| --- | --- | --- |
+| `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version |
+| `Alarme` | `strikes.js` | Zeitstempel, Datum, Name Kind, Strikes, Grund, Leiter:in |
+| `Reporting` (`SHEET_NAME`) | `rapport.js` | Zeitstempel, Datum, Erfasst von, Hauptleitung, Gruppe, Anzahl Kinder, Programm, Dynamik (1–5), Bemerkungen, Weitere Leitende, Version |
+
+Der Monatsexport liest aus `Reporting` die Spalten Datum (B), Hauptleitung (D), Kinder (F), Dynamik (H) und Bemerkungen (I) (`COL` in `monthly-export.js`); die Reihenfolge in `lib/rapport.js` muss dazu passen. Texte, die mit `=`, `+`, `-` oder `@` beginnen, bekommen ein `'` vorangestellt (keine Formeln).
+
+## Netlify Forms
+
+Ereignis (`ereignis`, bis zu zehn Fotos), Meldung (`praesident`) und Feedback (`feedback-form`) gehen per POST an `/forms.html`. Die Felder in `web-extras/forms.html` müssen exakt zu den Feldern der App passen, sonst kommt der Eingang nicht an.
+
+## Anmeldung
+
+- **PIN-Sitzung:** `login.js` prüft den PIN und setzt das HttpOnly-Cookie `auth` (3 Tage). Format `v1.<ID>.<Ablauf>.<HMAC>`; die Signatur deckt den PIN mit ab, ein neuer PIN beendet alle Sitzungen. Die Edge Function und `lib/session.js` prüfen dasselbe Format. Native Apps speichern das Token selbst und senden es als `Cookie`-Header.
+- **Admin (Netlify Identity):** Die App holt per `/.netlify/identity/token` ein JWT (nur im Speicher, etwa eine Stunde gültig) und sendet es als `Authorization: Bearer`. Die Functions prüfen es gegen `/.netlify/identity/user` (`identityUser` in `lib/lager-function.mjs`).
+- **Deep Links:** Ohne Sitzung leitet der Router auf `/?from=<Seite mit Query>` um; nach dem Login geht es zurück (`Routes.returnTarget` lässt nur bekannte Pfade zu). So funktionieren die Schubladen-Codes `/einkauf?vorlage=<id>` auch ohne Anmeldung.
+
+## Weitere Dienste
+
+- **Open-Meteo** für die Wetterprognose, direkt aus der App, feste Koordinaten (`AppConfig.weatherLat/Lon`).
+- **GlitchTip** für Fehlerberichte der Release-Builds (`error_reporter.dart`), ohne Formularinhalte.
+- **GitHub Releases** für den Update-Hinweis der nativen Apps; im Web vergleicht die App mit `version.json`.

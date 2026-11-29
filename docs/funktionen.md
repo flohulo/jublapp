@@ -1,16 +1,23 @@
-# Funktionen der JUBL(A)PP
+# Was die App kann
 
-Die JUBL(A)PP bietet Leitenden praktische Werkzeuge für die Gruppenstunde. Wähle eine Funktion, um eine eigene Schritt-für-Schritt-Anleitung zu öffnen:
+Hier siehst du alle Funktionen auf einen Blick. Tippe auf eine Anleitung, um Schritt für Schritt zu sehen, wie es geht.
 
-| Funktion          | Wofür ist sie gedacht?                              | Anleitung                             |
-| ----------------- | --------------------------------------------------- | ------------------------------------- |
-| Strike-Verwaltung | Strikes für mehrere Kinder erfassen             | [Strike-Verwaltung öffnen](strike.md) |
-| Ereignis melden   | Unfälle, Konflikte und Sachschäden dokumentieren    | [Ereignis melden öffnen](ereignis.md) |
-| Meldung           | Eine allgemeine Meldung schicken                    | [Meldung öffnen](praesident.md)       |
-| Rapport           | Gruppenstunde dokumentieren                         | [Rapport öffnen](rapport.md)          |
-| Wetter            | Wetter und Prognose für die Gruppenstunde ansehen   | [Wetter öffnen](wetter.md)            |
-| Links             | Notfallnummern, Jubla-Webseiten und Kontakte finden | [Links öffnen](links.md)              |
-| Lager             | Padlets der Lager ansehen                           | [Lager öffnen](lager.md)              |
-| Einkaufsliste     | Gemeinsame Einkaufsliste, auch per Schubladen-Code  | [Einkaufsliste öffnen](einkauf.md)    |
+## Unter Gruppenstunde
 
-Informationen zur Navigation und zum Aufbau der App findest du unter [Aufbau und Bedienung](seitenaufbau.md).
+| Funktion | Wofür | Anleitung |
+| --- | --- | --- |
+| Strike | Strikes für mehrere Kinder erfassen | [Strike](strike.md) |
+| Ereignis melden | Unfälle, Konflikte und Schäden festhalten | [Ereignis melden](ereignis.md) |
+| Rapport | Aufschreiben, wie die Gruppenstunde war | [Rapport](rapport.md) |
+| Meldung | Eine allgemeine Meldung schicken, auch anonym | [Meldung](praesident.md) |
+| Einkaufsliste | Gemeinsam aufschreiben, was eingekauft werden muss | [Einkaufsliste](einkauf.md) |
+| Wetter | Das Wetter für die Gruppenstunde ansehen | [Wetter](wetter.md) |
+
+## Auf der Übersicht
+
+| Funktion | Wofür | Anleitung |
+| --- | --- | --- |
+| Links | Notfallnummern, Jubla-Webseiten, Kontakte und Feedback | [Links](links.md) |
+| Lager | Das Padlet für jedes Lager | [Lager](lager.md) |
+
+Wie du dich in der App zurechtfindest, steht unter [Aufbau und Bedienung](seitenaufbau.md).

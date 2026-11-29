@@ -52,48 +52,24 @@ Die App gibt es auf Deutsch, Französisch, Italienisch und Englisch. Die Sprache
 
 ## Hilfe und Feedback
 
-- Anleitungen zu jeder Funktion stehen im [Handbuch](https://jubla-wald-reporting.netlify.app/handbuch/) (Quelltext in [`docs/`](docs/index.md)).
+- Anleitungen zu jeder Funktion stehen im [Handbuch](https://jubla-wald-reporting.netlify.app/handbuch/) (nach der Anmeldung mit dem PIN).
 - Fehler oder Ideen meldest du direkt in der App unter **Links -> Feedback** oder als [Issue auf GitHub](https://github.com/flohulo/jublapp/issues).
 - Was in welcher Version neu ist, steht im [Changelog](CHANGELOG.md).
 
 ## Für Entwickler:innen
 
-### Aufbau
+Alles Technische steht im **[Entwickler-Handbuch](entwicklung/README.md)**: Einrichten, Aufbau mit API-Endpunkten, Datenbank und Google Sheet, Arbeitsablauf mit CI, Deploys und Release, App-Builds sowie Verwaltung und Betrieb (Admin-Anmeldung, Lager und Schubladen-Codes, PIN). Das Handbuch für die Leitenden in [`docs/`](docs/index.md) bleibt bewusst ohne Technik.
 
-```mermaid
-flowchart LR
-    App["Flutter-App<br/>Web, Android, Windows"] -->|"/api/*"| Edge["Edge Function<br/>auth"]
-    Edge --> Fn["Netlify Functions<br/>Login, Strikes, Rapport, Einkaufsliste, Lager, Monatsexport"]
-    Fn --> Google["Google<br/>Sheets, Gmail"]
-    Fn --> DB["Netlify DB<br/>Lager, Einkaufsliste"]
-    App -->|"Formulare"| Forms["Netlify Forms<br/>Ereignis, Meldung, Feedback"]
-    App -.->|"Fehlerberichte"| GT["GlitchTip"]
-```
-
-| Ordner                    | Inhalt                                              |
-| ------------------------- | --------------------------------------------------- |
-| `app/`                    | Flutter-App                                         |
-| `backend/functions/`      | Netlify Functions (API-Endpunkte)                   |
-| `backend/edge-functions/` | Auth-Prüfung vor allen Daten-Endpunkten             |
-| `web-extras/forms.html`   | Formular-Deklaration für Netlify Forms              |
-| `web-extras/passwort.html` | Zwischenseite für Netlify-Identity-Links (Passwort setzen) |
-| `app/assets/locales/`     | Übersetzungen (Deutsch, Französisch, Italienisch, Englisch) |
-| `docs/`                   | Handbuch (MkDocs)                                   |
-
-### Loslegen
-
-Voraussetzungen: Node.js, npm, [Flutter](https://docs.flutter.dev/get-started/install) 3.47.9 und die Netlify CLI.
+Schnellstart (Node.js 22, [Flutter](https://docs.flutter.dev/get-started/install) 3.47.9):
 
 ```bash
 npm install
 cp .env.example .env.local   # Werte eintragen, nie committen
 npm run dev                  # Web-App bauen und lokal mit Backend starten
-npm test                     # flutter analyze und flutter test
+npm test                     # Backend-Tests, flutter analyze und flutter test
 ```
 
 Jeder PR bekommt von Netlify eine eigene Deploy-Vorschau; der Stand von `main` liegt unter der [Vorschau](https://main--jubla-wald-reporting.netlify.app), live geht er erst mit dem nächsten Release.
-
-Alle Befehle, Umgebungsvariablen, CI und Release auf einer Seite: [DEVELOPMENT.md](DEVELOPMENT.md). Regeln für Beiträge und Übersetzungen stehen in [CONTRIBUTING.md](CONTRIBUTING.md). Befehle zur Flutter-App findest du in [`app/README.md`](app/README.md).
 
 ## Mitmachen
 

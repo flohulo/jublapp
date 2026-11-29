@@ -1,20 +1,13 @@
 # Über die App
 
-Die JUBL(A)PP ist ein Programm für die Erfassung und Protokollierung in der Gruppenstunde. Es unterstützt die Leitenden in vielen Bereichen des Scharalltags.
+Die JUBL(A)PP hilft den Leitenden der Jubla Wald/ZH im Scharalltag: Strikes und Ereignisse festhalten, den Rapport der Gruppenstunde schreiben, gemeinsam einkaufen, das Wetter prüfen und wichtige Nummern schnell finden.
 
 Bei Fragen oder Anliegen wende dich an die Scharleitung.
 
-## Feedback, Fragen, Verbesserungen
+## Fragen, Fehler und Ideen
 
-Fehler, Ideen oder Verbesserungsvorschläge für App und Handbuch meldest du in der App unter **Links -> Feedback**. Details stehen auf der [Startseite des Handbuchs](index.md#feedback-fragen-verbesserungen).
+Fehler, Ideen oder Verbesserungen für App und Handbuch schickst du in der App unter **Links -> Feedback**.
 
-Diese Version wurde für die Jubla Wald/ZH entwickelt.
+## Deine Daten
 
-## Drittanbieter
-
-Folgende Drittanbieter werden verwendet:
-
-- Netlify (Hosting, Funktionen)
-- Google (Speicherung)
-- GlitchTip (Bugreporting)
-- Padlet (Lager-Pinnwand)
+Welche Angaben die App speichert, wer sie sieht und welche Dienste dabei mithelfen, steht in der [Datenschutzerklärung](datenschutz.md).
