@@ -226,7 +226,7 @@ class TestEnv {
         );
       case '/api/config':
         return http.Response(
-          jsonEncode({'SCHAR_EMAIL': scharEmail, 'SUPPORT_PHONE': ''}),
+          jsonEncode({'SCHAR_EMAIL': scharEmail}),
           200,
           headers: json,
         );
