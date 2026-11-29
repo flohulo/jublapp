@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
+import 'package:jublapp/screens/spesen_screen.dart';
 import 'package:jublapp/screens/strike_screen.dart';
 import 'package:jublapp/widgets/lang_switcher.dart';
 import 'package:jublapp/services/api_client.dart';
@@ -968,6 +971,92 @@ void main() {
       env.einkaufFails = false;
       await tapKey(tester, 'einkauf-retry');
       expect(find.text('Milch'), findsOneWidget);
+    });
+  });
+
+  group('Spesen', () {
+    test('IBAN-Prüfung wie im Backend', () {
+      expect(isValidIban('CH93 0076 2011 6238 5295 7'), isTrue);
+      expect(isValidIban('ch9300762011623852957'), isTrue);
+      expect(isValidIban('CH94 0076 2011 6238 5295 7'), isFalse);
+      expect(isValidIban('hallo'), isFalse);
+    });
+
+    testWidgets('fehlende Angaben werden markiert, nichts wird gesendet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/spesen');
+      await enter(tester, 'spesen-amount', '1.234');
+      await enter(tester, 'spesen-iban', 'CH94 0076 2011 6238 5295 7');
+      await tapSave(tester);
+      expect(find.text('Bitte deinen Namen angeben.'), findsOneWidget);
+      expect(
+        find.text('Bitte gültigen Betrag angeben, z. B. 23.50.'),
+        findsOneWidget,
+      );
+      expect(find.text('Diese IBAN ist ungültig.'), findsOneWidget);
+      expect(
+        find.text('Bitte mindestens einen Beleg anhängen.'),
+        findsOneWidget,
+      );
+      expect(env.where('/api/spesen'), isEmpty);
+    });
+
+    testWidgets('sendet Spesen mit Beleg und wechselt zur Erfolgsseite', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/uebersicht');
+      await tester.tap(find.text('Spesen'));
+      await tester.pumpAndSettle();
+      await enter(tester, 'spesen-name', 'Anna Muster');
+      await enter(tester, 'spesen-amount', '23,50');
+      await enter(tester, 'spesen-purpose', 'Bastelmaterial');
+      await enter(tester, 'spesen-iban', 'CH93 0076 2011 6238 5295 7');
+      await tapKey(tester, 'spesen-gallery');
+      expect(find.byKey(const Key('spesen-beleg-0')), findsOneWidget);
+      await tapSave(tester);
+      await tester.pump();
+      final body = env.where('/api/spesen').single.json;
+      expect(body['name'], 'Anna Muster');
+      expect(body['betrag'], '23,50');
+      expect(body['zweck'], 'Bastelmaterial');
+      expect(body['iban'], 'CH93 0076 2011 6238 5295 7');
+      final belege = body['belege'] as List;
+      expect(belege, hasLength(1));
+      expect(belege.single['type'], 'image/png');
+      expect(base64Decode(belege.single['data'] as String), tinyPng);
+      expect(find.text('Spesen eingereicht.'), findsOneWidget);
+      await settle(tester);
+      expect(find.byKey(const Key('back-to-overview')), findsOneWidget);
+    });
+
+    testWidgets('höchstens drei Belege', (tester) async {
+      final env = TestEnv();
+      env.photos.gallery = [
+        for (var i = 0; i < 4; i++)
+          PickedPhoto(name: 'b$i.png', bytes: tinyPng, mimeType: 'image/png'),
+      ];
+      await env.pumpApp(tester, initialLocation: '/spesen');
+      await tapKey(tester, 'spesen-gallery');
+      expect(find.byKey(const Key('spesen-beleg-2')), findsOneWidget);
+      expect(find.byKey(const Key('spesen-beleg-3')), findsNothing);
+      expect(find.text('Höchstens 3 Belege möglich.'), findsOneWidget);
+    });
+
+    testWidgets('Mail-Fehler wird angezeigt, Formular bleibt', (tester) async {
+      final env = TestEnv(spesenStatus: 502);
+      await env.pumpApp(tester, initialLocation: '/spesen');
+      await enter(tester, 'spesen-name', 'Anna');
+      await enter(tester, 'spesen-amount', '5');
+      await enter(tester, 'spesen-purpose', 'Znüni');
+      await enter(tester, 'spesen-iban', 'CH9300762011623852957');
+      await tapKey(tester, 'spesen-gallery');
+      await tapSave(tester);
+      await tester.pumpAndSettle();
+      expect(find.text('Fehler beim Senden: mail_failed'), findsOneWidget);
+      expect(find.byKey(const Key('spesen-name')), findsOneWidget);
     });
   });
 

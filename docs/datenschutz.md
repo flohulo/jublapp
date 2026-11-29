@@ -65,6 +65,10 @@ Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet e
 
 Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
 
+### Spesen
+
+Beim Einreichen von Spesen erfasst die App Datum, **deinen Namen**, Betrag, Zweck, deine **IBAN** und ein bis drei Fotos der Belege. Die Angaben und die Belege gehen per E-Mail an die Kasse der Schar. Ohne die Belege werden Datum, Name, Betrag, Zweck, IBAN, die Anzahl Belege und der Zahlungsstatus mit Zeitstempel und App-Version im Blatt „Spesen“ der Google-Tabelle gespeichert. Die Angaben dienen nur der Rückzahlung und der Buchhaltung der Schar.
+
 ### Links
 
 Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in der Telefon- oder Mail-App deines Geräts.
@@ -90,7 +94,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
 | Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Einkaufsliste, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
-| Google (Sheets, Gmail) | Speicherung der Strikes und Alarme, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
+| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme und Spesen, Versand von E-Mails und Monatsexport an die Scharleitung | Strike-, Alarm- und Spesen-Einträge, E-Mail-Inhalte inkl. Belegen |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
 | GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |
@@ -103,6 +107,7 @@ Einige dieser Anbieter haben ihren Sitz oder ihre Server ausserhalb der Schweiz,
 - Cookie: 3 Tage oder bis zum Abmelden.
 - Zähler gegen PIN-Raten: 15 Minuten.
 - Strikes, Alarme, Ereignisse und Feedback: `[Aufbewahrungsdauer festlegen, z. B. bis Ende des Scharjahres plus x Monate]`. Danach sollten die Einträge in der Google-Tabelle und in Netlify Forms gelöscht werden. Monatsexporte liegen zusätzlich im Postfach der Scharleitung und sollten nach derselben Frist gelöscht werden.
+- Spesen: so lange, wie die Buchhaltung der Schar die Belege aufbewahren muss (in der Schweiz in der Regel 10 Jahre), danach löschen.
 
 ## Deine Rechte
 

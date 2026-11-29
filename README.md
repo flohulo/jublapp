@@ -27,6 +27,7 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag. Sie läuft
 | **Links**             | Notfallnummern, Jubla-Webseiten und Kontakte         |
 | **Lager**             | Padlet pro Lager, per Datenbank aufgeschaltet        |
 | **Einkaufsliste**     | Gemeinsame Liste: Artikel hinzufügen und abhaken     |
+| **Spesen**            | Auslagen mit Belegen an die Kasse senden             |
 | **Feedback**          | Fehler melden und Ideen einreichen, direkt in der App |
 
 Die Anleitungen für Leitende stehen im Handbuch (Quelltext in [`docs/`](docs/index.md)). Es wird beim Deploy unter `dist/handbuch` veröffentlicht.

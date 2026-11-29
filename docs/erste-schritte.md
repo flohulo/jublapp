@@ -39,3 +39,4 @@ Neue Versionen installierst du einfach über die alte Version: `JUBLAPP-Setup.ex
 - [Auftrag für Scharleitung](auftrag.md): der Scharleitung einen Auftrag erteilen.
 - [Links](links.md): Notfallnummern, wichtige Webseiten und Kontakte finden.
 - [Einkaufsliste](einkauf.md): gemeinsam festhalten, was eingekauft werden muss.
+- [Spesen](spesen.md): Auslagen mit Belegen zur Rückzahlung einreichen.

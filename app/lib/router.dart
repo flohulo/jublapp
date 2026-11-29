@@ -12,6 +12,7 @@ import 'screens/links_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/praesident_screen.dart';
+import 'screens/spesen_screen.dart';
 import 'screens/strike_screen.dart';
 import 'screens/success_screen.dart';
 import 'screens/weather_screen.dart';
@@ -34,6 +35,7 @@ class Routes {
   static const lager = '/lager';
   static const lagerAdmin = '/lager/verwalten';
   static const einkauf = '/einkauf';
+  static const spesen = '/spesen';
   static const feedback = '/feedback';
 
   static const all = [
@@ -50,6 +52,7 @@ class Routes {
     lager,
     lagerAdmin,
     einkauf,
+    spesen,
     feedback,
   ];
 
@@ -126,6 +129,7 @@ GoRouter createRouter(
         builder: (_, _) => const LagerAdminScreen(),
       ),
       GoRoute(path: Routes.einkauf, builder: (_, _) => const EinkaufScreen()),
+      GoRoute(path: Routes.spesen, builder: (_, _) => const SpesenScreen()),
       GoRoute(path: Routes.feedback, builder: (_, _) => const FeedbackScreen()),
     ],
   );
