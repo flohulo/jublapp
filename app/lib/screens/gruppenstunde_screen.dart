@@ -29,6 +29,11 @@ class GruppenstundeScreen extends StatelessWidget {
             onTap: () => context.push(Routes.ereignis),
           ),
           MenuCard(
+            icon: FontAwesomeIcons.clipboardList,
+            label: context.t('gruppenstunde.card_rapport'),
+            onTap: () => context.push(Routes.rapport),
+          ),
+          MenuCard(
             icon: FontAwesomeIcons.envelope,
             label: context.t('gruppenstunde.card_praesident'),
             onTap: () => context.push(Routes.praesident),

@@ -18,6 +18,7 @@ class OverviewScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return PageScaffold(
       title: context.t('uebersicht.title'),
+      showLangSwitcher: true,
       leadingIcon: FontAwesomeIcons.rightFromBracket,
       leadingTooltip: context.t('common.logout'),
       onLeading: () async {

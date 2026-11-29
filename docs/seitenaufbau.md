@@ -1,70 +1,54 @@
-# Aufbau und Bedienung der App
+# Aufbau und Bedienung
 
-Die JUBL(A)PP ist für die Bedienung auf dem Smartphone ausgelegt und passt sich auf dem Computer an. Die meisten Seiten folgen demselben Grundprinzip: Eine Kopfzeile zeigt, wo du bist und welche Aktionen verfügbar sind; darunter findest du Formulare oder direkt anwählbare Bereiche.
+Die JUBL(A)PP ist fürs Handy gemacht und funktioniert auch am Computer. Fast jede Seite ist gleich aufgebaut: Oben ist eine rote Kopfzeile, darunter steht der Inhalt.
 
-## Navigation
+## So kommst du zu einer Funktion
 
-Der typische Weg zu einer Funktion ist:
+1. Melde dich mit dem PIN an.
+2. Wähle auf der **Übersicht** einen Bereich: **Gruppenstunde**, **Links** oder **Lager**.
+3. In der **Gruppenstunde** findest du zum Beispiel **Strike**, **Ereignis melden**, **Rapport** oder die **Einkaufsliste**.
+4. Mit dem **X** oben links kommst du eine Seite zurück.
 
-1. Melde dich mit dem PIN an, den du von der Scharleitung erhalten hast.
-2. Wähle auf der **Übersicht** den Bereich **Gruppenstunde**, **Links** oder **Lager**.
-3. Wähle in **Gruppenstunde** die gewünschte Funktion, zum Beispiel **Strike** oder **Ereignis melden**.
-4. Nutze das **X** in der Kopfzeile, um zur vorherigen Bereichsseite zurückzukehren.
+## Die Kopfzeile
 
-Unten auf der **Übersicht** steht dezent in Grau die installierte App-Version mit der Build-Nummer, zum Beispiel _Version 0.12.0 (Build 1200)_. Nenne sie bei Fehlermeldungen, damit wir die Version eindeutig erkennen.
+In der Kopfzeile steht, wo du gerade bist. Je nach Seite findest du dort ausserdem:
 
-## Ansicht auf dem Computer
+- **X**: zurück zur vorherigen Seite.
+- **Häkchen**: Formular abschicken.
+- **Abmelden-Symbol** (nur auf der Übersicht): Du wirst abgemeldet. Vorher fragt die App nach, ob du das wirklich willst.
 
-Auf breiten Fenstern (ab 900 Pixel Breite) erscheint links eine rote Seitenleiste. Sie enthält:
+## Formulare ausfüllen
 
-- die Bereiche **Übersicht**, **Gruppenstunde**, **Links** und **Lager**; der aktuelle Bereich ist hervorgehoben,
-- die Sprachwahl,
-- **Abmelden**.
+- Fehlt eine Angabe, zeigt dir die App, was noch fehlt, und schickt nichts ab. Freiwillige Felder kannst du leer lassen.
+- Tippe auf das **Häkchen**, wenn alles stimmt.
+- Während die App sendet, wird der Bildschirm grau und du kannst kurz nichts tippen. Danach siehst du, ob alles geklappt hat.
+- Erscheint ein Fehler, prüfe deine Internetverbindung. Schick das Formular erst nochmals, wenn du sicher bist, dass der erste Versuch nicht angekommen ist.
 
-Der Inhalt steht rechts daneben in einer breiteren Spalte, Kacheln werden zu dritt nebeneinander gezeigt. Auf dem Smartphone und in schmalen Fenstern bleibt alles wie gewohnt, mit Sprachwahl in der Kopfzeile.
+## Sprache wählen
 
-## Die wichtigsten Seitenelemente
+Die App gibt es auf Deutsch, Französisch, Italienisch und Englisch.
 
-### Kopfzeile
+- **Auf dem Handy** wählst du die Sprache auf dem Anmeldebildschirm oder auf der **Übersicht** oben rechts.
+- **Am Computer** steht die Sprachwahl immer links in der roten Seitenleiste.
 
-Die Kopfzeile steht oben auf der Seite und enthält den Seitentitel. Je nach Seite gibt es ausserdem:
+Die gewählte Sprache gilt für alle Seiten und bleibt gespeichert.
 
-- **X**: Formular- oder Bereichsseite verlassen und zur übergeordneten Seite zurückkehren.
-- **Häkchen**: Formular absenden. Vor dem Absenden Pflichtfelder kontrollieren.
-- **Abmelden-Symbol** auf der Übersicht: Sitzung beenden und zum Login zurückkehren. Vorher erscheint ein Bestätigungsdialog (Abbrechen / Abmelden).
+## Am Computer
 
-### Inhalt
+Ist das Fenster breit genug, zeigt die App links eine rote Seitenleiste mit den Bereichen **Übersicht**, **Gruppenstunde**, **Links** und **Lager**, der Sprachwahl und **Abmelden**. Der Bereich, in dem du gerade bist, ist hell hervorgehoben.
 
-Der Bereich unter der Kopfzeile passt sich der jeweiligen Funktion an:
+## Neue Version
 
-- **Formulare** bestehen aus beschrifteten Eingabefeldern, Auswahlfeldern und bei Bedarf einem Foto-Upload.
-- **Übersichtsseiten** zeigen Funktionen oder Links als Kacheln und Einträge an.
-- **Links** sind nach Notfall & Krise, Websites & Tools sowie Kontakt & Support gruppiert.
+Gibt es eine neue Version der App, erscheint unten ein Hinweis:
 
-Pflichtfelder müssen ausgefüllt oder ausgewählt werden, bevor ein Formular abgesendet werden kann. Optionale Felder kannst du leer lassen.
+- **Im Browser** tippst du auf **Neu laden**.
+- **In der Android- oder Windows-App** tippst du auf **Herunterladen** und installierst die neue Version wie beim ersten Mal.
 
-### Rückmeldungen
+Mit **Später** blendest du den Hinweis aus. Unten auf der **Übersicht** steht in Grau, welche Version du hast, zum Beispiel _Version 0.15.0 (Build 1500)_. Nenne sie, wenn du einen Fehler meldest.
 
-Während des Sendens legt sich ein halbtransparenter grauer Schleier mit Ladebalken über den ganzen Bildschirm; solange er sichtbar ist, sind keine Eingaben möglich. Nach dem Absenden zeigt die App an, ob die Übermittlung erfolgreich war oder ob ein Fehler aufgetreten ist. Warte bei Fotos, bis die Vorschau fertig geladen ist. Wenn ein Fehler angezeigt wird, prüfe deine Internetverbindung. Schicke das Formular erst erneut ab, wenn du geklärt hast, ob der erste Versuch erfolgreich war.
+## Gut zu wissen
 
-## Bedienung und Sorgfalt
-
-- Kontrolliere vor dem Absenden Namen, Datum und Eingaben.
-- Beschreibe Ereignisse sachlich und so, dass eine andere Leitungsperson sie nachvollziehen kann.
-- Bei einem Notfall hat die unmittelbare Hilfe Vorrang vor der Dokumentation in der App.
-- Gib deinen PIN nicht weiter und melde dich auf gemeinsam genutzten Geräten nach Gebrauch ab.
-
-## Weiterführende Anleitungen
-
-- [Strike-Verwaltung](strike.md)
-- [Ereignis melden](ereignis.md)
-- [Links, Notfallnummern und Kontakte](links.md)
-
-## Update-Hinweis
-
-Beim Öffnen prüft die App im Hintergrund, ob es eine neuere Version gibt. Ist das der Fall, erscheint unten ein Hinweis mit der neuen Versionsnummer:
-
-- Im **Browser** lädt **Neu laden** die aktuelle Version.
-- In der **Android- und Windows-App** öffnet **Herunterladen** die Seite mit dem neuesten Release.
-
-Mit **Später** blendest du den Hinweis aus; er erscheint erst wieder, wenn eine noch neuere Version erscheint. Ohne Internetverbindung bleibt der Hinweis aus.
+- Kontrolliere vor dem Absenden Namen, Datum und Angaben.
+- Beschreibe Ereignisse so, dass jemand anderes aus dem Leitungsteam sie versteht.
+- Bei einem Notfall hilfst du zuerst. Aufschreiben kannst du danach.
+- Gib den PIN nicht weiter und melde dich auf fremden Geräten nach dem Gebrauch ab.

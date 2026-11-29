@@ -1,0 +1,31 @@
+# Rapport
+
+Mit dem Rapport hältst du nach jeder Gruppenstunde fest, wer geleitet hat, wie viele Kinder da waren, was ihr gemacht habt und wie die Stimmung in der Gruppe war. Du findest die Funktion unter **Gruppenstunde -> Rapport**.
+
+[Rapport in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/rapport)
+
+## So ist die Seite aufgebaut
+
+Die Kopfzeile zeigt den Titel **Rapport**. Das **X** führt zurück zur Gruppenstunde; das **Häkchen** speichert den Rapport. Darunter stehen die Eingabefelder.
+
+Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und Bedienung](seitenaufbau.md).
+
+## Rapport erfassen
+
+1. Prüfe das vorausgefüllte **Datum**. Tippe darauf, um ein anderes Datum zu wählen.
+2. Trage die **Gruppe** ein, zum Beispiel den Gruppennamen.
+3. Trage bei **Hauptleitung** den Namen der Person ein, die die Gruppenstunde geleitet hat.
+4. Trage bei **Weitere Leitende** die übrigen Leitenden ein, mit Komma getrennt. Dieses Feld ist freiwillig.
+5. Gib die **Anzahl Kinder** an, die dabei waren.
+6. Wähle die **Gruppendynamik** von 1 (sehr gut) bis 5 (schwierig).
+7. Beschreibe im Feld **Programm**, was ihr gemacht habt.
+8. Unter **Bemerkungen** kannst du Besonderes festhalten, zum Beispiel fehlendes Material oder Hinweise für das nächste Mal. Dieses Feld ist freiwillig.
+9. Tippe auf das **Häkchen** in der Kopfzeile.
+
+Fehlt eine Pflichtangabe, markiert die App das Feld und sendet nichts ab.
+
+## Was passiert nach dem Speichern?
+
+Der Rapport wird gespeichert und per E-Mail an die Scharleitung geschickt. Zusätzlich erscheint er in der Monatsübersicht, die die Scharleitung jeden Monat bekommt. Nach dem Speichern siehst du eine Bestätigung.
+
+[Zur Übersicht aller Funktionen](funktionen.md)

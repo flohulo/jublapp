@@ -106,6 +106,7 @@ class TestEnv {
     this.token = 'tok123',
     this.alarms = const [],
     this.strikeStatus = 200,
+    this.rapportStatus = 200,
     this.formStatus = 200,
     this.scharEmail = 'schar@example.ch',
     this.weatherFails = false,
@@ -113,10 +114,17 @@ class TestEnv {
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
     this.lagerFails = false,
     this.einkaufFails = false,
+    List<Map<String, Object?>>? vorlagen,
     List<Map<String, Object?>>? einkauf,
     this.identityPassword = 'geheim',
     List<Map<String, Object?>>? lager,
-  }) : einkauf =
+  }) : vorlagen =
+           vorlagen ??
+           [
+             {'id': 7, 'artikel': 'Milch', 'menge': '2 l'},
+             {'id': 8, 'artikel': 'Zucker', 'menge': ''},
+           ],
+       einkauf =
            einkauf ??
            [
              {'id': 1, 'artikel': 'Milch', 'menge': '2 l', 'erledigt': false},
@@ -143,6 +151,7 @@ class TestEnv {
   final String token;
   List<Map<String, Object?>> alarms;
   int strikeStatus;
+  int rapportStatus;
   int formStatus;
   String scharEmail;
   bool weatherFails;
@@ -155,6 +164,9 @@ class TestEnv {
   /// Artikel auf der gefälschten Einkaufsliste.
   List<Map<String, Object?>> einkauf;
   bool einkaufFails;
+
+  /// Schubladen-Codes in der gefälschten Datenbank.
+  List<Map<String, Object?>> vorlagen;
 
   /// Passwort des Identity-Nutzers `admin@example.ch`.
   String identityPassword;
@@ -239,6 +251,14 @@ class TestEnv {
           200,
           headers: json,
         );
+      case '/api/rapport':
+        return rapportStatus == 200
+            ? http.Response('{"ok":true,"mailSent":true}', 200, headers: json)
+            : http.Response(
+                '{"ok":false,"error":"save_failed"}',
+                rapportStatus,
+                headers: json,
+              );
       case '/.netlify/identity/token':
         final form = Uri.splitQueryString(body);
         if (form['username'] == 'admin@example.ch' &&
@@ -254,6 +274,8 @@ class TestEnv {
         return _handleLager(request, body, json);
       case '/api/einkauf':
         return _handleEinkauf(request, body, json);
+      case '/api/einkauf-vorlage':
+        return _handleVorlage(request, body, json);
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -324,6 +346,50 @@ class TestEnv {
     return http.Response('{"ok":true}', 200, headers: json);
   }
 
+  http.Response _handleVorlage(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    final q = request.url.queryParameters;
+    final id = int.tryParse(q['id'] ?? '');
+    if (request.method == 'GET' && q['all'] != '1') {
+      final match = vorlagen.where((v) => v['id'] == id);
+      return match.isEmpty
+          ? http.Response(
+              '{"ok":false,"error":"not_found"}',
+              404,
+              headers: json,
+            )
+          : http.Response(
+              jsonEncode({'ok': true, 'vorlage': match.single}),
+              200,
+              headers: json,
+            );
+    }
+    if (request.headers['Authorization'] != 'Bearer jwt-admin') {
+      return http.Response('{"error":"admin_required"}', 403, headers: json);
+    }
+    final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    switch (request.method) {
+      case 'GET':
+        return http.Response(
+          jsonEncode({'ok': true, 'vorlagen': vorlagen}),
+          200,
+          headers: json,
+        );
+      case 'POST':
+        vorlagen.add({'id': vorlagen.length + 20, ...data});
+      case 'PUT':
+        vorlagen
+            .firstWhere((v) => v['id'] == id)
+            .addAll(Map<String, Object?>.from(data));
+      case 'DELETE':
+        vorlagen.removeWhere((v) => v['id'] == id);
+    }
+    return http.Response('{"ok":true}', 200, headers: json);
+  }
+
   http.Response _handleEinkauf(
     http.BaseRequest request,
     String body,
@@ -361,11 +427,7 @@ class TestEnv {
             .firstWhere((a) => a['id'] == id)
             .addAll(Map<String, Object?>.from(data));
       case 'DELETE':
-        if (request.url.queryParameters['erledigt'] == '1') {
-          einkauf.removeWhere((a) => a['erledigt'] == true);
-        } else {
-          einkauf.removeWhere((a) => a['id'] == id);
-        }
+        einkauf.removeWhere((a) => a['id'] == id);
     }
     return http.Response('{"ok":true}', 200, headers: json);
   }

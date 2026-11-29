@@ -1,12 +1,12 @@
 # Einkaufsliste
 
-Die Einkaufsliste ist eine gemeinsame Liste für alle Leitenden. Was jemand einträgt, sehen alle anderen sofort beim nächsten Öffnen. Du findest sie unter **Gruppenstunde -> Einkaufsliste**.
+Die Einkaufsliste ist eine gemeinsame Liste für alle Leitenden. Was jemand einträgt, sehen alle anderen, sobald sie die Liste öffnen. Du findest sie unter **Gruppenstunde -> Einkaufsliste**.
 
 [Einkaufsliste in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/einkauf)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Einkaufsliste**. Das **X** führt zurück zur Gruppenstunde; der **Besen** entfernt alle abgehakten Artikel. Darunter steht die Zeile zum Hinzufügen und danach die Liste: offene Artikel oben, abgehakte unten und durchgestrichen.
+Die Kopfzeile zeigt den Titel **Einkaufsliste**. Das **X** führt zurück zur Gruppenstunde. Darunter steht die Zeile zum Hinzufügen und danach die Liste: offene Artikel oben, abgehakte unten und durchgestrichen.
 
 Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und Bedienung](seitenaufbau.md).
 
@@ -20,8 +20,18 @@ Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und 
 
 - Tippe auf einen Artikel oder sein Kästchen, um ihn abzuhaken. Nochmals tippen hebt das wieder auf.
 - Mit dem **Papierkorb** löschst du einen einzelnen Artikel.
-- Mit dem **Besen** in der Kopfzeile entfernst du nach dem Einkauf alle abgehakten Artikel auf einmal.
 
 Die Liste fasst bis zu 500 Artikel. Ist sie voll, entferne zuerst abgehakte Artikel.
+
+## Mit dem Schubladen-Code hinzufügen
+
+An Schubladen und Kästen können QR-Codes oder NFC-Kleber hängen, zum Beispiel einer für „Milch“. So setzt du den Artikel auf die Liste, ohne ihn einzutippen:
+
+1. Scanne den QR-Code mit der Kamera deines Handys oder halte das Handy an den NFC-Kleber.
+2. Tippe auf den Link, den dein Handy anzeigt. Die Einkaufsliste öffnet sich im Browser. Bist du nicht angemeldet, gib zuerst den PIN ein.
+3. Die App fragt, ob der Artikel auf die Einkaufsliste soll. Steht er schon offen auf der Liste, steht das im Hinweis dazu.
+4. Tippe auf **Hinzufügen**. Mit **Abbrechen** passiert nichts.
+
+Erscheint die Meldung, dass es den Code nicht mehr gibt, sag der Scharleitung Bescheid. Die Codes für die Schubladen erstellt die Scharleitung.
 
 [Zur Übersicht aller Funktionen](funktionen.md)

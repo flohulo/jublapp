@@ -27,9 +27,13 @@ Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **N
 
 Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen. Erkennt er eine Auffälligkeit, speichert er sie in der Tabelle „Alarme“ mit Datum, Kindername, Anzahl Strikes, Grund und deinem Namen. Zu Ausschlüssen und Auffälligkeiten schickt er E-Mails an die Scharleitung. Darin stehen Kindernamen und Strikes.
 
+### Rapport
+
+Ein Rapport enthält Datum, Gruppe, die **Namen der Hauptleitung und weiterer Leitender**, die Anzahl Kinder, eine Einschätzung der Gruppendynamik, das Programm und Bemerkungen. Er wird mit Zeitstempel und App-Version in der Tabelle „Reporting“ der Google-Tabelle gespeichert und per E-Mail an die Scharleitung geschickt. Kindernamen gehören nicht in den Rapport.
+
 ### Monatlicher Export
 
-Am ersten Tag jedes Monats erstellt der Server ein PDF mit den Einträgen des Vormonats und schickt es per E-Mail an die Scharleitung. Es enthält die Strikes und Alarme mit Kindernamen sowie die Einträge aus der Tabelle „Reporting“ (Hauptleitung, Kinder, Dynamik, Bemerkungen).
+Am ersten Tag jedes Monats erstellt der Server ein PDF mit den Einträgen des Vormonats und schickt es per E-Mail an die Scharleitung. Es enthält die Strikes und Alarme mit Kindernamen sowie die Rapporte aus der Tabelle „Reporting“ (Hauptleitung, Anzahl Kinder, Dynamik, Bemerkungen).
 
 Diese Angaben betreffen Kinder. Sie dürfen nur für die Gruppenstunden der Schar verwendet werden.
 
@@ -61,6 +65,8 @@ Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet e
 
 Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
 
+Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Artikel und Menge in derselben Datenbank. Der Code enthält einen Link mit einer Nummer, aber keine Personendaten. Die QR-Codes erzeugt die App selbst auf dem Gerät, ohne fremden Dienst.
+
 ### Links
 
 Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in der Telefon- oder Mail-App deines Geräts.
@@ -86,7 +92,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
 | Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Einkaufsliste, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
-| Google (Sheets, Gmail) | Speicherung der Strikes und Alarme, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
+| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme und Rapporte, Versand von E-Mails und Monatsexport an die Scharleitung | Strike-, Alarm- und Rapport-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
 | GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |
@@ -98,7 +104,7 @@ Einige dieser Anbieter haben ihren Sitz oder ihre Server ausserhalb der Schweiz,
 
 - Cookie: 3 Tage oder bis zum Abmelden.
 - Zähler gegen PIN-Raten: 15 Minuten.
-- Strikes, Alarme, Ereignisse und Feedback: `[Aufbewahrungsdauer festlegen, z. B. bis Ende des Scharjahres plus x Monate]`. Danach sollten die Einträge in der Google-Tabelle und in Netlify Forms gelöscht werden. Monatsexporte liegen zusätzlich im Postfach der Scharleitung und sollten nach derselben Frist gelöscht werden.
+- Strikes, Alarme, Rapporte, Ereignisse und Feedback: `[Aufbewahrungsdauer festlegen, z. B. bis Ende des Scharjahres plus x Monate]`. Danach sollten die Einträge in der Google-Tabelle und in Netlify Forms gelöscht werden. Monatsexporte liegen zusätzlich im Postfach der Scharleitung und sollten nach derselben Frist gelöscht werden.
 
 ## Deine Rechte
 

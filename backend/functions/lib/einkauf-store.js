@@ -87,12 +87,6 @@ function createEinkaufStore(sql) {
       const rows = await sql`DELETE FROM einkauf WHERE id = ${id} RETURNING id`;
       return rows.length > 0;
     },
-
-    /** Alle abgehakten Artikel löschen; gibt die Anzahl zurück. */
-    async removeDone() {
-      const rows = await sql`DELETE FROM einkauf WHERE erledigt RETURNING id`;
-      return rows.length;
-    },
   };
 }
 

@@ -6,7 +6,7 @@ import lagerHandler from "./lager-handler.js";
  * Gibt den Identity-Nutzer zum Bearer-Token zurück, sonst null. Das Token wird
  * beim Identity-Endpunkt der Site geprüft (GET /.netlify/identity/user).
  */
-async function identityUser(req, fetchImpl) {
+export async function identityUser(req, fetchImpl = fetch) {
   const auth = req.headers.get("authorization") || "";
   if (!/^Bearer\s+\S+$/.test(auth)) return null;
   try {

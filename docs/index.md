@@ -1,32 +1,40 @@
 # JUBL(A)PP Handbuch
 
-Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für alles, was du in der Gruppenstunde und im Lager brauchst.
+Willkommen! Hier findest du kurze Anleitungen für alles, was du in der Gruppenstunde und im Lager mit der JUBL(A)PP machen kannst.
 
 <div class="grid cards" markdown>
 
 - **[Erste Schritte](erste-schritte.md)**
 
-    Anmelden, App installieren und loslegen.
+    Anmelden, App aufs Handy holen und loslegen.
 
 - **[Aufbau und Bedienung](seitenaufbau.md)**
 
-    Navigation, Kopfzeile und wiederkehrende Elemente.
+    Wie du dich in der App zurechtfindest.
 
-- **[Strike-Verwaltung](strike.md)**
+- **[Strike](strike.md)**
 
     Strikes für mehrere Kinder erfassen.
 
 - **[Ereignis melden](ereignis.md)**
 
-    Unfälle, Konflikte und Sachschäden dokumentieren.
+    Unfälle, Konflikte und Schäden festhalten.
+
+- **[Rapport](rapport.md)**
+
+    Festhalten, wie die Gruppenstunde war.
 
 - **[Meldung](praesident.md)**
 
-    Eine allgemeine Meldung schicken.
+    Eine allgemeine Meldung schicken, auch anonym.
+
+- **[Einkaufsliste](einkauf.md)**
+
+    Gemeinsam aufschreiben, was eingekauft werden muss.
 
 - **[Wetter](wetter.md)**
 
-    Aktuelles Wetter und Prognose für Wald/ZH.
+    Das Wetter für Wald/ZH, heute und die nächsten Tage.
 
 - **[Links](links.md)**
 
@@ -34,19 +42,19 @@ Willkommen im Handbuch der JUBL(A)PP. Hier findest du kurze Anleitungen für all
 
 - **[Lager](lager.md)**
 
-    Das Padlet der Schar für das Lager.
+    Das Padlet für jedes Lager.
 
 - **[Datenschutz](datenschutz.md)**
 
-    Welche Daten die App verarbeitet.
+    Welche Angaben die App speichert und wer sie sieht.
 
 </div>
 
 !!! warning "Im Notfall"
-    Bei einem Notfall hat die unmittelbare Hilfe immer Vorrang vor der Dokumentation in der App. Die Notfallnummern findest du unter [Links](links.md).
+    Bei einem Notfall hilfst du zuerst. Aufschreiben kannst du danach. Die Notfallnummern findest du unter [Links](links.md).
 
-## Feedback, Fragen, Verbesserungen
+## Fragen, Fehler und Ideen
 
-Fehler in der App, Ideen für neue Funktionen oder Verbesserungsvorschläge für dieses Handbuch kannst du direkt in der App melden: **Links -> Feedback**. Wähle die passende Kategorie (z. B. _Bug Report_ oder _Feedback_), schreibe deine Nachricht und gib optional deine E-Mail-Adresse für Rückfragen an.
+Etwas funktioniert nicht, oder du hast eine Idee? Schreib uns direkt in der App unter **Links -> Feedback**. Wähle, worum es geht, schreib deine Nachricht und gib, wenn du magst, deine E-Mail-Adresse für Rückfragen an.
 
-Allgemeine Informationen zur App stehen unter [Über die App](about.md).
+Mehr über die App steht unter [Über die App](about.md).

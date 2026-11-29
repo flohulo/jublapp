@@ -117,6 +117,14 @@ class LagerService {
     _ensureOk(response.statusCode, response.bodyBytes);
   }
 
+  /// Anfrage mit der Admin-Anmeldung, auch für andere Verwaltungen
+  /// (Schubladen-Codes der Einkaufsliste, siehe vorlage_service.dart).
+  Future<http.Response> adminRequest(
+    String method,
+    String url, {
+    Map<String, Object?>? body,
+  }) => _admin(method, url, body: body);
+
   Future<http.Response> _admin(
     String method,
     String url, {
