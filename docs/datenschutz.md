@@ -61,6 +61,10 @@ Jedes Lager hat ein eigenes Padlet. Name und Padlet-Adresse der Lager speichert 
 
 Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet es sich in einer Ansicht innerhalb der App, in der Windows-App im Browser. In allen Fällen verbindet sich dein Gerät mit Padlet, und es gelten die Datenschutzbestimmungen von Padlet.
 
+### Spiele
+
+Die Spieledatenbank liest die Spiele aus der Google-Tabelle der Schar. Suche und Filter laufen auf deinem Gerät. Legst du ein Spiel an oder bearbeitest es, speichert der Server die Angaben zum Spiel in der Google-Tabelle; dein Name wird dabei nicht gespeichert. Schreibe keine Personendaten in die Spielbeschreibung.
+
 ### Einkaufsliste
 
 Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
@@ -90,7 +94,7 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
 | Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Einkaufsliste, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
-| Google (Sheets, Gmail) | Speicherung der Strikes und Alarme, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
+| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme und Spiele, Versand von E-Mails und Monatsexport an die Scharleitung | Strike- und Alarm-Einträge, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
 | GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |

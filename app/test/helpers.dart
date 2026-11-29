@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -16,6 +17,7 @@ import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
 import 'package:jublapp/services/platform_services.dart';
+import 'package:jublapp/services/spiele_service.dart';
 import 'package:jublapp/services/update_service.dart';
 import 'package:jublapp/services/weather_service.dart';
 import 'package:provider/provider.dart';
@@ -99,6 +101,41 @@ final sampleWeather = {
   },
 };
 
+const sampleSpiele = <Map<String, Object?>>[
+  {
+    'id': 2,
+    'name': 'Sitzball',
+    'beschreibung': 'Wer getroffen wird, setzt sich.',
+    'kategorie': 'Ballspiel',
+    'ort': 'drinnen',
+    'kinderMin': 6,
+    'kinderMax': 30,
+    'alterMin': 8,
+    'alterMax': 16,
+    'dauer': 20,
+    'material': '1 Softball',
+  },
+  {
+    'id': 3,
+    'name': 'Fahnenklau',
+    'beschreibung': 'Zwei Teams, zwei Fahnen.',
+    'kategorie': 'Geländespiel',
+    'ort': 'draussen',
+    'kinderMin': 10,
+    'dauer': 60,
+    'material': '2 Fahnen',
+  },
+  {
+    'id': 4,
+    'name': 'Werwolf',
+    'beschreibung': 'Rollenspiel im Kreis.',
+    'kategorie': 'Kreisspiel',
+    'ort': 'beides',
+    'alterMin': 10,
+    'dauer': 30,
+  },
+];
+
 /// Gebündelte Test-Umgebung: gefälschtes Backend + App-Start.
 class TestEnv {
   TestEnv({
@@ -116,8 +153,11 @@ class TestEnv {
     this.einkaufFails = false,
     List<Map<String, Object?>>? einkauf,
     this.identityPassword = 'geheim',
+    this.spieleFails = false,
+    List<Map<String, Object?>>? spiele,
     List<Map<String, Object?>>? lager,
-  }) : einkauf =
+  }) : spiele = spiele ?? [for (final s in sampleSpiele) {...s}],
+       einkauf =
            einkauf ??
            [
              {'id': 1, 'artikel': 'Milch', 'menge': '2 l', 'erledigt': false},
@@ -153,6 +193,10 @@ class TestEnv {
   /// Lager in der gefälschten Datenbank (inkl. nicht aufgeschalteter).
   List<Map<String, Object?>> lager;
   bool lagerFails;
+
+  /// Spiele aus dem gefälschten Google Sheet.
+  List<Map<String, Object?>> spiele;
+  bool spieleFails;
 
   /// Artikel auf der gefälschten Einkaufsliste.
   List<Map<String, Object?>> einkauf;
@@ -265,6 +309,33 @@ class TestEnv {
         return _handleLager(request, body, json);
       case '/api/einkauf':
         return _handleEinkauf(request, body, json);
+      case '/api/spiele':
+        if (spieleFails) {
+          return http.Response(
+            '{"ok":false,"error":"load_failed","code":"SheetFehler"}',
+            502,
+            headers: json,
+          );
+        }
+        if (request.method == 'POST') {
+          spiele.add({'id': spiele.length + 10, ...jsonDecode(body)});
+          return http.Response('{"ok":true}', 200, headers: json);
+        }
+        if (request.method == 'PUT') {
+          final id = int.parse(request.url.queryParameters['id']!);
+          final data = Map<String, Object?>.from(jsonDecode(body));
+          final i = spiele.indexWhere((s) => s['id'] == id);
+          if (i < 0 || spiele[i]['name'] != data.remove('originalName')) {
+            return http.Response('{"error":"conflict"}', 409, headers: json);
+          }
+          spiele[i] = {'id': id, ...data};
+          return http.Response('{"ok":true}', 200, headers: json);
+        }
+        return http.Response(
+          jsonEncode({'ok': true, 'spiele': spiele}),
+          200,
+          headers: json,
+        );
       case '/forms.html':
         return http.Response('<html></html>', formStatus);
       case '/v1/forecast':
@@ -432,6 +503,7 @@ class TestEnv {
           forms: FormsService(api),
           config: ConfigService(api),
           lager: LagerService(api),
+          spiele: SpieleService(api, random: Random(1)),
           einkauf: EinkaufService(api),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),

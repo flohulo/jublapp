@@ -11,6 +11,7 @@ import 'screens/lager_screen.dart';
 import 'screens/links_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/overview_screen.dart';
+import 'screens/spiele_screen.dart';
 import 'screens/praesident_screen.dart';
 import 'screens/strike_screen.dart';
 import 'screens/success_screen.dart';
@@ -33,6 +34,7 @@ class Routes {
   static const links = '/links';
   static const lager = '/lager';
   static const lagerAdmin = '/lager/verwalten';
+  static const spiele = '/spiele';
   static const einkauf = '/einkauf';
   static const feedback = '/feedback';
 
@@ -49,6 +51,7 @@ class Routes {
     links,
     lager,
     lagerAdmin,
+    spiele,
     einkauf,
     feedback,
   ];
@@ -125,6 +128,7 @@ GoRouter createRouter(
         path: Routes.lagerAdmin,
         builder: (_, _) => const LagerAdminScreen(),
       ),
+      GoRoute(path: Routes.spiele, builder: (_, _) => const SpieleScreen()),
       GoRoute(path: Routes.einkauf, builder: (_, _) => const EinkaufScreen()),
       GoRoute(path: Routes.feedback, builder: (_, _) => const FeedbackScreen()),
     ],

@@ -62,6 +62,11 @@ class OverviewScreen extends StatelessWidget {
                   label: context.t('uebersicht.card_lager'),
                   onTap: () => context.push(Routes.lager),
                 ),
+                MenuCard(
+                  icon: FontAwesomeIcons.diceFive,
+                  label: context.t('uebersicht.card_spiele'),
+                  onTap: () => context.push(Routes.spiele),
+                ),
               ],
             ),
           ),
