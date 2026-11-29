@@ -5,8 +5,13 @@ const { createHandler } = require("./vorlage-handler");
 
 test("validateVorlage übernimmt Artikel und Menge, ignoriert erledigt", () => {
   assert.deepEqual(validateVorlage({ artikel: " Milch ", menge: " 2 l ", erledigt: true }).value, {
-    artikel: "Milch", menge: "2 l",
+    artikel: "Milch", menge: "2 l", ohneLogin: false, mengeFrei: false,
   });
+  assert.deepEqual(validateVorlage({ artikel: "A", ohneLogin: true, mengeFrei: true }).value, {
+    artikel: "A", menge: "", ohneLogin: true, mengeFrei: true,
+  });
+  assert.equal(validateVorlage({ artikel: "A", ohneLogin: "ja" }).error, "invalid_option");
+  assert.deepEqual(validateVorlage({ mengeFrei: true }, { partial: true }).value, { mengeFrei: true });
   assert.equal(validateVorlage({ artikel: "Brot" }).value.menge, "");
   assert.equal(validateVorlage({ artikel: "" }).error, "invalid_item");
   assert.equal(validateVorlage({ artikel: "A", menge: 3 }).error, "invalid_amount");
@@ -67,7 +72,7 @@ test("Admin legt an, ändert und löscht", async () => {
   const store = fakeStore();
   const created = await handler(store)(req("POST", "", { artikel: "Brot", menge: "" }, true));
   assert.equal(created.status, 200);
-  assert.deepEqual(store.calls.at(-1), ["create", { artikel: "Brot", menge: "" }]);
+  assert.deepEqual(store.calls.at(-1), ["create", { artikel: "Brot", menge: "", ohneLogin: false, mengeFrei: false }]);
   assert.equal((await handler(store)(req("POST", "", { artikel: "" }, true))).status, 400);
   assert.equal((await handler(store)(req("PUT", "?id=1", { menge: "3" }, true))).status, 200);
   assert.deepEqual(store.calls.at(-1), ["update", 1, { menge: "3" }]);

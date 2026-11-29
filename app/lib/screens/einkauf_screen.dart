@@ -13,6 +13,7 @@ import '../theme.dart';
 import '../widgets/admin_login_dialog.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
+import '../widgets/scan_dialog.dart';
 
 /// Gemeinsame Einkaufsliste: Artikel hinzufügen, abhaken und löschen.
 ///
@@ -110,11 +111,10 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
   Future<void> _scan(int id) async {
     final i18n = context.read<I18n>();
     final messenger = ScaffoldMessenger.of(context);
+    final service = context.read<VorlageService>();
     EinkaufVorlage vorlage;
     try {
-      vorlage = await context.read<VorlageService>().load(id);
-    } on UnauthorizedException {
-      return;
+      vorlage = await service.scanLoad(id);
     } catch (e) {
       final key = e is ApiException && e.message == 'not_found'
           ? 'einkauf.scan_unknown'
@@ -128,51 +128,15 @@ class _EinkaufScreenState extends State<EinkaufScreen> {
           !a.erledigt &&
           a.artikel.toLowerCase() == vorlage.artikel.toLowerCase(),
     );
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        key: const Key('einkauf-scan-dialog'),
-        title: Text(i18n.t('einkauf.scan_title')),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              vorlage.menge.isEmpty
-                  ? i18n.t('einkauf.scan_text', {'artikel': vorlage.artikel})
-                  : i18n.t('einkauf.scan_text_amount', {
-                      'artikel': vorlage.artikel,
-                      'menge': vorlage.menge,
-                    }),
-            ),
-            if (schonOffen) ...[
-              const SizedBox(height: 12),
-              Text(
-                i18n.t('einkauf.scan_already'),
-                key: const Key('einkauf-scan-already'),
-                style: const TextStyle(color: AppColors.muted),
-              ),
-            ],
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(i18n.t('common.cancel')),
-          ),
-          FilledButton(
-            key: const Key('einkauf-scan-add'),
-            style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(i18n.t('einkauf.add')),
-          ),
-        ],
-      ),
+    final menge = await showScanDialog(
+      context,
+      vorlage,
+      schonOffen: schonOffen,
     );
-    if (ok != true || !mounted) return;
+    if (menge == null || !mounted) return;
     var added = false;
-    await _change((s) async {
-      await s.add(vorlage.artikel, vorlage.menge);
+    await _change((_) async {
+      await service.scanAdd(id, menge: vorlage.mengeFrei ? menge : null);
       added = true;
     });
     if (added) {

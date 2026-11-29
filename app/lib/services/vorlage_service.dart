@@ -15,27 +15,47 @@ class EinkaufVorlage {
     required this.id,
     required this.artikel,
     required this.menge,
+    this.ohneLogin = false,
+    this.mengeFrei = false,
   });
 
   factory EinkaufVorlage.fromJson(Map<String, dynamic> json) => EinkaufVorlage(
     id: (json['id'] as num).toInt(),
     artikel: json['artikel'] as String,
     menge: (json['menge'] as String?) ?? '',
+    ohneLogin: json['ohneLogin'] == true,
+    mengeFrei: json['mengeFrei'] == true,
   );
 
   final int id;
   final String artikel;
   final String menge;
+
+  /// Hinzufügen per Code geht auch ohne PIN-Anmeldung.
+  final bool ohneLogin;
+
+  /// Wer scannt, gibt die Menge selbst ein ([menge] ist die Vorgabe).
+  final bool mengeFrei;
 }
 
-/// Schubladen-Codes (backend/functions/einkauf-vorlage.mjs).
+/// Der Code verlangt die PIN-Anmeldung, die Person ist nicht angemeldet.
+class LoginRequiredException implements Exception {
+  const LoginRequiredException();
+  @override
+  String toString() => 'LoginRequiredException';
+}
+
+/// Schubladen-Codes.
 ///
-/// Einen Code lesen darf jede mit PIN angemeldete Person; verwalten nur mit
-/// der Admin-Anmeldung (Netlify Identity), die [LagerService] hält.
+/// Scannen ([scanLoad], [scanAdd]) läuft über `/api/schublade`
+/// (backend/functions/schublade.mjs), auch ohne PIN-Anmeldung, wenn der Code
+/// das erlaubt. Verwalten läuft über `/api/einkauf-vorlage` und verlangt die
+/// Admin-Anmeldung (Netlify Identity), die [LagerService] hält.
 class VorlageService {
   VorlageService(this._api, this._admin);
 
   static const String path = '/api/einkauf-vorlage';
+  static const String scanPath = '/api/schublade';
 
   final ApiClient _api;
   final LagerService _admin;
@@ -49,10 +69,23 @@ class VorlageService {
     return '$base${Routes.einkauf}?${Routes.vorlageParam}=$id';
   }
 
-  Future<EinkaufVorlage> load(int id) async {
-    final response = await _api.get('$path?id=$id');
-    final data = _ensureOk(response);
+  /// Code für das Scannen laden. Wirft [LoginRequiredException], wenn der Code
+  /// die Anmeldung verlangt und niemand angemeldet ist. Bewusst über
+  /// [ApiClient.send], damit ein 401 nicht die Sitzung beendet.
+  Future<EinkaufVorlage> scanLoad(int id) async {
+    final data = _ensureScan(await _api.send('GET', '$scanPath?id=$id'));
     return EinkaufVorlage.fromJson(data['vorlage'] as Map<String, dynamic>);
+  }
+
+  /// Setzt den Artikel des Codes auf die Einkaufsliste. [menge] zählt nur bei
+  /// Codes mit [EinkaufVorlage.mengeFrei]; leer heisst Vorgabe.
+  Future<void> scanAdd(int id, {String? menge}) async => _ensureScan(
+    await _api.send('POST', '$scanPath?id=$id', jsonBody: {'menge': ?menge}),
+  );
+
+  Map<String, dynamic> _ensureScan(http.Response response) {
+    if (response.statusCode == 401) throw const LoginRequiredException();
+    return _ensureOk(response);
   }
 
   Future<List<EinkaufVorlage>> loadAll() async {
@@ -63,20 +96,11 @@ class VorlageService {
     ];
   }
 
-  Future<void> create(String artikel, String menge) async => _ensureOk(
-    await _admin.adminRequest(
-      'POST',
-      path,
-      body: {'artikel': artikel, 'menge': menge},
-    ),
-  );
+  Future<void> create(VorlageInput input) async =>
+      _ensureOk(await _admin.adminRequest('POST', path, body: input.toJson()));
 
-  Future<void> update(int id, String artikel, String menge) async => _ensureOk(
-    await _admin.adminRequest(
-      'PUT',
-      '$path?id=$id',
-      body: {'artikel': artikel, 'menge': menge},
-    ),
+  Future<void> update(int id, VorlageInput input) async => _ensureOk(
+    await _admin.adminRequest('PUT', '$path?id=$id', body: input.toJson()),
   );
 
   Future<void> remove(int id) async =>
@@ -99,4 +123,26 @@ class VorlageService {
       detail: detail is String ? detail : null,
     );
   }
+}
+
+/// Eingaben der Verwaltung für einen Schubladen-Code.
+class VorlageInput {
+  const VorlageInput({
+    required this.artikel,
+    required this.menge,
+    required this.ohneLogin,
+    required this.mengeFrei,
+  });
+
+  final String artikel;
+  final String menge;
+  final bool ohneLogin;
+  final bool mengeFrei;
+
+  Map<String, Object?> toJson() => {
+    'artikel': artikel,
+    'menge': menge,
+    'ohneLogin': ohneLogin,
+    'mengeFrei': mengeFrei,
+  };
 }
