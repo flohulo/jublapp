@@ -26,7 +26,9 @@
 - Das Backend (`backend/functions`, `backend/edge-functions`) läuft auf Netlify; Formulare (Ereignis, Feedback) gehen über Netlify Forms (`web-extras/forms.html`).
 - Die Version steht nur in `package.json`; `node update-version.js` überträgt sie nach `app/pubspec.yaml` und `app/lib/version.dart`.
 - Zugangsdaten, Schar-E-Mail und Telefonnummern gehören in Umgebungsvariablen (`.env.example`), nie in den Code oder ins Log.
-- Bei Änderungen an Seiten oder Funktionen die Doku in `docs/` mitpflegen.
+- Bei Änderungen an Seiten oder Funktionen beide Handbücher mitpflegen, mit klarer Trennung:
+  - `docs/` ist das Anwender-Handbuch für die Leitenden (in der App verlinkt): einfaches Deutsch, nur aus Sicht der Bedienung, keine Fachbegriffe, keine Technik (Endpunkte, Datenbank, Sheet-Spalten, Variablen, Plattform-Details) und keine Admin-Abläufe. Bei neuer Datenerhebung auch `docs/datenschutz.md`.
+  - `entwicklung/` ist das Entwickler-Handbuch (nur im README verlinkt): alles Technische und die Admin-Abläufe (Verwaltung von Lagern und Schubladen-Codes, PIN, Google Sheet, Formulare, Datenbank).
 
 ## Verhalten
 - Bei mehreren Lösungswegen kurz nachfragen statt selbst entscheiden.
