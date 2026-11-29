@@ -16,6 +16,7 @@ import 'services/forms_service.dart';
 import 'services/lager_service.dart';
 import 'services/platform_services.dart';
 import 'services/update_service.dart';
+import 'services/vorlage_service.dart';
 import 'services/weather_service.dart';
 
 Future<void> main() async {
@@ -83,6 +84,8 @@ List<SingleChildWidget> appProviders({
   Provider<ConfigService>.value(value: config),
   Provider<LagerService>.value(value: lager),
   Provider<EinkaufService>.value(value: einkauf),
+  // Schubladen-Codes: nutzt die Admin-Anmeldung von [lager].
+  Provider<VorlageService>.value(value: VorlageService(api, lager)),
   Provider<WeatherService>.value(value: weather),
   ChangeNotifierProvider<UpdateService>.value(value: update),
   Provider<UrlOpener>.value(value: opener),

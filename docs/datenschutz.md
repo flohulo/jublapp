@@ -65,6 +65,8 @@ Im Browser ist das Padlet in die Seite eingebettet. In der Android-App öffnet e
 
 Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert der Server in der Datenbank bei Netlify (Netlify DB). Wer einen Artikel eingetragen hat, wird nicht gespeichert. Alle angemeldeten Leitenden sehen und bearbeiten dieselbe Liste.
 
+Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Artikel und Menge in derselben Datenbank. Der Code enthält einen Link mit einer Nummer, aber keine Personendaten. Die QR-Codes erzeugt die App selbst auf dem Gerät, ohne fremden Dienst.
+
 ### Links
 
 Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in der Telefon- oder Mail-App deines Geräts.

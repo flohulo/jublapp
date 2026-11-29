@@ -88,6 +88,12 @@ void main() {
       expect(Routes.returnTarget(null), Routes.overview);
       expect(Routes.returnTarget('/'), Routes.overview);
       expect(Routes.returnTarget('https://evil.example'), Routes.overview);
+      expect(
+        Routes.returnTarget('/einkauf?vorlage=7'),
+        '/einkauf?vorlage=7',
+      );
+      expect(Routes.returnTarget('//evil.example/einkauf'), Routes.overview);
+      expect(Routes.returnTarget('/gibt-es-nicht?x=1'), Routes.overview);
     });
 
     testWidgets(
@@ -984,6 +990,159 @@ void main() {
       env.einkaufFails = false;
       await tapKey(tester, 'einkauf-retry');
       expect(find.text('Milch'), findsOneWidget);
+    });
+  });
+
+  group('Schubladen-Codes', () {
+    Future<void> tapTitle(WidgetTester tester, int times) async {
+      for (var i = 0; i < times; i++) {
+        await tester.tap(find.byKey(const Key('page-title')));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Scan fragt nach und setzt den Artikel auf die Liste', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf?vorlage=8');
+      expect(find.byKey(const Key('einkauf-scan-dialog')), findsOneWidget);
+      expect(
+        find.text('Zucker auf die Einkaufsliste setzen?'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('einkauf-scan-already')), findsNothing);
+      expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
+      await tester.tap(find.byKey(const Key('einkauf-scan-add')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/einkauf')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.json, {'artikel': 'Zucker', 'menge': ''});
+      expect(find.text('Zucker steht jetzt auf der Einkaufsliste.'), findsOneWidget);
+    });
+
+    testWidgets('Abbrechen fügt nichts hinzu, Hinweis bei offenem Artikel', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf?vorlage=7');
+      expect(
+        find.text('Milch (2 l) auf die Einkaufsliste setzen?'),
+        findsOneWidget,
+      );
+      // Milch steht in der Testliste schon offen.
+      expect(find.byKey(const Key('einkauf-scan-already')), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(env.where('/api/einkauf').where((r) => r.method == 'POST'), isEmpty);
+    });
+
+    testWidgets('gelöschter Code wird gemeldet', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf?vorlage=99');
+      expect(find.byKey(const Key('einkauf-scan-dialog')), findsNothing);
+      expect(
+        find.text('Diesen Schubladen-Code gibt es nicht mehr.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('ohne Login: nach dem PIN geht es mit dem Code weiter', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(
+        tester,
+        loggedIn: false,
+        initialLocation: '/einkauf?vorlage=8',
+      );
+      expect(find.byKey(const Key('pin-field')), findsOneWidget);
+      await enter(tester, 'pin-field', '1234');
+      await tapKey(tester, 'login-button');
+      await settle(tester);
+      expect(find.byKey(const Key('einkauf-scan-dialog')), findsOneWidget);
+      expect(
+        find.text('Zucker auf die Einkaufsliste setzen?'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Admin legt Code an, sieht QR-Code und Link, löscht', (
+      tester,
+    ) async {
+      String? clipboard;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            clipboard = (call.arguments as Map)['text'] as String;
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf');
+      await tapTitle(tester, 5);
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(
+        find.byKey(const Key('admin-password')),
+        'geheim',
+      );
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('vorlage-add')), findsOneWidget);
+      expect(find.byKey(const Key('vorlage-row-7')), findsOneWidget);
+
+      await tapKey(tester, 'vorlage-add');
+      await tester.tap(find.byKey(const Key('vorlage-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte gib einen Artikel ein.'), findsOneWidget);
+      await tester.enterText(find.byKey(const Key('vorlage-artikel')), 'Mehl');
+      await tester.enterText(find.byKey(const Key('vorlage-menge')), '1 kg');
+      await tester.tap(find.byKey(const Key('vorlage-save')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/einkauf-vorlage')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.headers['Authorization'], 'Bearer jwt-admin');
+      expect(post.json, {'artikel': 'Mehl', 'menge': '1 kg'});
+      expect(find.text('Mehl'), findsOneWidget);
+
+      await tapKey(tester, 'vorlage-qr-7');
+      expect(find.byKey(const Key('vorlage-qr-image')), findsOneWidget);
+      const link = 'https://jubla-wald-reporting.netlify.app/einkauf?vorlage=7';
+      expect(find.text(link), findsOneWidget);
+      await tester.tap(find.byKey(const Key('vorlage-copy-link')));
+      await tester.pumpAndSettle();
+      expect(clipboard, link);
+      expect(find.text('Link kopiert.'), findsOneWidget);
+      await tester.tap(find.text('Schliessen').last);
+      await tester.pumpAndSettle();
+
+      await tapKey(tester, 'vorlage-delete-8');
+      await tester.tap(find.byKey(const Key('vorlage-delete-confirm')));
+      await tester.pumpAndSettle();
+      expect(env.vorlagen.map((v) => v['id']), isNot(contains(8)));
+      expect(find.byKey(const Key('vorlage-row-8')), findsNothing);
+    });
+
+    testWidgets('Verwaltung ohne Admin-Anmeldung geht zurück', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/einkauf/verwalten');
+      expect(find.byKey(const Key('vorlage-add')), findsNothing);
+      expect(find.byKey(const Key('einkauf-artikel')), findsOneWidget);
+      expect(env.where('/api/einkauf-vorlage'), isEmpty);
     });
   });
 

@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'screens/einkauf_admin_screen.dart';
 import 'screens/einkauf_screen.dart';
 import 'screens/ereignis_screen.dart';
 import 'screens/feedback_screen.dart';
@@ -34,6 +35,10 @@ class Routes {
   static const lager = '/lager';
   static const lagerAdmin = '/lager/verwalten';
   static const einkauf = '/einkauf';
+  static const einkaufAdmin = '/einkauf/verwalten';
+
+  /// Query-Parameter mit der Nummer eines Schubladen-Codes (QR/NFC).
+  static const vorlageParam = 'vorlage';
   static const feedback = '/feedback';
 
   static const all = [
@@ -50,16 +55,25 @@ class Routes {
     lager,
     lagerAdmin,
     einkauf,
+    einkaufAdmin,
     feedback,
   ];
 
   /// Query-Parameter mit der Seite, zu der nach dem Login zurückgekehrt wird.
   static const fromParam = 'from';
 
-  /// Ziel nach dem Login: nur bekannte App-Seiten, sonst die Übersicht.
+  /// Ziel nach dem Login: nur bekannte App-Seiten (mit ihren
+  /// Query-Parametern, z. B. `/einkauf?vorlage=3`), sonst die Übersicht.
   static String returnTarget(String? from) {
-    if (from == null || from == login || !all.contains(from)) return overview;
-    return from;
+    final uri = from == null ? null : Uri.tryParse(from);
+    if (uri == null ||
+        uri.hasScheme ||
+        uri.hasAuthority ||
+        uri.path == login ||
+        !all.contains(uri.path)) {
+      return overview;
+    }
+    return uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path;
   }
 
   /// Alte PWA-Adressen (`/pages/ereignis`, `/pages/links.html`,
@@ -100,7 +114,11 @@ GoRouter createRouter(
         // Gewünschte Seite merken, damit man nach dem Login dort landet.
         return Uri(
           path: Routes.login,
-          queryParameters: {Routes.fromParam: path},
+          queryParameters: {
+            Routes.fromParam: state.uri.hasQuery
+                ? '$path?${state.uri.query}'
+                : path,
+          },
         ).toString();
       }
       return null;
@@ -115,7 +133,10 @@ GoRouter createRouter(
       ),
       GoRoute(path: Routes.strike, builder: (_, _) => const StrikeScreen()),
       GoRoute(path: Routes.ereignis, builder: (_, _) => const EreignisScreen()),
-      GoRoute(path: Routes.praesident, builder: (_, _) => const PraesidentdentScreen()),
+      GoRoute(
+        path: Routes.praesident,
+        builder: (_, _) => const PraesidentdentScreen(),
+      ),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
       GoRoute(path: Routes.rapport, builder: (_, _) => const RapportScreen()),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
@@ -125,7 +146,18 @@ GoRouter createRouter(
         path: Routes.lagerAdmin,
         builder: (_, _) => const LagerAdminScreen(),
       ),
-      GoRoute(path: Routes.einkauf, builder: (_, _) => const EinkaufScreen()),
+      GoRoute(
+        path: Routes.einkauf,
+        builder: (_, state) => EinkaufScreen(
+          vorlageId: int.tryParse(
+            state.uri.queryParameters[Routes.vorlageParam] ?? '',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: Routes.einkaufAdmin,
+        builder: (_, _) => const EinkaufAdminScreen(),
+      ),
       GoRoute(path: Routes.feedback, builder: (_, _) => const FeedbackScreen()),
     ],
   );
