@@ -37,6 +37,8 @@
   "strike.label_name_placeholder": "Nom",
   "strike.label_child_name": "Nom enfant {n}",
   "strike.label_strike_count": "Strikes",
+  "strike.label_reason": "Motif (facultatif)",
+  "strike.placeholder_reason": "Que s'est-il passé ?",
   "strike.error_no_leader": "Veuillez indiquer le/la responsable.",
   "strike.add_child": "Ajouter un enfant",
   "strike.error_name_missing": "Veuillez indiquer le nom.",

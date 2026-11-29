@@ -23,9 +23,9 @@ Die App ist für Leitende der Schar gedacht. Der Zugang ist mit einem gemeinsame
 
 ### Strikes
 
-Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **Namen der Kinder** und die Anzahl Strikes. Die Angaben werden mit Zeitstempel, App-Version und dem Vermerk, ob ein Ausschluss folgt (ab 3 Strikes), in einer Google-Tabelle der Schar gespeichert.
+Bei einem Strike erfasst die App Datum, deinen Namen als Leiter:in sowie den **Namen der Kinder**, die Anzahl Strikes und, wenn du sie angibst, eine kurze **Begründung**. Die Angaben werden mit Zeitstempel, App-Version und dem Vermerk, ob ein Ausschluss folgt (ab 3 Strikes), in einer Google-Tabelle der Schar gespeichert.
 
-Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen. Erkennt er eine Auffälligkeit, speichert er sie in der Tabelle „Alarme“ mit Datum, Kindername, Anzahl Strikes, Grund und deinem Namen. Zu Ausschlüssen und Auffälligkeiten schickt er E-Mails an die Scharleitung. Darin stehen Kindernamen und Strikes.
+Der Server wertet frühere Einträge aus, um Ausschlüsse und Auffälligkeiten zu erkennen. Erkennt er eine Auffälligkeit, speichert er sie in der Tabelle „Alarme“ mit Datum, Kindername, Anzahl Strikes, Grund und deinem Namen. Zu Ausschlüssen und Auffälligkeiten schickt er E-Mails an die Scharleitung. Darin stehen Kindernamen, Strikes und die Begründung, falls angegeben. Schreibe in die Begründung nur, was für die Strikes nötig ist.
 
 ### Rapport
 

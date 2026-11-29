@@ -37,6 +37,8 @@
   "strike.label_name_placeholder": "Name",
   "strike.label_child_name": "Name Kind {n}",
   "strike.label_strike_count": "Strikes",
+  "strike.label_reason": "Begründung (optional)",
+  "strike.placeholder_reason": "Was ist passiert?",
   "strike.error_no_leader": "Bitte Leiter:in angeben.",
   "strike.add_child": "Kind hinzufügen",
   "strike.error_name_missing": "Bitte Namen angeben.",

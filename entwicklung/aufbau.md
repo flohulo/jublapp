@@ -75,7 +75,7 @@ Ein Tabellendokument (`GOOGLE_SHEET_ID`), Zugriff über einen Service-Account. D
 
 | Blatt | Schreibt | Spalten |
 | --- | --- | --- |
-| `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version |
+| `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version, Begründung (optional, höchstens 300 Zeichen, Formularfeld `child_reason_N`, Auslesen in `lib/strike-kids.js`) |
 | `Alarme` | `strikes.js` | Zeitstempel, Datum, Name Kind, Strikes, Grund, Leiter:in |
 | `Reporting` (`SHEET_NAME`) | `rapport.js` | Zeitstempel, Datum, Erfasst von, Hauptleitung, Gruppe, Anzahl Kinder, Programm, Dynamik (1–5), Bemerkungen, Weitere Leitende, Version |
 

@@ -32,6 +32,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
   final _leader = TextEditingController();
   final _names = List.generate(_initialKids, (_) => TextEditingController());
   final _strikes = List.generate(_initialKids, (_) => TextEditingController());
+  final _reasons = List.generate(_initialKids, (_) => TextEditingController());
   final _nameErrors = List<String?>.filled(_initialKids, null, growable: true);
   final _countErrors = List<String?>.filled(_initialKids, null, growable: true);
 
@@ -44,7 +45,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
   @override
   void dispose() {
     _redirect?.cancel();
-    for (final c in [_date, _leader, ..._names, ..._strikes]) {
+    for (final c in [_date, _leader, ..._names, ..._strikes, ..._reasons]) {
       c.dispose();
     }
     super.dispose();
@@ -55,6 +56,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
     setState(() {
       _names.add(TextEditingController());
       _strikes.add(TextEditingController());
+      _reasons.add(TextEditingController());
       _nameErrors.add(null);
       _countErrors.add(null);
     });
@@ -135,6 +137,7 @@ class _StrikeScreenState extends State<StrikeScreen> {
       for (var i = 0; i < _names.length; i++) ...{
         'child_name_${i + 1}': _names[i].text.trim(),
         'child_strikes_${i + 1}': _strikes[i].text,
+        'child_reason_${i + 1}': _reasons[i].text.trim(),
       },
     };
 
@@ -216,35 +219,54 @@ class _StrikeScreenState extends State<StrikeScreen> {
               decoration: BoxDecoration(
                 border: Border.all(color: const Color(0xFFE0E0E0)),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: FormGroup(
-                      label: context.t('strike.label_child_name', {'n': i + 1}),
-                      child: JublaTextField(
-                        fieldKey: Key('strike-name-${i + 1}'),
-                        controller: _names[i],
-                        errorText: _nameErrors[i],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: FormGroup(
+                          label: context.t('strike.label_child_name', {
+                            'n': i + 1,
+                          }),
+                          child: JublaTextField(
+                            fieldKey: Key('strike-name-${i + 1}'),
+                            controller: _names[i],
+                            errorText: _nameErrors[i],
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      SizedBox(
+                        width: 110,
+                        child: FormGroup(
+                          label: context.t('strike.label_strike_count'),
+                          child: JublaTextField(
+                            fieldKey: Key('strike-count-${i + 1}'),
+                            controller: _strikes[i],
+                            keyboardType: TextInputType.number,
+                            hint: '0',
+                            errorText: _countErrors[i],
+                            inputFormatters: [
+                              FilteringTextInputFormatter.allow(
+                                RegExp('[0-3]'),
+                              ),
+                              LengthLimitingTextInputFormatter(1),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 12),
-                  SizedBox(
-                    width: 110,
-                    child: FormGroup(
-                      label: context.t('strike.label_strike_count'),
-                      child: JublaTextField(
-                        fieldKey: Key('strike-count-${i + 1}'),
-                        controller: _strikes[i],
-                        keyboardType: TextInputType.number,
-                        hint: '0',
-                        errorText: _countErrors[i],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(RegExp('[0-3]')),
-                          LengthLimitingTextInputFormatter(1),
-                        ],
-                      ),
+                  const SizedBox(height: 12),
+                  FormGroup(
+                    label: context.t('strike.label_reason'),
+                    child: JublaTextField(
+                      fieldKey: Key('strike-reason-${i + 1}'),
+                      controller: _reasons[i],
+                      hint: context.t('strike.placeholder_reason'),
+                      inputFormatters: [LengthLimitingTextInputFormatter(300)],
                     ),
                   ),
                 ],

@@ -292,11 +292,15 @@ void main() {
       await enter(tester, 'strike-leader', 'Flo');
       await enter(tester, 'strike-name-5', 'Lea');
       await enter(tester, 'strike-count-5', '2');
+      await enter(tester, 'strike-reason-5', ' hat gestört ');
       await tapSave(tester);
       await tester.pump();
       final body = env.where('/api/strikes').single.json;
       expect(body['child_name_5'], 'Lea');
       expect(body['child_strikes_5'], '2');
+      // Begründung ist optional und wird getrimmt mitgeschickt.
+      expect(body['child_reason_5'], 'hat gestört');
+      expect(body['child_reason_1'], '');
     });
 
     testWidgets('ohne Kind erscheint eine Meldung, nichts wird gesendet', (

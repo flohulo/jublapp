@@ -37,6 +37,8 @@
   "strike.label_name_placeholder": "Nome",
   "strike.label_child_name": "Nome bambino/a {n}",
   "strike.label_strike_count": "Strike",
+  "strike.label_reason": "Motivo (facoltativo)",
+  "strike.placeholder_reason": "Cosa è successo?",
   "strike.error_no_leader": "Indicare l'animatore/-trice.",
   "strike.add_child": "Aggiungi bambino/a",
   "strike.error_name_missing": "Indicare il nome.",
