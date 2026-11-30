@@ -1,17 +1,26 @@
 # Lager
 
-Auf der Seite **Lager** findest du die Padlets der Schar. Für jedes Lager gibt es ein eigenes Padlet. Du erreichst die Seite über die Karte **Lager** auf der Übersicht der JUBL(A)PP.
+Unter **Lager** findest du die Padlets der Schar. Für jedes Lager gibt es ein eigenes Padlet, eine Online-Pinnwand fürs Lager. Du findest die Funktion auf der **Übersicht**.
 
-[Lager in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/pages/lager)
+[Lager in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/lager)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Lager**. Das **X** führt zurück zur App-Übersicht.
+Die Kopfzeile zeigt den Titel **Lager**. Das **X** führt zurück zur Übersicht. Darunter stehen alle Lager, die gerade aufgeschaltet sind. Ist kein Lager aufgeschaltet, steht dort ein Hinweis.
 
-Die Seite listet alle Lager auf, die aufgeschaltet sind. Ist kein Lager aufgeschaltet, steht dort ein Hinweis.
+## Schritt für Schritt
 
-- **Im Browser:** Tippe auf ein Lager. Sein Padlet ist direkt in die Seite eingebettet, du kannst es dort wie auf padlet.com lesen und bedienen. Der Pfeil in der Kopfzeile führt zurück zur Liste. Ist nur ein Lager aufgeschaltet, öffnet sich dessen Padlet sofort.
-- **In der Android-App:** Tippe auf ein Lager. Sein Padlet öffnet sich in einer Ansicht innerhalb der App.
-- **In der Windows-App:** Tippe auf ein Lager. Sein Padlet öffnet sich im Browser deines Geräts.
+1. Öffne auf der **Übersicht** die Karte **Lager**.
+2. Tippe auf das gewünschte Lager. Wie sich das Padlet öffnet, hängt davon ab, wo du die App benutzt:
+    - **Im Browser** erscheint das Padlet direkt auf der Seite. Du kannst es dort wie auf padlet.com lesen und bedienen. Der Pfeil in der Kopfzeile führt zurück zur Liste der Lager.
+    - **In der Android-App** öffnet sich das Padlet in einer Ansicht innerhalb der App.
+    - **In der Windows-App** öffnet sich das Padlet im Browser.
 
-Mehr zur Navigation und zum Aufbau der App erfährst du unter [Aufbau und Bedienung](seitenaufbau.md).
+## Gut zu wissen
+
+- Ist nur ein Lager aufgeschaltet, öffnet sich im Browser dessen Padlet sofort.
+- Welche Lager angezeigt werden, bestimmt die Scharleitung.
+
+---
+
+[Aufbau und Bedienung](seitenaufbau.md) · [Alle Funktionen](funktionen.md)

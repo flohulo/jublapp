@@ -51,7 +51,7 @@ nav:
   - Aufbau und Bedienung: seitenaufbau.md
   - Funktionen:
       - Übersicht: funktionen.md
-      - Strike-Verwaltung: strike.md
+      - Strike: strike.md
       - Ereignis melden: ereignis.md
       - Meldung: praesident.md
       - Rapport: rapport.md

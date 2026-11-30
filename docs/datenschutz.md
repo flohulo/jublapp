@@ -121,3 +121,7 @@ Wir passen diese Erklärung an, wenn sich die App ändert. Die aktuelle Fassung 
 Stand: 20.11.2026
 
 [Zurück zur Startseite](index.md)
+
+---
+
+[Startseite](index.md) · [Alle Funktionen](funktionen.md)

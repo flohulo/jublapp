@@ -11,6 +11,20 @@
 5. Tests: Flutter in `app/test/app_flow_test.dart` (Fake-Antwort in `helpers.dart`), Backend in `backend/functions/lib/*.test.js`.
 6. Doku: Bedienung ins Anwender-Handbuch (`docs/`, `mkdocs.yml`) in einfachem Deutsch ohne Technik; bei Datenerhebung auch `docs/datenschutz.md`. Technisches und Admin-Abläufe in dieses Handbuch.
 
+## Vorlage für Seiten im Anwender-Handbuch
+
+Jede Funktionsseite in `docs/` ist gleich aufgebaut (Beispiel: `docs/rapport.md`):
+
+1. `# Name wie die Karte in der App`, dann ein bis zwei Sätze, wofür die Funktion ist, und wo man sie findet („Du findest die Funktion unter **Gruppenstunde -> …**“ bzw. „auf der **Übersicht**“).
+2. Link `[Name in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/<route>)` mit der aktuellen Route (ohne `/pages/`).
+3. `## So ist die Seite aufgebaut`: Kopfzeile (Titel, X, Häkchen o. ä.) und was darunter steht.
+4. `## Schritt für Schritt`: nummerierte Schritte; bei mehreren Aufgaben `###`-Unterabschnitte.
+5. `## Was passiert danach?`: nur, wenn etwas gespeichert oder gesendet wird.
+6. `## Gut zu wissen`: Tipps als Liste; ein Notfall-Hinweis (`!!! warning "Im Notfall"`) steht hier zuoberst.
+7. Fusszeile: `---` und `[Aufbau und Bedienung](seitenaufbau.md) · [Alle Funktionen](funktionen.md)`. Allgemeine Seiten (Erste Schritte, Aufbau, Über die App, Funktionen, Datenschutz) enden mit `[Startseite](index.md) · [Alle Funktionen](funktionen.md)`.
+
+Neue Seiten zusätzlich in `mkdocs.yml`, `docs/funktionen.md`, `docs/index.md` und `docs/erste-schritte.md` eintragen.
+
 ## Qualität vor dem Push
 
 ```bash
