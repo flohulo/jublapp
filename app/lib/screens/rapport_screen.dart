@@ -172,6 +172,7 @@ class _RapportScreenState extends State<RapportScreen> {
       ),
       body: FormColumn(
         children: [
+          FormHint(context.t('rapport.hint'), key: const Key('rapport-hint')),
           FormGroup(
             label: context.t('rapport.label_date'),
             child: JublaTextField(

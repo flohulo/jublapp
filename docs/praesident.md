@@ -6,7 +6,7 @@ Mit **Meldung** schickst du eine allgemeine Meldung, zum Beispiel wenn etwas gek
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Meldung**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** schickt die Meldung ab. Darunter stehen Datum/Zeit, dein Name mit dem Schalter **Anonym senden**, Betreff und Nachricht.
+Die Kopfzeile zeigt den Titel **Meldung**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** schickt die Meldung ab. Zuoberst steht ein kurzer Hinweis, wofür das Formular gedacht ist. Darunter stehen Datum/Zeit, dein Name mit dem Schalter **Anonym senden**, Betreff und Nachricht.
 
 ## Schritt für Schritt
 

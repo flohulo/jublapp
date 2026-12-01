@@ -380,6 +380,34 @@ void main() {
     });
   });
 
+  group('Hinweise in den Formularen', () {
+    testWidgets('Ereignis, Rapport und Meldung zeigen zuoberst, wofür sie sind', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      for (final (route, key, text) in [
+        ('/ereignis', 'ereignis-hint', 'Für Unfälle, Verletzungen'),
+        ('/rapport', 'rapport-hint', 'Nach jeder Gruppenstunde'),
+        ('/praesident', 'praesident-hint', 'kein Ereignis und kein Rapport'),
+      ]) {
+        await env.pumpApp(tester, initialLocation: route);
+        final hint = find.byKey(Key(key));
+        expect(hint, findsOneWidget, reason: route);
+        expect(
+          find.descendant(of: hint, matching: find.textContaining(text)),
+          findsOneWidget,
+          reason: route,
+        );
+        // Der Hinweis steht über dem ersten Eingabefeld.
+        expect(
+          tester.getTopLeft(hint).dy,
+          lessThan(tester.getTopLeft(find.byType(TextField).first).dy),
+          reason: route,
+        );
+      }
+    });
+  });
+
   group('Rapport', () {
     testWidgets('ist über die Gruppenstunde erreichbar', (tester) async {
       final env = TestEnv();

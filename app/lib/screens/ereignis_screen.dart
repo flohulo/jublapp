@@ -290,6 +290,7 @@ class _EreignisScreenState extends State<EreignisScreen> {
       ),
       body: FormColumn(
         children: [
+          FormHint(context.t('ereignis.hint'), key: const Key('ereignis-hint')),
           FormGroup(
             label: context.t('ereignis.label_date'),
             child: JublaTextField(

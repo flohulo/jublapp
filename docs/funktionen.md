@@ -2,6 +2,14 @@
 
 Hier siehst du alle Funktionen auf einen Blick. Tippe auf eine Anleitung, um Schritt für Schritt zu sehen, wie es geht.
 
+## Welches Formular wofür?
+
+- **Ereignis melden:** bei Unfällen, Verletzungen, Konflikten und Sachschäden.
+- **Rapport:** nach jeder Gruppenstunde, um festzuhalten, wer geleitet hat, wie viele Kinder da waren und was ihr gemacht habt.
+- **Meldung:** für alles andere, zum Beispiel ein Anliegen, eine Frage oder ein Hinweis. Auf Wunsch auch anonym.
+
+Ist in der Gruppenstunde etwas passiert, schreibst du den Rapport und meldest das Ereignis zusätzlich.
+
 ## Unter Gruppenstunde
 
 | Funktion | Wofür | Anleitung |

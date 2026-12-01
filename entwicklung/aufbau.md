@@ -77,7 +77,7 @@ Ein Tabellendokument (`GOOGLE_SHEET_ID`), Zugriff über einen Service-Account. D
 | --- | --- | --- |
 | `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version, Begründung (optional, höchstens 300 Zeichen, Formularfeld `child_reason_N`, Auslesen in `lib/strike-kids.js`) |
 | `Alarme` | `strikes.js` | Zeitstempel, Datum, Name Kind, Strikes, Grund, Leiter:in |
-| `Reporting` (`SHEET_NAME`) | `rapport.js` | Zeitstempel, Datum, Erfasst von, Hauptleitung, Gruppe, Anzahl Kinder, Programm, Dynamik (1–5), Bemerkungen, Weitere Leitende, Version |
+| `Reporting` (`SHEET_NAME`) | `rapport.js` | A timestamp, B Datum, C Melder (= Hauptleitung), D Hauptleitung, E Hilfsleitung (leer), F Anzahl Kinder, G Zusätzliche Leiter (= weitere Leitende), H Dynamik (1–5), I Bemerkungen, J appVersion, K Email (leer), L Gruppe, M Programm |
 
 Der Monatsexport liest aus `Reporting` die Spalten Datum (B), Hauptleitung (D), Kinder (F), Dynamik (H) und Bemerkungen (I) (`COL` in `monthly-export.js`); die Reihenfolge in `lib/rapport.js` muss dazu passen. Texte, die mit `=`, `+`, `-` oder `@` beginnen, bekommen ein `'` vorangestellt (keine Formeln).
 
