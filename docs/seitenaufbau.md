@@ -52,3 +52,7 @@ Mit **Später** blendest du den Hinweis aus. Unten auf der **Übersicht** steht 
 - Beschreibe Ereignisse so, dass jemand anderes aus dem Leitungsteam sie versteht.
 - Bei einem Notfall hilfst du zuerst. Aufschreiben kannst du danach.
 - Gib den PIN nicht weiter und melde dich auf fremden Geräten nach dem Gebrauch ab.
+
+---
+
+[Startseite](index.md) · [Alle Funktionen](funktionen.md)

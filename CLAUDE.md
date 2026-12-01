@@ -21,6 +21,13 @@
 - Bei Änderungen an `backend/` zusätzlich prüfen, dass die Netlify-Functions weiterhin zu den Aufrufen in `app/lib/services/` passen.
 - Keine neuen Dependencies (`app/pubspec.yaml`, `package.json`) ohne Rückfrage.
 
+## Entwickler-Handbuch verwenden
+- Das Entwickler-Handbuch in `entwicklung/` (Einstieg `entwicklung/README.md`) ist die Grundlage für jede Arbeit am Projekt. Vor einer Änderung die passende Seite lesen und deren Vorlagen, Checklisten und Regeln verwenden, statt eigene zu erfinden:
+  - `entwicklung/arbeitsablauf.md`: Checkliste „Neue Funktion“, Vorlage für Seiten im Anwender-Handbuch, CI, Deploys, Release, Stolpersteine.
+  - `entwicklung/aufbau.md`: Projektstruktur, API-Endpunkte, Datenbank und Regeln für Migrationen (neue Nummer immer höher als alle angewendeten), Google-Sheet-Spalten, Anmeldung.
+  - `entwicklung/einrichten.md`: Befehle und Umgebungsvariablen; `entwicklung/app-builds.md`: Android, Windows; `entwicklung/verwaltung.md`: Admin-Abläufe.
+- Weicht der Code vom Entwickler-Handbuch ab oder fehlt dort etwas, das Handbuch im selben PR nachführen.
+
 ## Projektspezifisch
 - Eine Codebasis für Web, Android und Windows (`app/`). Plattformspezifisches nur, wo es nicht anders geht (Cookie-Handling in `api_client.dart`, Kamera in `platform_services.dart`).
 - Das Backend (`backend/functions`, `backend/edge-functions`) läuft auf Netlify; Formulare (Ereignis, Feedback) gehen über Netlify Forms (`web-extras/forms.html`).
