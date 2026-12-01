@@ -85,22 +85,24 @@ class _DesktopShortcutsState extends State<DesktopShortcuts> {
   Widget build(BuildContext context) {
     if (!DesktopShortcuts.enabled) return widget.child;
     const sections = DesktopShortcuts.sections;
-    return Focus(
-      focusNode: _focus,
-      autofocus: true,
-      skipTraversal: true,
-      onKeyEvent: _onKey,
-      child: CallbackShortcuts(
-        bindings: {
-          for (var i = 0; i < sections.length; i++)
-            SingleActivator(DesktopShortcuts._digitKeys[i], control: true):
-                () => context.go(sections[i]),
-          const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): () {
-            if (context.canPop()) context.pop();
-          },
-          const SingleActivator(LogicalKeyboardKey.f1): () =>
-              showShortcutsDialog(context),
+    // CallbackShortcuts muss über dem Fokusknoten liegen, damit es die
+    // Tasten erhält, solange nichts anderes den Fokus hat.
+    return CallbackShortcuts(
+      bindings: {
+        for (var i = 0; i < sections.length; i++)
+          SingleActivator(DesktopShortcuts._digitKeys[i], control: true): () =>
+              context.go(sections[i]),
+        const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): () {
+          if (context.canPop()) context.pop();
         },
+        const SingleActivator(LogicalKeyboardKey.f1): () =>
+            showShortcutsDialog(context),
+      },
+      child: Focus(
+        focusNode: _focus,
+        autofocus: true,
+        skipTraversal: true,
+        onKeyEvent: _onKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
