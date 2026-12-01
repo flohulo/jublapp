@@ -1512,38 +1512,41 @@ void main() {
       tester,
     ) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      addTearDown(() => debugDefaultTargetPlatformOverride = null);
-      final env = TestEnv();
-      await env.pumpApp(
-        tester,
-        initialLocation: Routes.overview,
-        size: const Size(1280, 900),
-      );
-      await settle(tester);
+      try {
+        final env = TestEnv();
+        await env.pumpApp(
+          tester,
+          initialLocation: Routes.overview,
+          size: const Size(1280, 900),
+        );
+        await settle(tester);
 
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
-      await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await settle(tester);
-      expect(find.text('Notfall & Krise'), findsOneWidget);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await settle(tester);
+        expect(find.text('Notfall & Krise'), findsOneWidget);
 
-      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
-      await settle(tester);
-      expect(find.byKey(const Key('shortcuts-dialog')), findsOneWidget);
-      expect(find.text('Strg+2'), findsOneWidget);
-      await tester.tap(find.text('Schliessen'));
-      await settle(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+        await settle(tester);
+        expect(find.byKey(const Key('shortcuts-dialog')), findsOneWidget);
+        expect(find.text('Strg+2'), findsOneWidget);
+        await tester.tap(find.text('Schliessen'));
+        await settle(tester);
 
-      // Alt allein blendet die Menüleiste ein und wieder aus.
-      expect(find.byKey(const Key('app-menu-bar')), findsNothing);
-      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
-      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
-      await settle(tester);
-      expect(find.byKey(const Key('app-menu-bar')), findsOneWidget);
-      expect(find.text('Gehe zu'), findsOneWidget);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      await settle(tester);
-      expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+        // Alt allein blendet die Menüleiste ein und wieder aus.
+        expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await settle(tester);
+        expect(find.byKey(const Key('app-menu-bar')), findsOneWidget);
+        expect(find.text('Gehe zu'), findsOneWidget);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await settle(tester);
+        expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
     });
 
     testWidgets('Browser: keine Tastenkürzel in der Seitenleiste', (
