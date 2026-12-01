@@ -1531,6 +1531,19 @@ void main() {
       await settle(tester);
       expect(find.byKey(const Key('shortcuts-dialog')), findsOneWidget);
       expect(find.text('Strg+2'), findsOneWidget);
+      await tester.tap(find.text('Schliessen'));
+      await settle(tester);
+
+      // Alt allein blendet die Menüleiste ein und wieder aus.
+      expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await settle(tester);
+      expect(find.byKey(const Key('app-menu-bar')), findsOneWidget);
+      expect(find.text('Gehe zu'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await settle(tester);
+      expect(find.byKey(const Key('app-menu-bar')), findsNothing);
     });
 
     testWidgets('Browser: keine Tastenkürzel in der Seitenleiste', (

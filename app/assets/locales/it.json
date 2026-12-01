@@ -15,6 +15,8 @@
   "shortcuts.back": "Indietro",
   "shortcuts.key_ctrl": "Ctrl",
   "shortcuts.key_alt": "Alt",
+  "menu.goto": "Vai a",
+  "menu.help": "Aiuto",
   "login.greeting": "Ciao",
   "login.group_name": "Jubla Wald/ZH",
   "login.pin_placeholder": "• • • •",

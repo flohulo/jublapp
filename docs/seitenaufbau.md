@@ -24,6 +24,7 @@ In der Windows-App kommst du mit der Tastatur schneller ans Ziel:
 - **Strg+1** bis **Strg+4**: Übersicht, Gruppenstunde, Links und Lager.
 - **Alt+Pfeil links**: eine Seite zurück.
 - **F1**: zeigt alle Tastenkürzel.
+- **Alt** (kurz drücken): oben erscheint eine Menüleiste. Dort öffnest du Bereiche, die Webseiten der Jubla (zum Beispiel eCamp3), das Handbuch, den Datenschutz und das Feedback direkt. Mit **Esc** oder nochmals **Alt** verschwindet sie wieder.
 
 Fährst du mit der Maus über einen Eintrag in der Seitenleiste, siehst du das passende Kürzel.
 

@@ -5,10 +5,12 @@ import 'package:go_router/go_router.dart';
 
 import '../i18n/i18n.dart';
 import '../router.dart';
+import 'app_menu_bar.dart';
 
-/// Tastenkürzel der Windows-App (Navigation, Zurück, Hilfe). Im Browser
-/// fehlen sie, weil sie dort mit den Kürzeln des Browsers kollidieren würden.
-class DesktopShortcuts extends StatelessWidget {
+/// Tastenkürzel und Menüleiste der Windows-App (Navigation, Zurück, Hilfe;
+/// die Menüleiste erscheint mit der Alt-Taste). Im Browser fehlen sie, weil
+/// sie dort mit den Kürzeln des Browsers kollidieren würden.
+class DesktopShortcuts extends StatefulWidget {
   const DesktopShortcuts({super.key, required this.child});
 
   final Widget child;
@@ -39,25 +41,74 @@ class DesktopShortcuts extends StatelessWidget {
     if (!enabled || index < 0) return null;
     return '${context.t('shortcuts.key_ctrl')}+${index + 1}';
   }
+}
+
+  @override
+  State<DesktopShortcuts> createState() => _DesktopShortcutsState();
+}
+
+class _DesktopShortcutsState extends State<DesktopShortcuts> {
+  final _focus = FocusNode(debugLabel: 'desktop-shortcuts');
+  bool _menuVisible = false;
+  bool _altAlone = false;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  void _setMenu(bool visible) {
+    setState(() => _menuVisible = visible);
+    if (!visible) _focus.requestFocus();
+  }
+
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    final isAlt =
+        event.logicalKey == LogicalKeyboardKey.altLeft ||
+        event.logicalKey == LogicalKeyboardKey.altRight;
+    if (event is KeyDownEvent) {
+      _altAlone = isAlt;
+      if (event.logicalKey == LogicalKeyboardKey.escape && _menuVisible) {
+        _setMenu(false);
+        return KeyEventResult.handled;
+      }
+    } else if (event is KeyUpEvent && isAlt && _altAlone) {
+      // Alt allein gedrückt und losgelassen: Menüleiste ein- oder ausblenden.
+      _altAlone = false;
+      _setMenu(!_menuVisible);
+      return KeyEventResult.handled;
+    }
+    return KeyEventResult.ignored;
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!enabled) return child;
+    if (!DesktopShortcuts.enabled) return widget.child;
+    const sections = DesktopShortcuts.sections;
     return Focus(
+      focusNode: _focus,
       autofocus: true,
       skipTraversal: true,
+      onKeyEvent: _onKey,
       child: CallbackShortcuts(
         bindings: {
           for (var i = 0; i < sections.length; i++)
-            SingleActivator(_digitKeys[i], control: true): () =>
-                context.go(sections[i]),
+            SingleActivator(DesktopShortcuts._digitKeys[i], control: true):
+                () => context.go(sections[i]),
           const SingleActivator(LogicalKeyboardKey.arrowLeft, alt: true): () {
             if (context.canPop()) context.pop();
           },
           const SingleActivator(LogicalKeyboardKey.f1): () =>
               showShortcutsDialog(context),
         },
-        child: child,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_menuVisible) AppMenuBar(onDone: () => _setMenu(false)),
+            Expanded(child: widget.child),
+          ],
+        ),
       ),
     );
   }
