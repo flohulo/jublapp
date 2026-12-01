@@ -21,3 +21,7 @@ Hier siehst du alle Funktionen auf einen Blick. Tippe auf eine Anleitung, um Sch
 | Lager | Das Padlet für jedes Lager | [Lager](lager.md) |
 
 Wie du dich in der App zurechtfindest, steht unter [Aufbau und Bedienung](seitenaufbau.md).
+
+---
+
+[Startseite](index.md) · [Alle Funktionen](funktionen.md)

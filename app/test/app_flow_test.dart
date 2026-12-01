@@ -864,6 +864,55 @@ void main() {
       expect(find.byKey(const Key('lager-add')), findsNothing);
     });
 
+    testWidgets('Admin-Anmeldung funktioniert mit Passwort-Managern', (
+      tester,
+    ) async {
+      final calls = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.textInput,
+        (call) async {
+          calls.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.textInput,
+          null,
+        ),
+      );
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/lager');
+      await tapTitle(tester, 5);
+      // E-Mail und Passwort stecken in derselben Autofill-Gruppe.
+      for (final key in ['admin-email', 'admin-password']) {
+        expect(
+          find.ancestor(
+            of: find.byKey(Key(key)),
+            matching: find.byType(AutofillGroup),
+          ),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      final email = tester.widget<TextField>(find.byKey(const Key('admin-email')));
+      expect(email.autofillHints, contains(AutofillHints.username));
+      final password = tester.widget<TextField>(
+        find.byKey(const Key('admin-password')),
+      );
+      expect(password.autofillHints, [AutofillHints.password]);
+
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(find.byKey(const Key('admin-password')), 'geheim');
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+      // Nach der Anmeldung bietet der Passwort-Manager das Speichern an.
+      expect(calls, contains('TextInput.finishAutofillContext'));
+    });
+
     testWidgets('Admin schaltet Lager auf, legt an und löscht', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester, initialLocation: '/lager');

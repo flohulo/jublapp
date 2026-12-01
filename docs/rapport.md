@@ -1,16 +1,14 @@
 # Rapport
 
-Mit dem Rapport hältst du nach jeder Gruppenstunde fest, wer geleitet hat, wie viele Kinder da waren, was ihr gemacht habt und wie die Stimmung in der Gruppe war. Du findest die Funktion unter **Gruppenstunde -> Rapport**.
+Mit dem **Rapport** hältst du nach jeder Gruppenstunde fest, wer geleitet hat, wie viele Kinder da waren, was ihr gemacht habt und wie die Stimmung in der Gruppe war. Du findest die Funktion unter **Gruppenstunde -> Rapport**.
 
 [Rapport in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/rapport)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Rapport**. Das **X** führt zurück zur Gruppenstunde; das **Häkchen** speichert den Rapport. Darunter stehen die Eingabefelder.
+Die Kopfzeile zeigt den Titel **Rapport**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** speichert den Rapport. Darunter stehen die Eingabefelder.
 
-Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und Bedienung](seitenaufbau.md).
-
-## Rapport erfassen
+## Schritt für Schritt
 
 1. Prüfe das vorausgefüllte **Datum**. Tippe darauf, um ein anderes Datum zu wählen.
 2. Trage die **Gruppe** ein, zum Beispiel den Gruppennamen.
@@ -22,10 +20,17 @@ Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und 
 8. Unter **Bemerkungen** kannst du Besonderes festhalten, zum Beispiel fehlendes Material oder Hinweise für das nächste Mal. Dieses Feld ist freiwillig.
 9. Tippe auf das **Häkchen** in der Kopfzeile.
 
-Fehlt eine Pflichtangabe, markiert die App das Feld und sendet nichts ab.
+Fehlt eine Angabe, zeigt dir die App, was fehlt, und speichert nichts.
 
-## Was passiert nach dem Speichern?
+## Was passiert danach?
 
-Der Rapport wird gespeichert und per E-Mail an die Scharleitung geschickt. Zusätzlich erscheint er in der Monatsübersicht, die die Scharleitung jeden Monat bekommt. Nach dem Speichern siehst du eine Bestätigung.
+Der Rapport wird gespeichert und per E-Mail an die Scharleitung geschickt. Zusätzlich erscheint er in der Monatsübersicht, die die Scharleitung jeden Monat bekommt. Danach siehst du eine Bestätigung.
 
-[Zur Übersicht aller Funktionen](funktionen.md)
+## Gut zu wissen
+
+- Schreibe den Rapport am besten gleich nach der Gruppenstunde, solange du alles noch weisst.
+- Namen von Kindern gehören nicht in den Rapport.
+
+---
+
+[Aufbau und Bedienung](seitenaufbau.md) · [Alle Funktionen](funktionen.md)

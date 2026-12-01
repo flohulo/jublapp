@@ -1,41 +1,40 @@
 # Ereignis melden
 
-Mit dem Formular **Ereignis melden** kannst du Unfälle, medizinische Vorfälle, Konflikte und Sachschäden dokumentieren. Du findest es unter **Gruppenstunde -> Ereignis melden**.
+Mit **Ereignis melden** hältst du Unfälle, medizinische Vorfälle, Konflikte und Sachschäden fest. Du findest die Funktion unter **Gruppenstunde -> Ereignis melden**.
 
-[Ereignisformular in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/pages/ereignis)
+[Ereignis melden in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/ereignis)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile enthält den Seitentitel, ein **X** zum Zurückkehren zur Gruppenstunde und ein **Häkchen** zum Absenden. Im Formular darunter folgen die Angaben zur meldenden Person und zum Ereignis. Weiter unten stehen die Felder für Beschreibung, Massnahmen, weiteres Vorgehen und optionale Fotos.
+Die Kopfzeile zeigt den Titel **Ereignis melden**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** schickt die Meldung ab. Darunter stehen die Angaben zu dir und zum Ereignis, danach Beschreibung, Massnahmen, weiteres Vorgehen und Fotos.
 
-Mehr zur Navigation und zum Aufbau der App erfährst du unter [Aufbau und Bedienung](seitenaufbau.md).
+## Schritt für Schritt
 
-## Meldung Schritt für Schritt erfassen
-
-1. Kontrolliere **Datum/Zeit** und passe den Zeitpunkt bei Bedarf an.
-2. Fülle die Angaben zur meldenden Person aus: **Name** und **Funktion**.
+1. Prüfe **Datum/Zeit** und passe den Zeitpunkt bei Bedarf an.
+2. Trage deinen **Namen** und deine **Funktion** ein.
 3. Wähle eine **Kategorie** (Unfall / Medizinisch, Sachschaden, Konflikt / Besonderes Vorkommnis oder Sonstiges) und einen **Schweregrad** (Gering, Mittel oder Hoch).
 4. Nenne die **Art des Ereignisses** als Stichwort und trage den **Ort** ein.
 5. Ergänze bei Bedarf die betroffenen Personen oder das betroffene Material.
-6. Beschreibe unter **Was ist passiert?** den Hergang möglichst konkret und in zeitlicher Reihenfolge.
-7. Halte unter **Ergriffene Sofortmassnahmen** fest, was bereits unternommen wurde. Ergänze bei Bedarf das **weitere Vorgehen**.
-8. Tippe auf das **Häkchen** in der Kopfzeile, um die Meldung abzusenden.
+6. Beschreibe unter **Was ist passiert?** den Ablauf möglichst genau und der Reihe nach.
+7. Halte unter **Ergriffene Sofortmassnahmen** fest, was schon unternommen wurde. Ergänze bei Bedarf das **weitere Vorgehen**.
+8. Füge bei Bedarf Fotos hinzu: mit **Foto(s) hinzufügen** aus deinen Bildern oder auf dem Handy mit **Foto aufnehmen** direkt mit der Kamera. Bis zu 10 Fotos sind möglich.
+9. Tippe auf das **Häkchen** in der Kopfzeile.
 
-Die Felder für Name, Funktion, Kategorie, Stichwort, Schweregrad, Ort und Hergang sind erforderlich. Betroffene, Massnahmen und weiteres Vorgehen können bei Bedarf ergänzt werden.
+Name, Funktion, Kategorie, Stichwort, Schweregrad, Ort und Ablauf musst du ausfüllen. Fehlt etwas, zeigt dir die App, was fehlt, und schickt nichts ab.
 
-## Fotos hinzufügen
+## Was passiert danach?
 
-Fotos sind optional. Tippe auf **Foto(s) hinzufügen**, um ein Bild oder mehrere Bilder auf deinem Gerät auszuwählen. Die App zeigt nach der Verarbeitung eine Vorschau an. Warte, bis die Bildverarbeitung abgeschlossen ist, bevor du die Meldung absendest.
+Die Meldung wird übermittelt. Danach siehst du eine Bestätigung. Erscheint ein Fehler, prüfe deine Internetverbindung und versuche es nochmals.
 
-Füge nur Bilder hinzu, die für das Verständnis oder die Dokumentation des Ereignisses relevant sind.
+## Gut zu wissen
 
 !!! warning "Im Notfall"
-    Bei einem Notfall haben die unmittelbare Hilfe und die internen Notfallabläufe Vorrang. Das Formular ersetzt keine Notfallmassnahmen.
+    Bei einem Notfall hilfst du zuerst und hältst dich an die Notfallabläufe der Schar. Aufschreiben kannst du danach.
 
-## Sachlich und nachvollziehbar berichten
+- Beschreibe, was du gesehen hast, nicht was du vermutest.
+- Halte Sofortmassnahmen und weitere Schritte getrennt fest.
+- Füge nur Fotos hinzu, die für die Meldung nötig sind.
 
-- Beschreibe Beobachtungen und Fakten, nicht Vermutungen.
-- Halte Sofortmassnahmen und noch nötige Schritte getrennt fest.
-- Nach erfolgreichem Absenden zeigt die App eine Bestätigung an. Bei einem Fehler erscheint eine Meldung; kontrolliere in diesem Fall deine Verbindung und versuche es erneut.
+---
 
-[Zur Übersicht aller Funktionen](funktionen.md)
+[Aufbau und Bedienung](seitenaufbau.md) · [Alle Funktionen](funktionen.md)

@@ -52,3 +52,7 @@ Gibt es eine neue Version, zeigt dir die App einen Hinweis. Mehr dazu unter [Auf
 - [Meldung](praesident.md): Eine allgemeine Meldung schicken.
 - [Einkaufsliste](einkauf.md): Gemeinsam festhalten, was eingekauft werden muss.
 - [Links](links.md): Notfallnummern, Webseiten und Kontakte finden.
+
+---
+
+[Startseite](index.md) · [Alle Funktionen](funktionen.md)

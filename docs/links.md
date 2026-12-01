@@ -1,40 +1,42 @@
-# Links, Notfallnummern und Kontakte
+# Links
 
-Im Bereich **Links** findest du wichtige Anlaufstellen für den Jubla-Alltag. Du erreichst die Seite über die Übersicht der JUBL(A)PP.
+Unter **Links** findest du Notfallnummern, wichtige Jubla-Webseiten und Kontakte. Hier kannst du auch Feedback zur App schicken. Du findest die Funktion auf der **Übersicht**.
 
-[Links in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/pages/links)
+[Links in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/links)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Links**. Das **X** führt zurück zur App-Übersicht. Darunter sind die Inhalte in drei Bereiche gegliedert: **Notfall & Krise**, **Websites & Tools** und **Kontakt & Support**.
+Die Kopfzeile zeigt den Titel **Links**. Das **X** führt zurück zur Übersicht. Darunter folgen drei Bereiche:
 
-Der Bereich **Notfall & Krise** lässt sich auf- und zuklappen. Die anderen Bereiche zeigen ihre Einträge direkt an. Jede Kachel oder Zeile ist antippbar und führt zur zugehörigen Aktion oder Webseite.
+- **Notfall & Krise:** die Krisentelefone der Jubla Zürich und der Jubla Schweiz. Diesen Bereich klappst du mit einem Tipp auf und zu.
+- **Websites & Tools:** Jubla Wald/ZH, Jubla Kanton Zürich, Jubla Schweiz und eCamp3.
+- **Kontakt & Support:** Handbuch, Datenschutz, E-Mail an die Schar und Feedback.
 
-## Notfall & Krise
+## Schritt für Schritt
 
-Hier findest du die Krisentelefone der Jubla Zürich und der Jubla Schweiz. Beim Antippen einer Telefonnummer fragt die App zuerst nach, ob du anrufen möchtest. Bestätige den Dialog, um den Anruf zu starten, oder brich ihn ab.
+### Notfallnummer anrufen
+
+1. Tippe auf **Notfall & Krise**, um den Bereich aufzuklappen.
+2. Tippe auf die gewünschte Nummer.
+3. Bestätige die Frage, ob du anrufen willst. Mit **Abbrechen** passiert nichts.
+
+### Webseite öffnen
+
+Tippe auf einen Eintrag unter **Websites & Tools**. In der Android-App öffnet sich die Seite direkt in der App: Mit dem Zurück-Pfeil gehst du in der Seite zurück, mit dem **X** oben links bist du wieder in der JUBL(A)PP. Im Browser und in der Windows-App öffnet sich die Seite im Browser.
+
+### Kontakt und Feedback
+
+- **Handbuch** öffnet diese Anleitung, **Datenschutz** die [Datenschutzerklärung](datenschutz.md). Beide kannst du nur lesen, wenn du angemeldet bist. Wählst du sie auf der Anmeldeseite, öffnen sie sich direkt nach der Anmeldung.
+- **Schar E-Mail** öffnet eine E-Mail an die Schar.
+- **Feedback** öffnet das Formular für Fehler und Ideen.
+
+## Gut zu wissen
 
 !!! warning "Im Notfall"
-    Die Linksammlung ist eine zusätzliche Hilfe. Folge bei einem Notfall immer den geltenden Notfall- und Krisenabläufen deiner Schar.
+    Die Nummern hier sind eine zusätzliche Hilfe. Halte dich bei einem Notfall immer an die Notfall- und Krisenabläufe deiner Schar.
 
-## Websites & Tools
+- Klappt ein Anruf nicht, weil auf dem Gerät keine Telefon-App da ist, kopiert die App die Nummer, damit du sie selbst wählen kannst.
 
-Dieser Bereich bietet direkte Links zu:
+---
 
-- Jubla Wald/ZH
-- Jubla Kanton Zürich
-- Jubla Schweiz
-- eCamp3
-
-Webseiten öffnen sich in der Android-App direkt in einer Seite innerhalb der App. Mit dem Zurück-Pfeil gehst du in der Seite zurück, mit dem X oben links schliesst du sie und bist wieder in der JUBL(A)PP. In der Windows-App öffnen sie sich im Browser.
-
-## Kontakt & Support
-
-- **Handbuch** öffnet diese Dokumentation.
-- **Datenschutz** öffnet die [Datenschutzerklärung](datenschutz.md). Handbuch und Datenschutzerklärung sind nur nach der Anmeldung mit dem PIN lesbar. Wählst du auf der Anmeldeseite **Handbuch** oder **Datenschutz**, öffnet die App die Seite direkt nach der Anmeldung.
-- **Schar E-Mail** startet eine E-Mail an die hinterlegte Kontaktadresse der Schar.
-- **Feedback** öffnet das Formular für Rückmeldungen und Fehlermeldungen.
-
-Falls die E-Mail-Adresse nicht eingerichtet ist, wird dies in der App angezeigt.
-
-[Zur Übersicht aller Funktionen](funktionen.md)
+[Aufbau und Bedienung](seitenaufbau.md) · [Alle Funktionen](funktionen.md)

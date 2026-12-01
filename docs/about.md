@@ -11,3 +11,7 @@ Fehler, Ideen oder Verbesserungen für App und Handbuch schickst du in der App u
 ## Deine Daten
 
 Welche Angaben die App speichert, wer sie sieht und welche Dienste dabei mithelfen, steht in der [Datenschutzerklärung](datenschutz.md).
+
+---
+
+[Startseite](index.md) · [Alle Funktionen](funktionen.md)

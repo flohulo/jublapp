@@ -1,33 +1,34 @@
-# Strike-Verwaltung
+# Strike
 
-Mit der Strike-Verwaltung dokumentierst du Strikes für Kinder. Du findest die Funktion unter **Gruppenstunde -> Strike**.
+Mit **Strike** hältst du fest, welche Kinder in der Gruppenstunde Strikes bekommen haben. Du findest die Funktion unter **Gruppenstunde -> Strike**.
 
-[Strike-Verwaltung in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/pages/strike)
+[Strike in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/strike)
 
 ## So ist die Seite aufgebaut
 
-Oben siehst du die Kopfzeile mit dem Seitentitel. Das **X** führt zurück zur Gruppenstunde; das **Häkchen** übermittelt das Formular. Darunter befinden sich die Eingabefelder: zuerst Datum und Leitung, danach die Eingabeblöcke für die Kinder und die Schaltfläche **Kind hinzufügen**.
+Die Kopfzeile zeigt den Titel **Strike-Verwaltung**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** speichert die Angaben. Darunter stehen Datum und Leiter:in, danach je ein Block pro Kind und der Knopf **Kind hinzufügen**.
 
-Weitere Informationen zum allgemeinen Seitenaufbau findest du unter [Aufbau und Bedienung](seitenaufbau.md).
-
-## Strike erfassen
+## Schritt für Schritt
 
 1. Prüfe das vorausgefüllte **Datum**. Du kannst es bei Bedarf anpassen.
-2. Trage bei **Leiter:in** deinen Namen ein. Ohne diese Angabe lässt sich das Formular nicht absenden.
-3. Trage im Block eines Kindes den **Namen** und die **Strikes** (0 bis 3) ein. Unter **Begründung** kannst du kurz festhalten, was passiert ist. Das ist freiwillig. Brauchst du mehr als vier Blöcke, tippe auf **+ Kind hinzufügen**. Pro Formular sind bis zu 20 Kinder möglich.
-4. Lass die Blöcke für nicht benötigte Kinder leer. Mindestens ein Kind muss ausgefüllt sein.
-5. Tippe auf das **Häkchen** in der Kopfzeile, um die Angaben zu speichern.
+2. Trage bei **Leiter:in** deinen Namen ein.
+3. Trage im Block eines Kindes den **Namen** und die **Strikes** (0 bis 3) ein.
+4. Unter **Begründung** kannst du kurz festhalten, was passiert ist. Das ist freiwillig.
+5. Brauchst du mehr als vier Blöcke, tippe auf **+ Kind hinzufügen**. Pro Formular sind bis zu 20 Kinder möglich. Leere Blöcke lässt du einfach leer.
+6. Tippe auf das **Häkchen** in der Kopfzeile.
 
-Unvollständige Angaben markiert die App direkt am Feld: Fehlt zu einer Strike-Anzahl der Name oder zu einem Namen die Anzahl, wird das Formular nicht abgesendet.
+Fehlt dein Name, kein Kind oder bei einem Kind der Name oder die Anzahl, zeigt dir die App, was fehlt, und speichert nichts.
 
-## Was passiert nach dem Speichern?
+## Was passiert danach?
 
-Die App zeigt eine Rückmeldung an. Wird durch den Eintrag ein Alarm ausgelöst, zeigt die Rückmeldung die betroffenen Kinder an. Bei einem erfolgreichen Eintrag wird anschliessend die Bestätigungsseite geöffnet.
+Die Strikes werden gespeichert. Hat ein Kind 3 Strikes oder fällt ein Kind wiederholt auf, bekommt die Scharleitung automatisch eine E-Mail, und die App nennt dir die betroffenen Kinder. Danach siehst du eine Bestätigung.
 
-## Sorgfältig dokumentieren
+## Gut zu wissen
 
 - Halte dich an die Regeln und Abmachungen der Schar.
-- Erfasse nur die tatsächlich zutreffende Anzahl Strikes.
-- Bei technischen Problemen prüfe zuerst die Internetverbindung. Wenn der Fehler weiterhin besteht, wende dich an die Scharleitung.
+- Erfasse nur die Strikes, die ein Kind wirklich bekommen hat.
+- Schreibe in die Begründung nur, was für die Strikes nötig ist.
 
-[Zur Übersicht aller Funktionen](funktionen.md)
+---
+
+[Aufbau und Bedienung](seitenaufbau.md) · [Alle Funktionen](funktionen.md)
