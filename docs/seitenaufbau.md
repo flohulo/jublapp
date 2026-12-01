@@ -17,6 +17,16 @@ In der Kopfzeile steht, wo du gerade bist. Je nach Seite findest du dort ausserd
 - **Häkchen**: Formular abschicken.
 - **Abmelden-Symbol** (nur auf der Übersicht): Du wirst abgemeldet. Vorher fragt die App nach, ob du das wirklich willst.
 
+## Tastenkürzel in der Windows-App
+
+In der Windows-App kommst du mit der Tastatur schneller ans Ziel:
+
+- **Strg+1** bis **Strg+4**: Übersicht, Gruppenstunde, Links und Lager.
+- **Alt+Pfeil links**: eine Seite zurück.
+- **F1**: zeigt alle Tastenkürzel.
+
+Fährst du mit der Maus über einen Eintrag in der Seitenleiste, siehst du das passende Kürzel.
+
 ## Formulare ausfüllen
 
 - Fehlt eine Angabe, zeigt dir die App, was noch fehlt, und schickt nichts ab. Freiwillige Felder kannst du leer lassen.

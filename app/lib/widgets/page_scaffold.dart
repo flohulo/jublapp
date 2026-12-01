@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../services/auth_service.dart';
 import '../theme.dart';
+import 'desktop_shortcuts.dart';
 import 'desktop_sidebar.dart';
 import 'lang_switcher.dart';
 
@@ -107,20 +108,22 @@ class PageScaffold extends StatelessWidget {
           Scaffold(
             backgroundColor: AppColors.bgOuter,
             body: wide
-                ? Row(
-                    children: [
-                      const DesktopSidebar(),
-                      Expanded(
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(
-                              maxWidth: AppTheme.desktopContentWidth,
+                ? DesktopShortcuts(
+                    child: Row(
+                      children: [
+                        const DesktopSidebar(),
+                        Expanded(
+                          child: Center(
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(
+                                maxWidth: AppTheme.desktopContentWidth,
+                              ),
+                              child: page,
                             ),
-                            child: page,
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   )
                 : Center(
                     child: ConstrainedBox(

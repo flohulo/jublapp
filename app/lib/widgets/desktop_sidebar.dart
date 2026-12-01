@@ -8,6 +8,7 @@ import '../router.dart';
 import '../services/auth_service.dart';
 import '../theme.dart';
 import 'lang_switcher.dart';
+import 'desktop_shortcuts.dart';
 import 'logout_dialog.dart';
 
 /// Seitenleiste der Computer-Ansicht: Navigation zu den Hauptbereichen,
@@ -44,6 +45,7 @@ class DesktopSidebar extends StatelessWidget {
                 label: context.t('uebersicht.title'),
                 selected: path == Routes.overview,
                 onTap: () => context.go(Routes.overview),
+                tooltip: DesktopShortcuts.hintFor(context, Routes.overview),
               ),
               _NavItem(
                 icon: const FaIcon(FontAwesomeIcons.peopleGroup),
@@ -59,20 +61,31 @@ class DesktopSidebar extends StatelessWidget {
                   Routes.rapport,
                 ].contains(path),
                 onTap: () => context.go(Routes.groupHour),
+                tooltip: DesktopShortcuts.hintFor(context, Routes.groupHour),
               ),
               _NavItem(
                 icon: const FaIcon(FontAwesomeIcons.link),
                 label: context.t('links.title'),
                 selected: path == Routes.links || path == Routes.feedback,
                 onTap: () => context.go(Routes.links),
+                tooltip: DesktopShortcuts.hintFor(context, Routes.links),
               ),
               _NavItem(
                 icon: const FaIcon(FontAwesomeIcons.campground),
                 label: context.t('lager.title'),
                 selected: path == Routes.lager,
                 onTap: () => context.go(Routes.lager),
+                tooltip: DesktopShortcuts.hintFor(context, Routes.lager),
               ),
               const Spacer(),
+              if (DesktopShortcuts.enabled)
+                _NavItem(
+                  icon: const FaIcon(FontAwesomeIcons.keyboard),
+                  label: context.t('shortcuts.title'),
+                  selected: false,
+                  tooltip: 'F1',
+                  onTap: () => showShortcutsDialog(context),
+                ),
               const Padding(
                 padding: EdgeInsets.symmetric(vertical: 12),
                 child: LangSwitcher(),
@@ -104,16 +117,18 @@ class _NavItem extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.tooltip,
   });
 
   final Widget icon;
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final String? tooltip;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
+    final item = Semantics(
       button: true,
       selected: selected,
       child: Padding(
@@ -159,5 +174,13 @@ class _NavItem extends StatelessWidget {
         ),
       ),
     );
+    final hint = tooltip;
+    return hint == null
+        ? item
+        : Tooltip(
+            message: hint,
+            waitDuration: const Duration(milliseconds: 600),
+            child: item,
+          );
   }
 }

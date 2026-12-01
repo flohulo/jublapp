@@ -42,6 +42,10 @@ flutter build windows --release
 
 Die `AppId` im Skript nicht ändern: Sie sorgt dafür, dass neue Versionen die alte Installation ersetzen. Die früheren GitHub-Secrets `WINDOWS_CERT_BASE64` und `WINDOWS_CERT_PASSWORD` werden nicht mehr gebraucht. Soll die Warnung verschwinden, muss der Installer mit einem Zertifikat einer öffentlichen Zertifizierungsstelle oder mit Azure Trusted Signing signiert werden.
 
+## Tastenkürzel der Windows-App
+
+`app/lib/widgets/desktop_shortcuts.dart` hängt Tastenkürzel an die Computer-Ansicht (`PageScaffold`): Strg+1 bis Strg+4 (Bereiche der Seitenleiste), Alt+Pfeil links (zurück), F1 (Übersicht). Sie sind nur aktiv, wenn `!kIsWeb` und die Plattform Windows ist, damit sie im Browser nicht mit den Browser-Kürzeln kollidieren. Neue Kürzel dort in `DesktopShortcuts`, im `ShortcutsDialog` und (Texte) unter `shortcuts.*` in allen vier Sprachdateien ergänzen.
+
 ## Links aus QR-Codes
 
 Die Schubladen-Codes (`/einkauf?vorlage=<id>`) öffnen auf allen Geräten die Web-App im Browser. Das Herunterladen des QR-Bilds läuft über `lib/services/file_saver*.dart` (Web: Download per Link mit `download`-Attribut über `dart:js_interop`, Windows: Ordner Downloads über `dart:io`, sonst nicht unterstützt). App-Links in die native Android-App (Intent-Filter und `assetlinks.json`) sind nicht eingerichtet.
