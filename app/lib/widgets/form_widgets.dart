@@ -174,6 +174,48 @@ class JublaDropdown<T> extends StatelessWidget {
   }
 }
 
+/// Kurzer Hinweis zuoberst in einem Formular, z. B. wofür es gedacht ist.
+class FormHint extends StatelessWidget {
+  const FormHint(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: const BoxDecoration(
+        color: Colors.white,
+        border: Border(left: BorderSide(color: AppColors.primary, width: 4)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: FaIcon(
+              FontAwesomeIcons.circleInfo,
+              size: 16,
+              color: AppColors.primary,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.textDark,
+                height: 1.35,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Statuszeile unter dem Formular (Speichern…, Fehler, Erfolg).
 class StatusMessage extends StatelessWidget {
   const StatusMessage(

@@ -6,7 +6,7 @@ Mit dem **Rapport** hältst du nach jeder Gruppenstunde fest, wer geleitet hat, 
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Rapport**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** speichert den Rapport. Darunter stehen die Eingabefelder.
+Die Kopfzeile zeigt den Titel **Rapport**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** speichert den Rapport. Zuoberst steht ein kurzer Hinweis, wofür der Rapport gedacht ist. Darunter stehen die Eingabefelder.
 
 ## Schritt für Schritt
 

@@ -42,9 +42,21 @@ test("buildRow und buildMail enthalten alle Angaben", () => {
   const r = validateRapport({ ...good, bemerkungen: "Regen" }).value;
   const row = buildRow(r, new Date("2026-03-07T18:30:00Z"));
   assert.deepEqual(row, [
-    "2026-03-07 18:30:00", "2026-03-07", "Anna", "Anna", "Wölfe", 12,
-    "Geländespiel im Wald", 2, "Regen", "Ben, Chiara", "0.15.0",
+    "2026-03-07 18:30:00", "2026-03-07", "Anna", "Anna", "", 12,
+    "Ben, Chiara", 2, "Regen", "0.15.0", "",
+    "Wölfe", "Geländespiel im Wald",
   ]);
+  // Spalten wie die Überschriften im Blatt "Reporting".
+  const SHEET = {
+    melder: 2, hilfsleitung: 4, zusaetzlicheLeiter: 6, appVersion: 9, email: 10, gruppe: 11, programm: 12,
+  };
+  assert.equal(row[SHEET.melder], "Anna");
+  assert.equal(row[SHEET.hilfsleitung], "");
+  assert.equal(row[SHEET.zusaetzlicheLeiter], "Ben, Chiara");
+  assert.equal(row[SHEET.appVersion], "0.15.0");
+  assert.equal(row[SHEET.email], "");
+  assert.equal(row[SHEET.gruppe], "Wölfe");
+  assert.equal(row[SHEET.programm], "Geländespiel im Wald");
   // Spalten, die der monatliche Export liest (COL in monthly-export.js).
   const COL = { DATUM: 1, HL: 3, KINDER: 5, DYNAMIK: 7, BEMERKUNGEN: 8 };
   assert.equal(row[COL.DATUM], "2026-03-07");

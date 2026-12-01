@@ -52,16 +52,28 @@ function validateRapport(input) {
   return { value: { datum, gruppe, hauptleitung, leitende, anzahlKinder: anzahl, dynamik, programm, bemerkungen, version } };
 }
 
-// Spalten im Blatt "Reporting". Datum, Hauptleitung, Kinder, Dynamik und
-// Bemerkungen liest der monatliche Export (COL in ../monthly-export.js) an
-// genau diesen Stellen; die übrigen Spalten nutzt nur der Rapport.
-// [0]Zeitstempel [1]Datum [2]Erfasst von [3]Hauptleitung [4]Gruppe
-// [5]Anzahl Kinder [6]Programm [7]Dynamik [8]Bemerkungen [9]Weitere Leitende [10]Version
+// Spalten im Blatt "Reporting" (Überschriften im Blatt in Klammern). Datum,
+// Hauptleitung, Kinder, Dynamik und Bemerkungen liest der monatliche Export
+// (COL in ../monthly-export.js) an genau diesen Stellen.
+// [0] A (timestamp)          Zeitstempel
+// [1] B (Datum)              Datum
+// [2] C (Melder)             Hauptleitung (erfasst den Rapport)
+// [3] D (Hauptleitung)       Hauptleitung
+// [4] E (Hilfsleitung)       leer, das Formular fragt sie nicht ab
+// [5] F (Anzahl Kinder)      Anzahl Kinder
+// [6] G (Zusätzliche Leiter) weitere Leitende
+// [7] H (Dynamik)            Dynamik 1-5
+// [8] I (Bemerkungen)        Bemerkungen
+// [9] J (appVersion)         App-Version
+// [10] K (Email)             leer
+// [11] L (Gruppe)            Gruppe
+// [12] M (Programm)          Programm
 function buildRow(r, now = new Date()) {
   const ts = now.toISOString().replace("T", " ").split(".")[0];
   return [
-    ts, r.datum, r.hauptleitung, r.hauptleitung, r.gruppe,
-    r.anzahlKinder, r.programm, r.dynamik, r.bemerkungen, r.leitende, r.version,
+    ts, r.datum, r.hauptleitung, r.hauptleitung, "",
+    r.anzahlKinder, r.leitende, r.dynamik, r.bemerkungen, r.version, "",
+    r.gruppe, r.programm,
   ];
 }
 
