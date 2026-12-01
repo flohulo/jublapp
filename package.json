@@ -15,9 +15,9 @@
     "@netlify/functions": "6.1.2",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",
-    "nodemailer": "10.6.1"
+    "nodemailer": "10.6.2"
   },
   "devDependencies": {
-    "netlify-cli": "27.20.1"
+    "netlify-cli": "27.22.0"
   }
 }
