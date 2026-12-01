@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:http/http.dart' as http;
+
 import 'api_client.dart';
+import 'lager_service.dart';
 
 /// Eine eingetragene Person bei einem Termin.
 class PlanungEintrag {
@@ -44,17 +47,20 @@ class PlanungTermin {
 }
 
 /// Leiterplanung (backend/functions/planung.mjs): Termine ab heute, ein- und
-/// austragen.
+/// austragen. Termine anlegen und löschen verlangt die Admin-Anmeldung
+/// (Netlify Identity), die [LagerService] hält; ohne sie wirft die Methode
+/// [AdminExpiredException].
 class PlanungService {
-  PlanungService(this._api);
+  PlanungService(this._api, this._admin);
 
   static const String path = '/api/planung';
 
   final ApiClient _api;
+  final LagerService _admin;
 
   Future<List<PlanungTermin>> load() async {
     final response = await _api.get(path);
-    final data = _ensureOk(response.statusCode, response.bodyBytes);
+    final data = _ensureOk(response);
     return [
       for (final t in data['termine'] as List<dynamic>)
         PlanungTermin.fromJson(t as Map<String, dynamic>),
@@ -66,13 +72,16 @@ class PlanungService {
     required String datum,
     required String titel,
     required int benoetigt,
-  }) => _send('POST', path, {
-    'datum': datum,
-    'titel': titel,
-    'benoetigt': benoetigt,
-  });
+  }) async => _ensureOk(
+    await _admin.adminRequest(
+      'POST',
+      path,
+      body: {'datum': datum, 'titel': titel, 'benoetigt': benoetigt},
+    ),
+  );
 
-  Future<void> removeTermin(int id) => _send('DELETE', '$path?id=$id');
+  Future<void> removeTermin(int id) async =>
+      _ensureOk(await _admin.adminRequest('DELETE', '$path?id=$id'));
 
   Future<void> eintragen(int terminId, String name) =>
       _send('POST', '$path?termin=$terminId', {'name': name});
@@ -90,14 +99,15 @@ class PlanungService {
       _api.onUnauthorized?.call();
       throw UnauthorizedException(response.statusCode);
     }
-    _ensureOk(response.statusCode, response.bodyBytes);
+    _ensureOk(response);
   }
 
   /// Fehlercode des Servers (z. B. `duplicate`) steht in [ApiException.message].
-  Map<String, dynamic> _ensureOk(int status, List<int> bytes) {
+  Map<String, dynamic> _ensureOk(http.Response response) {
+    final status = response.statusCode;
     Map<String, dynamic>? data;
     try {
-      final decoded = jsonDecode(utf8.decode(bytes));
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is Map<String, dynamic>) data = decoded;
     } catch (_) {}
     if (status >= 200 && status < 300 && data != null) return data;

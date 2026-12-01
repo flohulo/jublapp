@@ -1397,11 +1397,42 @@ void main() {
       expect(find.text('Dieser Name ist schon eingetragen.'), findsOneWidget);
     });
 
-    testWidgets('Gruppenstunde anlegen und löschen', (tester) async {
+    Future<void> openAdmin(WidgetTester tester) async {
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byKey(const Key('page-title')));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(find.byKey(const Key('admin-password')), 'geheim');
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Leitende sehen kein Anlegen und Löschen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.byKey(const Key('planung-add-termin')), findsNothing);
+      expect(find.byKey(const Key('planung-delete-1')), findsNothing);
+    });
+
+    testWidgets('Verwaltung ohne Admin-Anmeldung geht zurück', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung/verwalten');
+      expect(find.byKey(const Key('planung-add-termin')), findsNothing);
+      expect(find.byKey(const Key('planung-eintragen-1')), findsOneWidget);
+    });
+
+    testWidgets('Admin legt Gruppenstunde an und löscht sie', (tester) async {
       final env = TestEnv(termine: []);
       await env.pumpApp(tester, initialLocation: '/leiterplanung');
       expect(find.byKey(const Key('planung-empty')), findsOneWidget);
-      await tester.tap(find.byTooltip('Gruppenstunde hinzufügen'));
+      await openAdmin(tester);
+      expect(find.byKey(const Key('planung-admin-empty')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('planung-add-termin')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('planung-termin-ok')));
       await tester.pumpAndSettle();
@@ -1422,15 +1453,33 @@ void main() {
       final post = env.where('/api/planung').singleWhere(
         (r) => r.method == 'POST',
       );
+      expect(post.headers['Authorization'], 'Bearer jwt-admin');
       expect(post.json['titel'], 'Biber');
       expect(post.json['benoetigt'], 3);
       expect(post.json['datum'], matches(RegExp(r'^\d{2}\.\d{2}\.\d{4}$')));
-      expect(find.text('Biber'), findsOneWidget);
+      expect(find.byKey(const Key('planung-admin-row-10')), findsOneWidget);
 
       await tapKey(tester, 'planung-delete-10');
-      await tester.tap(find.byKey(const Key('planung-confirm')));
+      await tester.tap(find.byKey(const Key('planung-admin-confirm')));
       await tester.pumpAndSettle();
       expect(env.termine, isEmpty);
+    });
+
+    testWidgets('Admin entfernt eine Eintragung', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await openAdmin(tester);
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('planung-admin-person-11')),
+          matching: find.byTooltip('Entfernen'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planung-admin-confirm')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('planung-admin-person-11')), findsNothing);
+      expect(find.byKey(const Key('planung-admin-person-12')), findsOneWidget);
     });
 
     testWidgets('Ladefehler lässt sich erneut versuchen', (tester) async {

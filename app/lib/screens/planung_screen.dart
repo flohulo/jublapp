@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -7,14 +6,22 @@ import 'package:provider/provider.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/api_client.dart';
+import '../services/lager_service.dart';
 import '../services/planung_service.dart';
 import '../theme.dart';
+import '../widgets/admin_login_dialog.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
 
+/// Wochentag und Datum, z. B. `Sa 05.12.2026`. Nimmt [I18n] direkt, weil es
+/// auch in Event-Handlern (ausserhalb von build) gebraucht wird.
+String planungDateLabel(I18n i18n, DateTime d) =>
+    '${i18n.t('wetter.days_short_${d.weekday % 7}')} ${formatDate(d)}';
+
 /// Leiterplanung: kommende Gruppenstunden mit den eingetragenen Leitenden.
-/// Man sieht, wo noch jemand fehlt, trägt sich ein oder aus und legt neue
-/// Termine an (Plus in der Kopfzeile).
+/// Man sieht, wo noch jemand fehlt und trägt sich ein oder aus. Termine
+/// anlegen und löschen nur Admins: fünfmal schnell auf den Titel tippen
+/// öffnet die Admin-Anmeldung und danach die Verwaltung.
 class PlanungScreen extends StatefulWidget {
   const PlanungScreen({super.key});
 
@@ -84,10 +91,24 @@ class _PlanungScreenState extends State<PlanungScreen> {
     }
   }
 
-  /// Wochentag und Datum, z. B. `Sa 05.12.2026`. Nimmt [I18n] direkt, weil
-  /// es auch in Event-Handlern (ausserhalb von build) gebraucht wird.
-  static String _dateLabel(I18n i18n, DateTime d) =>
-      '${i18n.t('wetter.days_short_${d.weekday % 7}')} ${formatDate(d)}';
+  static const int _tapsNeeded = 5;
+  static const Duration _tapWindow = Duration(seconds: 2);
+  int _titleTaps = 0;
+  DateTime _lastTap = DateTime.fromMillisecondsSinceEpoch(0);
+
+  Future<void> _onTitleTap() async {
+    final now = DateTime.now();
+    _titleTaps = now.difference(_lastTap) > _tapWindow ? 1 : _titleTaps + 1;
+    _lastTap = now;
+    if (_titleTaps < _tapsNeeded) return;
+    _titleTaps = 0;
+    if (!context.read<LagerService>().isAdmin) {
+      final ok = await showAdminLoginDialog(context);
+      if (ok != true || !mounted) return;
+    }
+    await context.push(Routes.planungAdmin);
+    if (mounted) await _load();
+  }
 
   Future<void> _eintragen(PlanungTermin t) async {
     final name = await showDialog<String>(
@@ -128,36 +149,10 @@ class _PlanungScreenState extends State<PlanungScreen> {
       i18n.t('planung.remove_person_title'),
       i18n.t('planung.remove_person_text', {
         'name': e.name,
-        'termin': '${_dateLabel(i18n, t.datum)}, ${t.titel}',
+        'termin': '${planungDateLabel(i18n, t.datum)}, ${t.titel}',
       }),
     );
     if (ok) await _change((s) => s.austragen(e.id));
-  }
-
-  Future<void> _deleteTermin(PlanungTermin t) async {
-    final i18n = context.read<I18n>();
-    final ok = await _confirm(
-      i18n.t('planung.delete_title'),
-      i18n.t('planung.delete_text', {
-        'termin': '${_dateLabel(i18n, t.datum)}, ${t.titel}',
-      }),
-    );
-    if (ok) await _change((s) => s.removeTermin(t.id));
-  }
-
-  Future<void> _addTermin() async {
-    final result = await showDialog<_NeuerTermin>(
-      context: context,
-      builder: (_) => const _TerminDialog(),
-    );
-    if (result == null) return;
-    await _change(
-      (s) => s.addTermin(
-        datum: formatDate(result.datum),
-        titel: result.titel,
-        benoetigt: result.benoetigt,
-      ),
-    );
   }
 
   @override
@@ -166,12 +161,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
       title: context.t('planung.title'),
       leadingTooltip: context.t('common.close'),
       onLeading: () => context.go(Routes.groupHour),
-      action: HeaderAction(
-        key: const Key('planung-add-termin'),
-        icon: FontAwesomeIcons.plus,
-        tooltip: context.t('planung.add_termin'),
-        onPressed: _busy || _termine == null ? null : _addTermin,
-      ),
+      onTitleTap: _onTitleTap,
       padBody: true,
       body: _buildBody(context),
     );
@@ -249,7 +239,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      _dateLabel(context.watch<I18n>(), t.datum),
+                      planungDateLabel(context.watch<I18n>(), t.datum),
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
@@ -258,12 +248,6 @@ class _PlanungScreenState extends State<PlanungScreen> {
                     Text(t.titel),
                   ],
                 ),
-              ),
-              IconButton(
-                key: Key('planung-delete-${t.id}'),
-                tooltip: context.t('planung.delete_title'),
-                icon: const FaIcon(FontAwesomeIcons.trashCan, size: 16),
-                onPressed: _busy ? null : () => _deleteTermin(t),
               ),
             ],
           ),
@@ -356,138 +340,6 @@ class _NameDialogState extends State<_NameDialog> {
           key: const Key('planung-name-ok'),
           onPressed: _ok,
           child: Text(context.t('planung.sign_up')),
-        ),
-      ],
-    );
-  }
-}
-
-class _NeuerTermin {
-  const _NeuerTermin(this.datum, this.titel, this.benoetigt);
-  final DateTime datum;
-  final String titel;
-  final int benoetigt;
-}
-
-class _TerminDialog extends StatefulWidget {
-  const _TerminDialog();
-
-  @override
-  State<_TerminDialog> createState() => _TerminDialogState();
-}
-
-class _TerminDialogState extends State<_TerminDialog> {
-  DateTime? _datum;
-  final _date = TextEditingController();
-  final _titel = TextEditingController();
-  final _needed = TextEditingController(text: '2');
-  String? _dateError;
-  String? _titelError;
-  String? _neededError;
-
-  @override
-  void dispose() {
-    _date.dispose();
-    _titel.dispose();
-    _needed.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _datum ?? today,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 730)),
-    );
-    if (picked == null) return;
-    setState(() {
-      _datum = picked;
-      _date.text = formatDate(picked);
-      _dateError = null;
-    });
-  }
-
-  void _ok() {
-    final i18n = context.read<I18n>();
-    final needed = int.tryParse(_needed.text);
-    setState(() {
-      _dateError = _datum == null ? i18n.t('planung.error_date') : null;
-      _titelError = _titel.text.trim().isEmpty
-          ? i18n.t('planung.error_title')
-          : null;
-      _neededError = needed == null || needed < 1 || needed > 20
-          ? i18n.t('planung.error_needed')
-          : null;
-    });
-    if (_dateError != null || _titelError != null || _neededError != null) {
-      return;
-    }
-    Navigator.pop(context, _NeuerTermin(_datum!, _titel.text.trim(), needed!));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(context.t('planung.add_termin')),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FormGroup(
-              label: context.t('planung.label_date'),
-              child: JublaTextField(
-                fieldKey: const Key('planung-termin-date'),
-                controller: _date,
-                readOnly: true,
-                onTap: _pickDate,
-                errorText: _dateError,
-                suffixIcon: IconButton(
-                  icon: const FaIcon(FontAwesomeIcons.calendarDays, size: 18),
-                  onPressed: _pickDate,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            FormGroup(
-              label: context.t('planung.label_title'),
-              child: JublaTextField(
-                fieldKey: const Key('planung-termin-title'),
-                controller: _titel,
-                hint: context.t('planung.placeholder_title'),
-                errorText: _titelError,
-                inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              ),
-            ),
-            const SizedBox(height: 16),
-            FormGroup(
-              label: context.t('planung.label_needed'),
-              child: JublaTextField(
-                fieldKey: const Key('planung-termin-needed'),
-                controller: _needed,
-                keyboardType: TextInputType.number,
-                errorText: _neededError,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(context.t('common.cancel')),
-        ),
-        TextButton(
-          key: const Key('planung-termin-ok'),
-          onPressed: _ok,
-          child: Text(context.t('common.save')),
         ),
       ],
     );

@@ -1,8 +1,10 @@
 // Leiterplanung als Netlify Function im neuen Format (default export), weil
 // nur dieses die Datenbankverbindung (NETLIFY_DB_URL) bekommt. Logik in
 // lib/planung-handler.js und lib/planung-store.js. @netlify/database muss
-// statisch importiert werden (siehe lager.mjs).
+// statisch importiert werden (siehe lager.mjs). Termine anlegen und löschen
+// verlangt zusätzlich die Netlify-Identity-Anmeldung (Admin).
 import { getDatabase } from "@netlify/database";
+import { identityUser } from "./lib/lager-function.mjs";
 import planungHandler from "./lib/planung-handler.js";
 import planungStore from "./lib/planung-store.js";
 import session from "./lib/session.js";
@@ -18,4 +20,8 @@ function isAuthed(cookieHeader) {
   return session.verifySessionToken(match ? match[1] : null);
 }
 
-export default planungHandler.createHandler(defaultStore, isAuthed);
+async function isAdmin(req) {
+  return (await identityUser(req)) !== null;
+}
+
+export default planungHandler.createHandler(defaultStore, isAuthed, isAdmin);

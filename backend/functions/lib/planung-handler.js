@@ -1,13 +1,14 @@
 "use strict";
 
 // Logik der Leiterplanung (Funktion: ../planung.mjs). Jeder mit PIN
-// angemeldete Nutzer darf Termine anlegen und löschen und sich (oder andere)
-// ein- und austragen.
+// angemeldete Nutzer darf Termine lesen und sich (oder andere) ein- und
+// austragen. Termine anlegen und löschen darf nur ein Admin (zusätzlich
+// Netlify-Identity-Anmeldung wie bei den Lagern), sonst 403 admin_required.
 //
 // GET                          -> { ok, termine: [{ id, datum, titel, benoetigt, leitende: [{ id, name }] }] }
 //                                 (ab heute, Zeitzone Europe/Zurich)
-// POST {datum, titel, benoetigt} -> { ok }              Termin anlegen
-// DELETE ?id=1                 -> { ok }              Termin löschen (samt Einträgen)
+// POST {datum, titel, benoetigt} -> { ok }              Termin anlegen (Admin)
+// DELETE ?id=1                 -> { ok }              Termin löschen samt Einträgen (Admin)
 // POST ?termin=1 {name}        -> { ok }              eintragen
 // DELETE ?eintrag=5            -> { ok }              austragen
 const { corsHeaders } = require("./cors");
@@ -27,10 +28,17 @@ function todayZurich(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(now);
 }
 
-function createHandler(getStore, isAuthed, today = todayZurich) {
+/**
+ * @param getStore  liefert den Store (Tests setzen einen eigenen ein)
+ * @param isAuthed  (cookieHeader) => boolean, PIN-Login
+ * @param isAdmin   async (req) => boolean, Netlify-Identity-Anmeldung
+ * @param today     heutiges Datum (Tests)
+ */
+function createHandler(getStore, isAuthed, isAdmin, today = todayZurich) {
   return async (req) => {
     const headers = corsHeaders({
       "Content-Type": "application/json",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
     });
     const respond = (status, body) => new Response(JSON.stringify(body), { status, headers });
@@ -65,6 +73,7 @@ function createHandler(getStore, isAuthed, today = todayZurich) {
         return respond(200, { ok: true });
       }
       if (req.method === "POST") {
+        if (!(await isAdmin(req))) return fail(403, "admin_required");
         const checked = validateTermin(body);
         if (checked.error) return fail(400, checked.error);
         if (checked.value.datum < today()) return fail(400, "date_in_past");
@@ -77,6 +86,7 @@ function createHandler(getStore, isAuthed, today = todayZurich) {
         return (await store.removeEintrag(id)) ? respond(200, { ok: true }) : fail(404, "not_found");
       }
       if (req.method === "DELETE") {
+        if (!(await isAdmin(req))) return fail(403, "admin_required");
         const id = parseId(query.id);
         if (id === null) return fail(400, "invalid_id");
         return (await store.removeTermin(id)) ? respond(200, { ok: true }) : fail(404, "not_found");

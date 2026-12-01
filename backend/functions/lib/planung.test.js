@@ -50,7 +50,8 @@ const req = (method, path = "", body) =>
     headers: { cookie: "auth=ok" },
     body: body === undefined ? undefined : JSON.stringify(body),
   });
-const handler = (store) => createHandler(() => store, (c) => c.includes("auth=ok"), () => "2026-03-01");
+const handler = (store, admin = true) =>
+  createHandler(() => store, (c) => c.includes("auth=ok"), async () => admin, () => "2026-03-01");
 
 test("ohne Login 401", async () => {
   assert.equal((await createHandler(() => fakeStore(), () => false)(req("GET"))).status, 401);
@@ -72,6 +73,19 @@ test("Termin anlegen und löschen", async () => {
   assert.equal((await handler(store)(req("DELETE", "?id=1"))).status, 200);
   assert.equal((await handler(store)(req("DELETE", "?id=9"))).status, 404);
   assert.equal((await handler(store)(req("DELETE"))).status, 400);
+});
+
+test("Termin anlegen und löschen nur als Admin", async () => {
+  const store = fakeStore();
+  const post = await handler(store, false)(req("POST", "", { datum: "7.3.2026", titel: "Wölfe" }));
+  assert.equal(post.status, 403);
+  assert.equal((await post.json()).error, "admin_required");
+  assert.equal((await handler(store, false)(req("DELETE", "?id=1"))).status, 403);
+  assert.deepEqual(store.calls, []);
+  // Lesen, ein- und austragen bleiben ohne Admin möglich.
+  assert.equal((await handler(store, false)(req("GET"))).status, 200);
+  assert.equal((await handler(store, false)(req("POST", "?termin=1", { name: "Anna" }))).status, 200);
+  assert.equal((await handler(store, false)(req("DELETE", "?eintrag=5"))).status, 200);
 });
 
 test("ein- und austragen", async () => {

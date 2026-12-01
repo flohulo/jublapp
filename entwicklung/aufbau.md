@@ -21,7 +21,7 @@ Eine Codebasis für Web, Android und Windows (`app/`). Plattformspezifisches nur
 
 | Pfad | Inhalt |
 | --- | --- |
-| `app/lib/screens/` | Screens (Login, Übersicht, Gruppenstunde, Strike, Ereignis, Meldung, Rapport, Leiterplanung, Einkaufsliste und Schubladen-Codes, Wetter, Links, Lager und Lager-Verwaltung, Feedback) |
+| `app/lib/screens/` | Screens (Login, Übersicht, Gruppenstunde, Strike, Ereignis, Meldung, Rapport, Leiterplanung und Leiterplanung-Verwaltung, Einkaufsliste und Schubladen-Codes, Wetter, Links, Lager und Lager-Verwaltung, Feedback) |
 | `app/lib/services/` | `api_client.dart` (HTTP, Cookie), `forms_service.dart` (Netlify Forms), `lager_service.dart` (inkl. Admin-Anmeldung), `einkauf_service.dart`, `vorlage_service.dart`, Wetter, Update, Fehlerberichte |
 | `app/lib/router.dart` | Routen (`Routes`), Weiterleitung und Login-Pflicht |
 | `app/lib/widgets/` | Gemeinsame Bausteine: `PageScaffold`, Formularfelder, Seitenleiste, Sprachwahl, Admin-Dialog |
@@ -51,7 +51,7 @@ Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.net
 | `/api/einkauf` | `einkauf.mjs` | GET, POST, PUT `?id=`, DELETE `?id=` | PIN | DB `einkauf` |
 | `/api/einkauf-vorlage` | `einkauf-vorlage.mjs` | GET `?id=`; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `einkauf_vorlage` |
 | `/api/schublade` | `schublade.mjs` | GET `?id=` (Artikel, Menge, mengeFrei), POST `?id=` `{menge?}` (auf die Liste) | ohne Sitzung erreichbar; die Function verlangt PIN-Login, ausser der Code hat `ohne_login` | DB `einkauf_vorlage`, `einkauf` |
-| `/api/planung` | `planung.mjs` | GET (ab heute, Zeitzone Europe/Zurich), POST Termin, DELETE `?id=`, POST `?termin=` (eintragen), DELETE `?eintrag=` (austragen) | PIN | DB `planung_termin`, `planung_eintrag` |
+| `/api/planung` | `planung.mjs` | GET (ab heute, Zeitzone Europe/Zurich), POST `?termin=` (eintragen), DELETE `?eintrag=` (austragen); POST Termin und DELETE `?id=` nur Admin (sonst 403 `admin_required`) | PIN, Termine anlegen/löschen zusätzlich Admin | DB `planung_termin`, `planung_eintrag` |
 | kein HTTP-Endpunkt | `monthly-export.js` | zeitgesteuert, am 1. jedes Monats um 00:00 UTC | intern | liest Sheets, schickt PDF per Mail |
 
 Fehlercodes kommen als `{"ok": false, "error": "<code>"}`; bei Datenbankfehlern zusätzlich ein kurzer `code` (Postgres-Code oder Fehlername) ohne Meldungstext.

@@ -41,6 +41,7 @@ Future<void> main() async {
   final navigatorKey = GlobalKey<NavigatorState>();
   final api = ApiClient(baseUrl: AppConfig.baseUrl);
   final auth = AuthService(api, prefs, reporter);
+  final lager = LagerService(api);
 
   runApp(
     MultiProvider(
@@ -51,9 +52,9 @@ Future<void> main() async {
         reporter: reporter,
         forms: FormsService(api),
         config: ConfigService(api),
-        lager: LagerService(api),
+        lager: lager,
         einkauf: EinkaufService(api),
-        planung: PlanungService(api),
+        planung: PlanungService(api, lager),
         weather: WeatherService(),
         update: UpdateService(prefs: prefs),
         opener: DefaultUrlOpener(navigatorKey: navigatorKey),

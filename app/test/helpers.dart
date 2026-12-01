@@ -384,11 +384,7 @@ class TestEnv {
         );
       case 'POST':
         if (!(data['padletUrl'] as String).startsWith('https://padlet.com/')) {
-          return http.Response(
-            '{"error":"invalid_url"}',
-            400,
-            headers: json,
-          );
+          return http.Response('{"error":"invalid_url"}', 400, headers: json);
         }
         lager.add({'id': lager.length + 10, ...data});
       case 'PUT':
@@ -523,7 +519,8 @@ class TestEnv {
           headers: json,
         );
       case 'POST':
-        final nextId = einkauf.fold<int>(
+        final nextId =
+            einkauf.fold<int>(
               0,
               (m, a) => (a['id'] as int) > m ? a['id'] as int : m,
             ) +
@@ -563,9 +560,7 @@ class TestEnv {
           headers: json,
         );
       case 'POST' when q.containsKey('termin'):
-        final t = termine.firstWhere(
-          (t) => t['id'] == int.parse(q['termin']!),
-        );
+        final t = termine.firstWhere((t) => t['id'] == int.parse(q['termin']!));
         final name = data['name'] as String;
         if (people(t).any((e) => e['name'] == name)) {
           return http.Response(
@@ -578,6 +573,15 @@ class TestEnv {
           ...people(t),
           {'id': 100 + people(t).length, 'name': name},
         ];
+      case 'POST' || 'DELETE'
+          when !q.containsKey('termin') &&
+              !q.containsKey('eintrag') &&
+              request.headers['Authorization'] != 'Bearer jwt-admin':
+        return http.Response(
+          '{"ok":false,"error":"admin_required"}',
+          403,
+          headers: json,
+        );
       case 'POST':
         final d = (data['datum'] as String).split('.');
         termine.add({
@@ -618,10 +622,9 @@ class TestEnv {
     i18n = I18n.fromMaps(
       {
         for (final l in I18n.supported)
-          l:
-              (jsonDecode(File('assets/locales/$l.json').readAsStringSync())
-                      as Map<String, dynamic>)
-                  .map((k, v) => MapEntry(k, v as String)),
+          l: (jsonDecode(
+            File('assets/locales/$l.json').readAsStringSync(),
+          ) as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String)),
       },
       lang: I18n.detectLanguage(stored: prefs.getString('lang')),
       prefs: prefs,
@@ -635,6 +638,7 @@ class TestEnv {
     );
     final reporter = ErrorReporter(client: client, enabled: false);
     auth = AuthService(api, prefs, reporter);
+    final lager = LagerService(api);
 
     // Frischer Baum pro Aufruf (sonst bleibt der State/Router des vorigen erhalten).
     await tester.pumpWidget(const SizedBox());
@@ -648,9 +652,9 @@ class TestEnv {
           reporter: reporter,
           forms: FormsService(api),
           config: ConfigService(api),
-          lager: LagerService(api),
+          lager: lager,
           einkauf: EinkaufService(api),
-          planung: PlanungService(api),
+          planung: PlanungService(api, lager),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,
