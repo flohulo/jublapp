@@ -41,7 +41,6 @@ class DesktopShortcuts extends StatefulWidget {
     if (!enabled || index < 0) return null;
     return '${context.t('shortcuts.key_ctrl')}+${index + 1}';
   }
-}
 
   @override
   State<DesktopShortcuts> createState() => _DesktopShortcutsState();
