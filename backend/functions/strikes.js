@@ -4,7 +4,7 @@ const { corsHeaders } = require("./lib/cors");
 const { getAccessToken } = require("./lib/google-auth");
 const { appendRow, getAllRows } = require("./lib/sheets-api");
 const { sendMail } = require("./lib/mailer");
-const { parseKids } = require("./lib/strike-kids");
+const { parseKids, parseKidList } = require("./lib/strike-kids");
 
 const STRIKES_SHEET = "Strikes";
 const ALARMS_SHEET = "Alarme";
@@ -173,11 +173,10 @@ exports.handler = async (event) => {
   body.datum = body.datum || body.datetime || "";
   body.leiterName =
     body.leiterName || body.melder || body.leiter || "Unbekannt";
-  body.kids = Array.isArray(body.kids) ? body.kids : [];
-
-  if (body.kids.length === 0) {
-    body.kids = parseKids(body, MAX_KIDS);
-  }
+  body.kids =
+    Array.isArray(body.kids) && body.kids.length > 0
+      ? parseKidList(body.kids, MAX_KIDS)
+      : parseKids(body, MAX_KIDS);
 
   const { action } = body;
 

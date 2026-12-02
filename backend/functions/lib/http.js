@@ -2,16 +2,19 @@
 
 const https = require("https");
 
-function httpPost(url, body, headers) {
+// Ohne Zeitlimit würde ein hängender Google-Aufruf die Function bis zum
+// Netlify-Limit blockieren (z. B. beim Speichern von Strikes oder Rapporten).
+const TIMEOUT_MS = 20000;
+
+function httpRequest(url, options, body) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
-    const bodyBuf = Buffer.from(body);
     const req = https.request(
       {
         hostname: u.hostname,
         path: u.pathname + u.search,
-        method: "POST",
-        headers: { ...headers, "Content-Length": bodyBuf.length },
+        timeout: TIMEOUT_MS,
+        ...options,
       },
       (res) => {
         let data = "";
@@ -19,26 +22,24 @@ function httpPost(url, body, headers) {
         res.on("end", () => resolve(data));
       },
     );
+    req.on("timeout", () => req.destroy(new Error("Zeitüberschreitung bei " + u.hostname)));
     req.on("error", reject);
-    req.write(bodyBuf);
+    if (body) req.write(body);
     req.end();
   });
 }
 
+function httpPost(url, body, headers) {
+  const bodyBuf = Buffer.from(body);
+  return httpRequest(
+    url,
+    { method: "POST", headers: { ...headers, "Content-Length": bodyBuf.length } },
+    bodyBuf,
+  );
+}
+
 function httpGet(url, headers) {
-  return new Promise((resolve, reject) => {
-    const u = new URL(url);
-    https
-      .get(
-        { hostname: u.hostname, path: u.pathname + u.search, headers },
-        (res) => {
-          let data = "";
-          res.on("data", (c) => (data += c));
-          res.on("end", () => resolve(data));
-        },
-      )
-      .on("error", reject);
-  });
+  return httpRequest(url, { method: "GET", headers });
 }
 
 module.exports = { httpGet, httpPost };
