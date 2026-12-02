@@ -59,6 +59,23 @@ void main() {
       expect(service.available, isNull);
     });
 
+    test('checkNow meldet neu, aktuell und Fehler', () async {
+      final neu = _service(_release('jubla-reporting-v1.3.0'));
+      expect(await neu.checkNow(), UpdateCheckResult.available);
+      expect(neu.available?.version, '1.3.0');
+
+      final aktuell = _service(_release('jubla-reporting-v1.2.3'));
+      expect(await aktuell.checkNow(), UpdateCheckResult.upToDate);
+      expect(aktuell.available, isNull);
+
+      final fehler = _service(_release('x', status: 403));
+      expect(await fehler.checkNow(), UpdateCheckResult.failed);
+      final offline = _service(
+        MockClient((_) async => throw http.ClientException('offline')),
+      );
+      expect(await offline.checkNow(), UpdateCheckResult.failed);
+    });
+
     test('Fehler und unlesbare Antworten bleiben stumm', () async {
       for (final client in [
         _release('x', status: 403),

@@ -6,6 +6,7 @@ import '../config.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/platform_services.dart';
+import '../services/update_service.dart';
 import 'desktop_shortcuts.dart';
 
 /// Menüleiste der Windows-App. Erscheint oben, wenn man die Alt-Taste drückt,
@@ -50,6 +51,30 @@ class _AppMenuBarState extends State<AppMenuBar> {
     widget.onDone();
     final opened = await opener.open(Uri.parse(url), sameTab: sameTab);
     if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
+  }
+
+  Future<void> _checkVersion() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final service = context.read<UpdateService>();
+    final i18n = context.read<I18n>();
+    widget.onDone();
+    final result = await service.checkNow();
+    final version = service.available?.version ?? service.currentVersion;
+    final text = switch (result) {
+      UpdateCheckResult.available => i18n.t('update.available', {
+        'version': version,
+      }),
+      UpdateCheckResult.upToDate => i18n.t('update.up_to_date', {
+        'version': service.currentVersion,
+      }),
+      UpdateCheckResult.failed => i18n.t('update.check_failed'),
+    };
+    messenger.showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  void _about() {
+    widget.onDone();
+    showDialog<void>(context: context, builder: (_) => const _AboutDialog());
   }
 
   MenuItemButton _item(String label, VoidCallback onPressed, [String? hint]) {
@@ -128,6 +153,8 @@ class _AppMenuBarState extends State<AppMenuBar> {
                 widget.onDone();
                 showShortcutsDialog(context);
               }, 'F1'),
+              _item(context.t('menu.check_update'), _checkVersion),
+              _item(context.t('menu.about'), _about),
             ],
             child: Text(context.t('menu.help')),
           ),
@@ -140,4 +167,42 @@ class _AppMenuBarState extends State<AppMenuBar> {
   static const _zhUrl = 'https://jublazueri.ch';
   static const _chUrl = 'https://www.jubla.ch';
   static const _ecampUrl = 'https://app.ecamp3.ch/';
+}
+
+/// "Über die JUBL(A)PP": Version, Build und Link zu den Neuerungen.
+class _AboutDialog extends StatelessWidget {
+  const _AboutDialog();
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      key: const Key('about-dialog'),
+      title: Text(context.t('menu.about')),
+      content: Text(
+        context.t('uebersicht.version', {
+          'version': AppConfig.version,
+          'build': AppConfig.buildNumber,
+        }),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () async {
+            final messenger = ScaffoldMessenger.of(context);
+            final failed = context.t('common.open_failed');
+            final opened = await context.read<UrlOpener>().open(
+              Uri.parse(AppConfig.changelogUrl),
+            );
+            if (!opened) {
+              messenger.showSnackBar(SnackBar(content: Text(failed)));
+            }
+          },
+          child: Text(context.t('menu.changelog')),
+        ),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(context.t('common.close')),
+        ),
+      ],
+    );
+  }
 }

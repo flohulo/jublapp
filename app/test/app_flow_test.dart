@@ -1541,6 +1541,27 @@ void main() {
         await settle(tester);
         expect(find.byKey(const Key('app-menu-bar')), findsOneWidget);
         expect(find.text('Gehe zu'), findsOneWidget);
+        // Die Seitenleiste hat keinen Tastenkürzel-Eintrag mehr; das Alt-Menü
+        // bietet Version prüfen und Über.
+        expect(find.text('Tastenkürzel'), findsNothing);
+        await tester.tap(find.text('Hilfe'));
+        await settle(tester);
+        await tester.tap(find.text('Version prüfen'));
+        await settle(tester);
+        expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await settle(tester);
+        await tester.tap(find.text('Hilfe'));
+        await settle(tester);
+        await tester.tap(find.text('Über die JUBL(A)PP'));
+        await settle(tester);
+        expect(find.byKey(const Key('about-dialog')), findsOneWidget);
+        await tester.tap(find.text('Schliessen'));
+        await settle(tester);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await settle(tester);
         await tester.sendKeyEvent(LogicalKeyboardKey.escape);
         await settle(tester);
         expect(find.byKey(const Key('app-menu-bar')), findsNothing);
