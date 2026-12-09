@@ -5,14 +5,22 @@ import 'package:http/http.dart' as http;
 import 'api_client.dart';
 import 'lager_service.dart';
 
-/// Eine eingetragene Person bei einem Termin.
-class PlanungEintrag {
-  const PlanungEintrag({required this.id, required this.name});
+/// Ein Semester mit eigenem Google Sheet.
+class PlanungSemester {
+  const PlanungSemester({required this.id, required this.name});
+
+  factory PlanungSemester.fromJson(Map<String, dynamic> json) =>
+      PlanungSemester(
+        id: (json['id'] as num).toInt(),
+        name: json['name'] as String,
+      );
+
   final int id;
   final String name;
 }
 
-/// Ein Gruppenstunden-Termin mit den eingetragenen Leitenden.
+/// Ein Gruppenstunden-Termin (eine Zeile im Sheet) mit den eingetragenen
+/// Leitenden. [id] ist die Zeilennummer im Sheet.
 class PlanungTermin {
   const PlanungTermin({
     required this.id,
@@ -29,10 +37,7 @@ class PlanungTermin {
     benoetigt: (json['benoetigt'] as num).toInt(),
     leitende: [
       for (final e in json['leitende'] as List<dynamic>)
-        PlanungEintrag(
-          id: ((e as Map<String, dynamic>)['id'] as num).toInt(),
-          name: e['name'] as String,
-        ),
+        (e as Map<String, dynamic>)['name'] as String,
     ],
   );
 
@@ -40,16 +45,32 @@ class PlanungTermin {
   final DateTime datum;
   final String titel;
   final int benoetigt;
-  final List<PlanungEintrag> leitende;
+  final List<String> leitende;
 
   int get fehlend =>
       benoetigt > leitende.length ? benoetigt - leitende.length : 0;
 }
 
-/// Leiterplanung (backend/functions/planung.mjs): Termine ab heute, ein- und
-/// austragen. Termine anlegen und löschen verlangt die Admin-Anmeldung
-/// (Netlify Identity), die [LagerService] hält; ohne sie wirft die Methode
-/// [AdminExpiredException].
+/// Antwort der Leiterplanung: alle Semester, das angezeigte und dessen Termine.
+class PlanungDaten {
+  const PlanungDaten({
+    required this.semester,
+    required this.aktiv,
+    required this.termine,
+  });
+
+  final List<PlanungSemester> semester;
+
+  /// ID des angezeigten Semesters, `null` ohne Semester.
+  final int? aktiv;
+  final List<PlanungTermin> termine;
+}
+
+/// Leiterplanung (backend/functions/planung.mjs): Die Gruppenstunden stehen je
+/// Semester in einem Google Sheet. Hier werden sie gelesen und Leitende ein-
+/// und ausgetragen. Semester hinzufügen und entfernen verlangt die
+/// Admin-Anmeldung (Netlify Identity), die [LagerService] hält; ohne sie wirft
+/// die Methode [AdminExpiredException].
 class PlanungService {
   PlanungService(this._api, this._admin);
 
@@ -58,36 +79,53 @@ class PlanungService {
   final ApiClient _api;
   final LagerService _admin;
 
-  Future<List<PlanungTermin>> load() async {
-    final response = await _api.get(path);
+  /// Termine ab heute; ohne [semester] das neuste Semester.
+  Future<PlanungDaten> load({int? semester}) async {
+    final response = await _api.get(
+      semester == null ? path : '$path?semester=$semester',
+    );
     final data = _ensureOk(response);
-    return [
-      for (final t in data['termine'] as List<dynamic>)
-        PlanungTermin.fromJson(t as Map<String, dynamic>),
-    ];
+    return PlanungDaten(
+      semester: _semester(data),
+      aktiv: (data['aktiv'] as num?)?.toInt(),
+      termine: [
+        for (final t in data['termine'] as List<dynamic>)
+          PlanungTermin.fromJson(t as Map<String, dynamic>),
+      ],
+    );
   }
 
-  /// [datum] als `TT.MM.JJJJ`.
-  Future<void> addTermin({
-    required String datum,
-    required String titel,
-    required int benoetigt,
+  /// Nur die Semester (ohne das Sheet zu lesen) und das Konto, für das jedes
+  /// Sheet zum Bearbeiten freizugeben ist. Für die Verwaltung.
+  Future<({List<PlanungSemester> semester, String konto})>
+  loadSemester() async {
+    final data = _ensureOk(await _api.get('$path?nur_semester=1'));
+    return (semester: _semester(data), konto: (data['konto'] as String?) ?? '');
+  }
+
+  List<PlanungSemester> _semester(Map<String, dynamic> data) => [
+    for (final s in data['semester'] as List<dynamic>)
+      PlanungSemester.fromJson(s as Map<String, dynamic>),
+  ];
+
+  /// [link] ist der Link zum Google Sheet.
+  Future<void> addSemester({
+    required String name,
+    required String link,
   }) async => _ensureOk(
-    await _admin.adminRequest(
-      'POST',
-      path,
-      body: {'datum': datum, 'titel': titel, 'benoetigt': benoetigt},
-    ),
+    await _admin.adminRequest('POST', path, body: {'name': name, 'link': link}),
   );
 
-  Future<void> removeTermin(int id) async =>
-      _ensureOk(await _admin.adminRequest('DELETE', '$path?id=$id'));
+  Future<void> removeSemester(int id) async =>
+      _ensureOk(await _admin.adminRequest('DELETE', '$path?semester=$id'));
 
-  Future<void> eintragen(int terminId, String name) =>
-      _send('POST', '$path?termin=$terminId', {'name': name});
+  Future<void> eintragen(int semester, int terminId, String name) =>
+      _send('POST', '$path?semester=$semester&zeile=$terminId', {'name': name});
 
-  Future<void> austragen(int eintragId) =>
-      _send('DELETE', '$path?eintrag=$eintragId');
+  Future<void> austragen(int semester, int terminId, String name) => _send(
+    'DELETE',
+    '$path?semester=$semester&zeile=$terminId&name=${Uri.encodeQueryComponent(name)}',
+  );
 
   Future<void> _send(
     String method,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -13,10 +12,9 @@ import '../theme.dart';
 import '../widgets/admin_login_dialog.dart';
 import '../widgets/form_widgets.dart';
 import '../widgets/page_scaffold.dart';
-import 'planung_screen.dart';
 
-/// Leiterplanung verwalten (nur mit Admin-Anmeldung): Gruppenstunden anlegen
-/// und löschen, einzelne Eintragungen entfernen.
+/// Leiterplanung verwalten (nur mit Admin-Anmeldung): je Semester den Link zum
+/// Google Sheet mit den Gruppenstunden festlegen oder entfernen.
 class PlanungAdminScreen extends StatefulWidget {
   const PlanungAdminScreen({super.key});
 
@@ -25,7 +23,8 @@ class PlanungAdminScreen extends StatefulWidget {
 }
 
 class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
-  List<PlanungTermin>? _termine;
+  List<PlanungSemester>? _semester;
+  String _konto = '';
   bool _failed = false;
   String? _errorCode;
 
@@ -51,8 +50,9 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
   }
 
   void _toast(String key) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(context.i18n.t(key))));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.i18n.t(key))));
   }
 
   /// Führt eine Admin-Aktion aus; bei abgelaufener Anmeldung erscheint die
@@ -74,7 +74,9 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
         if (!mounted) return false;
         _errorCode = e.detail;
         _toast(switch (e.message) {
-          'date_in_past' => 'planung.error_past',
+          'invalid_link' => 'planung.error_link',
+          'invalid_name' => 'planung.error_name',
+          'sheet_unreachable' => 'planung.error_sheet',
           'not_found' => 'planung.error_gone',
           _ => 'planung.error_save',
         });
@@ -93,12 +95,13 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
       _errorCode = null;
     });
     final service = context.read<PlanungService>();
-    List<PlanungTermin>? result;
-    final ok = await _run(() async => result = await service.load());
+    ({List<PlanungSemester> semester, String konto})? result;
+    final ok = await _run(() async => result = await service.loadSemester());
     if (!mounted) return;
     setState(() {
-      if (ok) {
-        _termine = result;
+      if (ok && result != null) {
+        _semester = result!.semester;
+        _konto = result!.konto;
       } else {
         _failed = true;
       }
@@ -129,54 +132,33 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
   }
 
   Future<void> _add() async {
-    final result = await showDialog<_NeuerTermin>(
+    final result = await showDialog<_NeuesSemester>(
       context: context,
-      builder: (_) => const _TerminDialog(),
+      builder: (_) => const _SemesterDialog(),
     );
     if (result == null || !mounted) return;
     final service = context.read<PlanungService>();
     final ok = await _run(
-      () => service.addTermin(
-        datum: formatDate(result.datum),
-        titel: result.titel,
-        benoetigt: result.benoetigt,
-      ),
+      () => service.addSemester(name: result.name, link: result.link),
     );
     if (ok) await _load();
   }
 
-  Future<void> _delete(PlanungTermin t) async {
+  Future<void> _delete(PlanungSemester s) async {
     final i18n = context.read<I18n>();
     final ok = await _confirm(
       i18n.t('planung.delete_title'),
-      i18n.t('planung.delete_text', {
-        'termin': '${planungDateLabel(i18n, t.datum)}, ${t.titel}',
-      }),
+      i18n.t('planung.delete_text', {'name': s.name}),
       const Key('planung-admin-confirm'),
     );
     if (!ok || !mounted) return;
     final service = context.read<PlanungService>();
-    if (await _run(() => service.removeTermin(t.id))) await _load();
-  }
-
-  Future<void> _removePerson(PlanungTermin t, PlanungEintrag e) async {
-    final i18n = context.read<I18n>();
-    final ok = await _confirm(
-      i18n.t('planung.remove_person_title'),
-      i18n.t('planung.remove_person_text', {
-        'name': e.name,
-        'termin': '${planungDateLabel(i18n, t.datum)}, ${t.titel}',
-      }),
-      const Key('planung-admin-confirm'),
-    );
-    if (!ok || !mounted) return;
-    final service = context.read<PlanungService>();
-    if (await _run(() => service.austragen(e.id))) await _load();
+    if (await _run(() => service.removeSemester(s.id))) await _load();
   }
 
   @override
   Widget build(BuildContext context) {
-    final termine = _termine;
+    final semester = _semester;
     final isAdmin = context.read<LagerService>().isAdmin;
     return PageScaffold(
       title: context.t('planung.admin_title'),
@@ -190,13 +172,21 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
             context.t('planung.admin_intro'),
             style: const TextStyle(color: AppColors.muted),
           ),
+          if (_konto.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            SelectableText(
+              context.t('planung.admin_konto', {'konto': _konto}),
+              key: const Key('planung-admin-konto'),
+              style: const TextStyle(color: AppColors.muted),
+            ),
+          ],
           const SizedBox(height: 16),
           FilledButton.icon(
-            key: const Key('planung-add-termin'),
+            key: const Key('planung-add-semester'),
             style: FilledButton.styleFrom(backgroundColor: AppColors.primary),
             onPressed: isAdmin ? _add : null,
             icon: const FaIcon(FontAwesomeIcons.plus, size: 16),
-            label: Text(context.t('planung.add_termin')),
+            label: Text(context.t('planung.add_semester')),
           ),
           const SizedBox(height: 12),
           if (!isAdmin)
@@ -209,72 +199,25 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(color: AppColors.muted, fontSize: 12),
               ),
-          ] else if (termine == null)
+          ] else if (semester == null)
             const Center(child: CircularProgressIndicator())
-          else if (termine.isEmpty)
+          else if (semester.isEmpty)
             Text(
               context.t('planung.admin_empty'),
               key: const Key('planung-admin-empty'),
               textAlign: TextAlign.center,
             )
           else
-            for (final t in termine)
+            for (final s in semester)
               Card(
-                key: Key('planung-admin-row-${t.id}'),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 4, 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  planungDateLabel(
-                                    context.watch<I18n>(),
-                                    t.datum,
-                                  ),
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  '${t.titel} · ${t.leitende.length}/${t.benoetigt}',
-                                ),
-                              ],
-                            ),
-                          ),
-                          IconButton(
-                            key: Key('planung-delete-${t.id}'),
-                            tooltip: context.t('planung.delete_title'),
-                            onPressed: () => _delete(t),
-                            icon: const FaIcon(
-                              FontAwesomeIcons.trash,
-                              size: 16,
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (t.leitende.isNotEmpty)
-                        Wrap(
-                          spacing: 8,
-                          runSpacing: 8,
-                          children: [
-                            for (final e in t.leitende)
-                              InputChip(
-                                key: Key('planung-admin-person-${e.id}'),
-                                label: Text(e.name),
-                                onDeleted: () => _removePerson(t, e),
-                                deleteButtonTooltipMessage: context.t(
-                                  'common.remove',
-                                ),
-                              ),
-                          ],
-                        ),
-                    ],
+                key: Key('planung-admin-row-${s.id}'),
+                child: ListTile(
+                  title: Text(s.name),
+                  trailing: IconButton(
+                    key: Key('planung-delete-${s.id}'),
+                    tooltip: context.t('planung.delete_title'),
+                    onPressed: () => _delete(s),
+                    icon: const FaIcon(FontAwesomeIcons.trash, size: 16),
                   ),
                 ),
               ),
@@ -293,118 +236,74 @@ class _PlanungAdminScreenState extends State<PlanungAdminScreen> {
   }
 }
 
-class _NeuerTermin {
-  const _NeuerTermin(this.datum, this.titel, this.benoetigt);
-  final DateTime datum;
-  final String titel;
-  final int benoetigt;
+class _NeuesSemester {
+  const _NeuesSemester(this.name, this.link);
+  final String name;
+  final String link;
 }
 
-class _TerminDialog extends StatefulWidget {
-  const _TerminDialog();
+class _SemesterDialog extends StatefulWidget {
+  const _SemesterDialog();
 
   @override
-  State<_TerminDialog> createState() => _TerminDialogState();
+  State<_SemesterDialog> createState() => _SemesterDialogState();
 }
 
-class _TerminDialogState extends State<_TerminDialog> {
-  DateTime? _datum;
-  final _date = TextEditingController();
-  final _titel = TextEditingController();
-  final _needed = TextEditingController(text: '2');
-  String? _dateError;
-  String? _titelError;
-  String? _neededError;
+class _SemesterDialogState extends State<_SemesterDialog> {
+  final _name = TextEditingController();
+  final _link = TextEditingController();
+  String? _nameError;
+  String? _linkError;
 
   @override
   void dispose() {
-    _date.dispose();
-    _titel.dispose();
-    _needed.dispose();
+    _name.dispose();
+    _link.dispose();
     super.dispose();
-  }
-
-  Future<void> _pickDate() async {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _datum ?? today,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 730)),
-    );
-    if (picked == null) return;
-    setState(() {
-      _datum = picked;
-      _date.text = formatDate(picked);
-      _dateError = null;
-    });
   }
 
   void _ok() {
     final i18n = context.read<I18n>();
-    final needed = int.tryParse(_needed.text);
+    final link = _link.text.trim();
     setState(() {
-      _dateError = _datum == null ? i18n.t('planung.error_date') : null;
-      _titelError = _titel.text.trim().isEmpty
-          ? i18n.t('planung.error_title')
+      _nameError = _name.text.trim().isEmpty
+          ? i18n.t('planung.error_name')
           : null;
-      _neededError = needed == null || needed < 1 || needed > 20
-          ? i18n.t('planung.error_needed')
-          : null;
+      _linkError = link.startsWith('https://docs.google.com/spreadsheets/d/')
+          ? null
+          : i18n.t('planung.error_link');
     });
-    if (_dateError != null || _titelError != null || _neededError != null) {
-      return;
-    }
-    Navigator.pop(context, _NeuerTermin(_datum!, _titel.text.trim(), needed!));
+    if (_nameError != null || _linkError != null) return;
+    Navigator.pop(context, _NeuesSemester(_name.text.trim(), link));
   }
 
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text(context.t('planung.add_termin')),
+      title: Text(context.t('planung.add_semester')),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FormGroup(
-              label: context.t('planung.label_date'),
+              label: context.t('planung.label_semester'),
               child: JublaTextField(
-                fieldKey: const Key('planung-termin-date'),
-                controller: _date,
-                readOnly: true,
-                onTap: _pickDate,
-                errorText: _dateError,
-                suffixIcon: IconButton(
-                  icon: const FaIcon(FontAwesomeIcons.calendarDays, size: 18),
-                  onPressed: _pickDate,
-                ),
+                fieldKey: const Key('planung-semester-name'),
+                controller: _name,
+                hint: context.t('planung.placeholder_semester'),
+                errorText: _nameError,
               ),
             ),
             const SizedBox(height: 16),
             FormGroup(
-              label: context.t('planung.label_title'),
+              label: context.t('planung.label_link'),
               child: JublaTextField(
-                fieldKey: const Key('planung-termin-title'),
-                controller: _titel,
-                hint: context.t('planung.placeholder_title'),
-                errorText: _titelError,
-                inputFormatters: [LengthLimitingTextInputFormatter(100)],
-              ),
-            ),
-            const SizedBox(height: 16),
-            FormGroup(
-              label: context.t('planung.label_needed'),
-              child: JublaTextField(
-                fieldKey: const Key('planung-termin-needed'),
-                controller: _needed,
-                keyboardType: TextInputType.number,
-                errorText: _neededError,
-                inputFormatters: [
-                  FilteringTextInputFormatter.digitsOnly,
-                  LengthLimitingTextInputFormatter(2),
-                ],
+                fieldKey: const Key('planung-semester-link'),
+                controller: _link,
+                hint: context.t('planung.placeholder_link'),
+                keyboardType: TextInputType.url,
+                errorText: _linkError,
               ),
             ),
           ],
@@ -416,7 +315,7 @@ class _TerminDialogState extends State<_TerminDialog> {
           child: Text(context.t('common.cancel')),
         ),
         TextButton(
-          key: const Key('planung-termin-ok'),
+          key: const Key('planung-semester-ok'),
           onPressed: _ok,
           child: Text(context.t('common.save')),
         ),

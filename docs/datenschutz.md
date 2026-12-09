@@ -69,7 +69,7 @@ Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Art
 
 ### Leiterplanung
 
-Für die Leiterplanung speichert der Server die Gruppenstunden (Datum, Gruppe oder Programm, Anzahl benötigter Leitender) und die **Namen der eingetragenen Leitenden** in der Datenbank bei Netlify (Netlify DB). Alle angemeldeten Leitenden sehen diese Angaben.
+Die Leiterplanung liest die Gruppenstunden (Datum, Gruppe oder Programm, Anzahl benötigter Leitender) und die **Namen der eingetragenen Leitenden** aus einem Google Sheet pro Semester. Wenn du dich einträgst oder austrägst, ändert die App dieses Sheet. In der Datenbank bei Netlify (Netlify DB) liegen nur Name und Link der Semester. Alle angemeldeten Leitenden sehen die Planung; das Sheet selbst sehen nur die Personen, denen es freigegeben ist.
 
 ### Links
 
@@ -95,8 +95,8 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
-| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Einkaufsliste und Leiterplanung, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
-| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme und Rapporte, Versand von E-Mails und Monatsexport an die Scharleitung | Strike-, Alarm- und Rapport-Einträge, E-Mail-Inhalte |
+| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Einkaufsliste und Semester der Leiterplanung, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
+| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme, Rapporte und der Leiterplanung, Versand von E-Mails und Monatsexport an die Scharleitung | Strike-, Alarm- und Rapport-Einträge, Namen in der Leiterplanung, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
 | GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |

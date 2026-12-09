@@ -18,10 +18,11 @@ import '../widgets/page_scaffold.dart';
 String planungDateLabel(I18n i18n, DateTime d) =>
     '${i18n.t('wetter.days_short_${d.weekday % 7}')} ${formatDate(d)}';
 
-/// Leiterplanung: kommende Gruppenstunden mit den eingetragenen Leitenden.
-/// Man sieht, wo noch jemand fehlt und trägt sich ein oder aus. Termine
-/// anlegen und löschen nur Admins: fünfmal schnell auf den Titel tippen
-/// öffnet die Admin-Anmeldung und danach die Verwaltung.
+/// Leiterplanung: kommende Gruppenstunden aus dem Google Sheet des Semesters
+/// mit den eingetragenen Leitenden. Man sieht, wo noch jemand fehlt und trägt
+/// sich ein oder aus (die Namen landen im Sheet). Semester und ihre Sheets
+/// verwalten nur Admins: fünfmal schnell auf den Titel tippen öffnet die
+/// Admin-Anmeldung und danach die Verwaltung.
 class PlanungScreen extends StatefulWidget {
   const PlanungScreen({super.key});
 
@@ -30,7 +31,10 @@ class PlanungScreen extends StatefulWidget {
 }
 
 class _PlanungScreenState extends State<PlanungScreen> {
-  List<PlanungTermin>? _termine;
+  PlanungDaten? _daten;
+
+  /// Vom Nutzer gewähltes Semester; `null` zeigt das neuste.
+  int? _semesterId;
   bool _failed = false;
   String? _errorCode;
   bool _busy = false;
@@ -50,9 +54,11 @@ class _PlanungScreenState extends State<PlanungScreen> {
       _errorCode = null;
     });
     try {
-      final termine = await context.read<PlanungService>().load();
+      final daten = await context.read<PlanungService>().load(
+        semester: _semesterId,
+      );
       if (!mounted) return;
-      setState(() => _termine = termine);
+      setState(() => _daten = daten);
     } on UnauthorizedException {
       return;
     } catch (e) {
@@ -80,7 +86,6 @@ class _PlanungScreenState extends State<PlanungScreen> {
       final key = switch (code) {
         'duplicate' => 'planung.error_duplicate',
         'full' => 'planung.error_full',
-        'date_in_past' => 'planung.error_past',
         'not_found' => 'planung.error_gone',
         _ => 'planung.error_save',
       };
@@ -110,6 +115,13 @@ class _PlanungScreenState extends State<PlanungScreen> {
     if (mounted) await _load();
   }
 
+  Future<void> _selectSemester(int id) async {
+    if (_busy || id == _daten?.aktiv) return;
+    _semesterId = id;
+    setState(() => _daten = null);
+    await _load();
+  }
+
   Future<void> _eintragen(PlanungTermin t) async {
     final name = await showDialog<String>(
       context: context,
@@ -117,7 +129,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
     );
     if (name == null || name.trim().isEmpty) return;
     _lastName = name.trim();
-    await _change((s) => s.eintragen(t.id, name.trim()));
+    await _change((s) => s.eintragen(_daten!.aktiv!, t.id, name.trim()));
   }
 
   Future<bool> _confirm(String title, String text) async {
@@ -143,16 +155,16 @@ class _PlanungScreenState extends State<PlanungScreen> {
     return ok == true;
   }
 
-  Future<void> _austragen(PlanungTermin t, PlanungEintrag e) async {
+  Future<void> _austragen(PlanungTermin t, String name) async {
     final i18n = context.read<I18n>();
     final ok = await _confirm(
       i18n.t('planung.remove_person_title'),
       i18n.t('planung.remove_person_text', {
-        'name': e.name,
+        'name': name,
         'termin': '${planungDateLabel(i18n, t.datum)}, ${t.titel}',
       }),
     );
-    if (ok) await _change((s) => s.austragen(e.id));
+    if (ok) await _change((s) => s.austragen(_daten!.aktiv!, t.id, name));
   }
 
   @override
@@ -190,23 +202,39 @@ class _PlanungScreenState extends State<PlanungScreen> {
         ],
       );
     }
-    final termine = _termine;
-    if (termine == null) {
+    final daten = _daten;
+    if (daten == null) {
       return const Padding(
         padding: EdgeInsets.all(32),
         child: Center(child: CircularProgressIndicator()),
       );
     }
-    if (termine.isEmpty) {
-      return Text(
-        context.t('planung.empty'),
-        key: const Key('planung-empty'),
-        textAlign: TextAlign.center,
-      );
-    }
+    final termine = daten.termine;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (daten.semester.length > 1) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final s in daten.semester)
+                ChoiceChip(
+                  key: Key('planung-semester-${s.id}'),
+                  label: Text(s.name),
+                  selected: s.id == daten.aktiv,
+                  onSelected: (_) => _selectSemester(s.id),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (termine.isEmpty)
+          Text(
+            context.t('planung.empty'),
+            key: const Key('planung-empty'),
+            textAlign: TextAlign.center,
+          ),
         for (final t in termine) ...[
           _buildTermin(context, t),
           const SizedBox(height: 12),
@@ -273,11 +301,11 @@ class _PlanungScreenState extends State<PlanungScreen> {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              for (final e in t.leitende)
+              for (final name in t.leitende)
                 InputChip(
-                  key: Key('planung-person-${e.id}'),
-                  label: Text(e.name),
-                  onDeleted: _busy ? null : () => _austragen(t, e),
+                  key: Key('planung-person-${t.id}-$name'),
+                  label: Text(name),
+                  onDeleted: _busy ? null : () => _austragen(t, name),
                   deleteButtonTooltipMessage: context.t('common.remove'),
                 ),
               ActionChip(

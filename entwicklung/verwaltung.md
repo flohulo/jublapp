@@ -6,7 +6,7 @@ Diese Abläufe sind für die Personen, die die App betreuen. Im Anwender-Handbuc
 
 ## Admin-Anmeldung
 
-Lager, Schubladen-Codes und Gruppenstunden der Leiterplanung verwalten nur Admins mit einem Konto bei Netlify Identity.
+Lager, Schubladen-Codes und Semester der Leiterplanung verwalten nur Admins mit einem Konto bei Netlify Identity.
 
 - **Konto anlegen:** Netlify -> Site -> Identity -> Invite users. Der Einladungs- bzw. Passwort-Link führt über `web-extras/passwort.html`, dort setzt die Person ihr Passwort.
 - **In der App:** Auf der Seite **Lager**, **Einkaufsliste** oder **Leiterplanung** fünfmal schnell auf den Titel tippen. Es erscheint die Admin-Anmeldung (E-Mail und Passwort). Die Anmeldung gilt für alle drei Verwaltungen, bleibt nur im Speicher und läuft nach etwa einer Stunde ab; dann erscheint sie bei der nächsten Aktion erneut.
@@ -36,14 +36,15 @@ Höchstens 200 Codes. Die Liste zeigt hinter der Menge, welche Einstellungen akt
 
 ## Leiterplanung verwalten
 
-Leitende dürfen sich nur ein- und austragen. Gruppenstunden anlegen und löschen geht nur in der Verwaltung.
+Die Gruppenstunden und eingetragenen Leitenden stehen je Semester in einem eigenen Google Sheet (Aufbau: [Aufbau](aufbau.md#sheet-der-leiterplanung)). Leitende dürfen sich nur ein- und austragen; Semester hinzufügen und entfernen geht nur in der Verwaltung.
 
-1. Auf **Leiterplanung** fünfmal auf den Titel tippen und anmelden.
-2. **Gruppenstunde hinzufügen:** Datum (heute oder später), Gruppe oder Programm und die Zahl benötigter Leitender (1 bis 20) eingeben.
-3. Mit dem **Papierkorb** eine Gruppenstunde samt allen Eintragungen löschen.
-4. Mit dem **x** am Namen eine einzelne Eintragung entfernen, etwa bei einem Tippfehler oder wenn jemand ausfällt.
+1. Neues Google Sheet für das Semester anlegen: Zeile 1 Überschriften, ab Zeile 2 Datum, Gruppe oder Programm, benötigte Leitende (Spalten A bis C).
+2. Das Sheet zum **Bearbeiten** für den Service-Account (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) freigeben. Die Verwaltung zeigt die Adresse an.
+3. Auf **Leiterplanung** fünfmal auf den Titel tippen und anmelden.
+4. **Semester hinzufügen:** Name (z. B. „Frühling 2027“) und Link zum Sheet eingeben. Die App prüft dabei, ob sie das Sheet lesen kann; sonst erscheint „Das Sheet konnte nicht gelesen werden“.
+5. Mit dem **Papierkorb** ein Semester aus der App entfernen. Das Sheet bleibt unverändert.
 
-Die Verwaltung zeigt wie die Liste der Leitenden nur kommende Gruppenstunden. Vergangene Termine bleiben in der Datenbank und werden nicht aufgeräumt.
+Die Leitenden sehen zuerst das neuste (zuletzt hinzugefügte) Semester und wechseln oben zu älteren. Es erscheinen nur kommende Gruppenstunden. Einzelne Eintragungen oder Tippfehler korrigiert man direkt im Sheet. Zeigt die Leiterplanung einen Fehlercode `sheets_403`, ist das Sheet nicht für den Service-Account freigegeben; `sheets_404` heisst, das Sheet gibt es nicht mehr.
 
 ## PIN ändern
 

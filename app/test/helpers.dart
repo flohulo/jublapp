@@ -129,33 +129,51 @@ class TestEnv {
     this.lagerFails = false,
     this.einkaufFails = false,
     this.planungFails = false,
-    List<Map<String, Object?>>? termine,
+    List<Map<String, Object?>>? planungSemester,
+    Map<int, List<Map<String, Object?>>>? termine,
     List<Map<String, Object?>>? vorlagen,
     List<Map<String, Object?>>? einkauf,
     this.identityPassword = 'geheim',
     List<Map<String, Object?>>? lager,
-  }) : termine =
-           termine ??
+  }) : planungSemester =
+           planungSemester ??
            [
-             {
-               'id': 1,
-               'datum': '2026-12-05',
-               'titel': 'Wölfe',
-               'benoetigt': 2,
-               'leitende': [
-                 {'id': 11, 'name': 'Anna'},
-               ],
-             },
-             {
-               'id': 2,
-               'datum': '2026-12-12',
-               'titel': 'Füchse',
-               'benoetigt': 1,
-               'leitende': [
-                 {'id': 12, 'name': 'Ben'},
-               ],
-             },
+             {'id': 2, 'name': 'Frühling 2027'},
+             {'id': 1, 'name': 'Herbst 2026'},
            ],
+       termine =
+           termine ??
+           {
+             2: [
+               {
+                 'id': 3,
+                 'datum': '2026-12-05',
+                 'titel': 'Wölfe',
+                 'benoetigt': 2,
+                 'leitende': [
+                   {'name': 'Anna'},
+                 ],
+               },
+               {
+                 'id': 4,
+                 'datum': '2026-12-12',
+                 'titel': 'Füchse',
+                 'benoetigt': 1,
+                 'leitende': [
+                   {'name': 'Ben'},
+                 ],
+               },
+             ],
+             1: [
+               {
+                 'id': 2,
+                 'datum': '2026-11-21',
+                 'titel': 'Biber',
+                 'benoetigt': 2,
+                 'leitende': <Map<String, Object?>>[],
+               },
+             ],
+           },
        vorlagen =
            vorlagen ??
            [
@@ -210,8 +228,9 @@ class TestEnv {
   List<Map<String, Object?>> einkauf;
   bool einkaufFails;
 
-  /// Termine der gefälschten Leiterplanung.
-  List<Map<String, Object?>> termine;
+  /// Semester der gefälschten Leiterplanung (neuste zuerst) und ihre Termine.
+  List<Map<String, Object?>> planungSemester;
+  Map<int, List<Map<String, Object?>>> termine;
   bool planungFails;
 
   /// Schubladen-Codes in der gefälschten Datenbank.
@@ -550,54 +569,74 @@ class TestEnv {
     }
     final q = request.url.queryParameters;
     final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    final isAdmin = request.headers['Authorization'] == 'Bearer jwt-admin';
+    http.Response error(int status, String code) =>
+        http.Response('{"ok":false,"error":"$code"}', status, headers: json);
+    Map<String, Object?> termin(int semester, int zeile) =>
+        termine[semester]!.firstWhere((t) => t['id'] == zeile);
     List<Map<String, Object?>> people(Map<String, Object?> t) =>
         (t['leitende'] as List).cast<Map<String, Object?>>();
     switch (request.method) {
-      case 'GET':
+      case 'GET' when q.containsKey('nur_semester'):
         return http.Response(
-          jsonEncode({'ok': true, 'termine': termine}),
+          jsonEncode({
+            'ok': true,
+            'semester': planungSemester,
+            'konto': 'bot@example.iam',
+          }),
           200,
           headers: json,
         );
-      case 'POST' when q.containsKey('termin'):
-        final t = termine.firstWhere((t) => t['id'] == int.parse(q['termin']!));
+      case 'GET':
+        final aktiv = q.containsKey('semester')
+            ? int.parse(q['semester']!)
+            : (planungSemester.isEmpty
+                  ? null
+                  : planungSemester.first['id'] as int);
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'semester': planungSemester,
+            'aktiv': aktiv,
+            'termine': aktiv == null ? [] : termine[aktiv] ?? [],
+          }),
+          200,
+          headers: json,
+        );
+      case 'POST' when q.containsKey('semester'):
+        final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
         final name = data['name'] as String;
         if (people(t).any((e) => e['name'] == name)) {
-          return http.Response(
-            '{"ok":false,"error":"duplicate"}',
-            409,
-            headers: json,
-          );
+          return error(409, 'duplicate');
         }
         t['leitende'] = [
           ...people(t),
-          {'id': 100 + people(t).length, 'name': name},
+          {'name': name},
         ];
-      case 'POST' || 'DELETE'
-          when !q.containsKey('termin') &&
-              !q.containsKey('eintrag') &&
-              request.headers['Authorization'] != 'Bearer jwt-admin':
-        return http.Response(
-          '{"ok":false,"error":"admin_required"}',
-          403,
-          headers: json,
-        );
+      case 'POST' when !isAdmin:
+      case 'DELETE' when !q.containsKey('zeile') && !isAdmin:
+        return error(403, 'admin_required');
       case 'POST':
-        final d = (data['datum'] as String).split('.');
-        termine.add({
-          'id': termine.length + 10,
-          'datum': '${d[2]}-${d[1]}-${d[0]}',
-          'titel': data['titel'],
-          'benoetigt': data['benoetigt'],
-          'leitende': <Map<String, Object?>>[],
-        });
-      case 'DELETE' when q.containsKey('eintrag'):
-        final id = int.parse(q['eintrag']!);
-        for (final t in termine) {
-          t['leitende'] = people(t).where((e) => e['id'] != id).toList();
+        if (!(data['link'] as String).contains('/spreadsheets/d/')) {
+          return error(400, 'invalid_link');
         }
+        if ((data['link'] as String).contains('gesperrt')) {
+          return http.Response(
+            '{"ok":false,"error":"sheet_unreachable","code":"sheets_403"}',
+            400,
+            headers: json,
+          );
+        }
+        final id = planungSemester.length + 10;
+        planungSemester.insert(0, {'id': id, 'name': data['name']});
+        termine[id] = [];
+      case 'DELETE' when q.containsKey('zeile'):
+        final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
+        t['leitende'] = people(t).where((e) => e['name'] != q['name']).toList();
       case 'DELETE':
-        termine.removeWhere((t) => t['id'] == int.parse(q['id']!));
+        final id = int.parse(q['semester']!);
+        planungSemester.removeWhere((s) => s['id'] == id);
+        termine.remove(id);
     }
     return http.Response('{"ok":true}', 200, headers: json);
   }

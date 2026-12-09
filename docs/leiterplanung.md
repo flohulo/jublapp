@@ -1,12 +1,12 @@
 # Leiterplanung
 
-In der **Leiterplanung** seht ihr, wer welche Gruppenstunde leitet und wo noch jemand fehlt. Du kannst dich selbst eintragen und wieder austragen. Du findest die Funktion unter **Gruppenstunde -> Leiterplanung**.
+In der **Leiterplanung** seht ihr, wer welche Gruppenstunde leitet und wo noch jemand fehlt. Du kannst dich selbst eintragen und wieder austragen. Die Planung steht je Semester in einem Google Sheet; die App zeigt sie an und trägt deinen Namen dort ein. Du findest die Funktion unter **Gruppenstunde -> Leiterplanung**.
 
 [Leiterplanung in der JUBL(A)PP öffnen](https://jubla-wald-reporting.netlify.app/leiterplanung)
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Leiterplanung**. Das **X** führt zurück zur Gruppenstunde. Darunter stehen die kommenden Gruppenstunden, die nächste zuoberst. Jede Karte zeigt:
+Die Kopfzeile zeigt den Titel **Leiterplanung**. Das **X** führt zurück zur Gruppenstunde. Gibt es mehrere Semester, wählst du sie oben aus; zuerst siehst du das neuste. Darunter stehen die kommenden Gruppenstunden, die nächste zuoberst. Jede Karte zeigt:
 
 - Wochentag und Datum sowie die Gruppe oder das Programm,
 - ob noch Leitende fehlen (roter Rand und Hinweis) oder ob die Gruppenstunde besetzt ist (grüner Rand),
@@ -26,7 +26,7 @@ Die Kopfzeile zeigt den Titel **Leiterplanung**. Das **X** führt zurück zur Gr
 
 ## Was passiert danach?
 
-Jede Änderung wird sofort gespeichert. Die anderen sehen sie, wenn sie die Leiterplanung das nächste Mal öffnen.
+Jede Änderung wird sofort im Sheet gespeichert. Die anderen sehen sie, wenn sie die Leiterplanung das nächste Mal öffnen. Wer das Sheet direkt bearbeitet, ändert damit dieselbe Planung.
 
 ## Gut zu wissen
 
@@ -34,7 +34,7 @@ Jede Änderung wird sofort gespeichert. Die anderen sehen sie, wenn sie die Leit
 - Die App merkt sich deinen Namen, solange die Seite offen ist. So trägst du dich schnell für mehrere Gruppenstunden ein.
 - Trage dich nur selbst aus oder sprich dich vorher mit der betroffenen Person ab.
 - Vergangene Gruppenstunden werden nicht mehr angezeigt.
-- Neue Gruppenstunden legen die Verantwortlichen der Schar an. Fehlt eine, melde dich bei ihnen.
+- Die Gruppenstunden stehen im Sheet des Semesters. Neue Gruppenstunden und ein neues Semester richten die Verantwortlichen der Schar ein. Fehlt eine, melde dich bei ihnen.
 
 ---
 

@@ -2,7 +2,7 @@
 
 const https = require("https");
 
-function httpPost(url, body, headers) {
+function sendBody(method, url, body, headers) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
     const bodyBuf = Buffer.from(body);
@@ -10,7 +10,7 @@ function httpPost(url, body, headers) {
       {
         hostname: u.hostname,
         path: u.pathname + u.search,
-        method: "POST",
+        method,
         headers: { ...headers, "Content-Length": bodyBuf.length },
       },
       (res) => {
@@ -23,6 +23,14 @@ function httpPost(url, body, headers) {
     req.write(bodyBuf);
     req.end();
   });
+}
+
+function httpPost(url, body, headers) {
+  return sendBody("POST", url, body, headers);
+}
+
+function httpPut(url, body, headers) {
+  return sendBody("PUT", url, body, headers);
 }
 
 function httpGet(url, headers) {
@@ -41,4 +49,4 @@ function httpGet(url, headers) {
   });
 }
 
-module.exports = { httpGet, httpPost };
+module.exports = { httpGet, httpPost, httpPut };
