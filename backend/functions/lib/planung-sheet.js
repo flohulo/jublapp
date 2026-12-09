@@ -1,19 +1,18 @@
 "use strict";
 
 // Leiterplanung im Google Sheet eines Semesters. Das erste Blatt hat in Zeile 1
-// Überschriften; ab Zeile 2 steht je Gruppenstunde eine Zeile:
-//   A Datum | B Gruppe oder Programm | C benötigte Leitende | D... je ein Name
-// Die Termin-ID ist die Zeilennummer im Sheet. Zugriff über den Service-Account
-// (das Sheet muss für ihn zum Bearbeiten freigegeben sein).
+// Überschriften; ab Zeile 2 steht je Datum eine Zeile:
+//   A Datum | B Hauptleitung | C Hilfsleitung | D Bemerkung
+// Zeilen wie "Ferien" oder "Kinderfestival" (Text in B, sonst nichts) sind
+// Hinweise ohne Gruppenstunde. Die Termin-ID ist die Zeilennummer im Sheet.
+// Zugriff über den Service-Account (das Sheet muss für ihn zum Bearbeiten
+// freigegeben sein).
 const { httpGet, httpPost, httpPut } = require("./http");
 const { getAccessToken } = require("./google-auth");
 
-const FIRST_NAME_COL = 3; // Spalte D
-const LAST_COL = 25; // Spalte Z
+const COL = { haupt: 1, hilfs: 2 };
 const MAX_ROWS = 300;
 const MAX_TERMINE = 100;
-const MAX_BENOETIGT = 20;
-const DEFAULT_BENOETIGT = 2;
 const RENDER = "valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER";
 
 /** Tabellen-ID aus einem Sheets-Link, sonst null. */
@@ -47,27 +46,40 @@ function text(value) {
   return value === undefined || value === null ? "" : String(value).trim();
 }
 
-/** Name für Vergleiche: Leerzeichen zusammengefasst, ohne Gross-/Kleinschreibung. */
+/** Name für Vergleiche: ohne Klammern (unsichere Zusage), Leerzeichen zusammengefasst, klein. */
 function norm(value) {
-  return text(value).replace(/\s+/g, " ").toLowerCase();
+  return text(value).replace(/[()]/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 }
 
-function names(row) {
-  return row.slice(FIRST_NAME_COL, LAST_COL + 1).map(text).filter(Boolean);
+/** Namen, die in einer Zeile mit Hilfsleitung vorkommen (Haupt- oder Hilfsleitung). */
+function knownNames(rows) {
+  const known = new Set();
+  for (const row of rows) {
+    if (text(row[COL.hilfs]) === "") continue;
+    for (const c of [COL.haupt, COL.hilfs]) {
+      const n = norm(row[c]);
+      if (n) known.add(n);
+    }
+  }
+  return known;
 }
 
-/** Termin aus einer Sheet-Zeile; null, wenn Spalte A kein Datum enthält. */
-function parseTermin(row, zeile) {
+/**
+ * Termin aus einer Sheet-Zeile; null, wenn Spalte A kein Datum enthält.
+ * Gruppenstunde: { id, datum, typ: "gruppenstunde", haupt, hilfs, bemerkung }
+ * (leer = noch offen). Hinweis (z. B. Ferien): { id, datum, typ: "hinweis", titel, bemerkung }.
+ * Steht nur in B etwas, ist es eine Gruppenstunde mit offener Hilfsleitung, wenn
+ * der Text ein bekannter Name ist (steht sonst irgendwo als Leitung), sonst ein Hinweis.
+ */
+function parseTermin(row, zeile, known = new Set()) {
   const datum = cellDate(row[0]);
   if (!datum) return null;
-  const n = Number(row[2]);
-  return {
-    id: zeile,
-    datum,
-    titel: text(row[1]),
-    benoetigt: Number.isInteger(n) && n >= 1 && n <= MAX_BENOETIGT ? n : DEFAULT_BENOETIGT,
-    leitende: names(row).map((name) => ({ name })),
-  };
+  const haupt = text(row[COL.haupt]);
+  const hilfs = text(row[COL.hilfs]);
+  const bemerkung = text(row[3]);
+  const hinweis = hilfs === "" && haupt !== "" && !known.has(norm(haupt));
+  if (hinweis) return { id: zeile, datum, typ: "hinweis", titel: haupt, bemerkung };
+  return { id: zeile, datum, typ: "gruppenstunde", haupt, hilfs, bemerkung };
 }
 
 function colLetter(index) {
@@ -102,7 +114,7 @@ async function defaultRequest(method, sheetId, path, body) {
 /** @param request (method, sheetId, path, body) => geparste Antwort (Tests setzen eine eigene ein) */
 function createSheets(request = defaultRequest) {
   async function readRow(sheetId, zeile) {
-    const res = await request("GET", sheetId, `A${zeile}:Z${zeile}?${RENDER}`);
+    const res = await request("GET", sheetId, `A${zeile}:D${zeile}?${RENDER}`);
     return (res.values && res.values[0]) || [];
   }
 
@@ -111,58 +123,51 @@ function createSheets(request = defaultRequest) {
   return {
     /** Prüft, dass das Sheet lesbar ist (wirft sonst). */
     async check(sheetId) {
-      await request("GET", sheetId, "A1:Z1");
+      await request("GET", sheetId, "A1:D1");
     },
 
-    /** Termine ab [ab] (JJJJ-MM-TT), aufsteigend nach Datum und Zeile. */
+    /** Termine und Hinweise ab [ab] (JJJJ-MM-TT), aufsteigend nach Datum und Zeile. */
     async readTermine(sheetId, ab) {
-      const res = await request("GET", sheetId, `A1:Z${MAX_ROWS}?${RENDER}`);
+      const res = await request("GET", sheetId, `A1:D${MAX_ROWS}?${RENDER}`);
+      const rows = res.values || [];
+      const known = knownNames(rows.slice(1));
       const termine = [];
-      (res.values || []).forEach((row, i) => {
-        const t = i === 0 ? null : parseTermin(row, i + 1);
+      rows.forEach((row, i) => {
+        const t = i === 0 ? null : parseTermin(row, i + 1, known);
         if (t && t.datum >= ab) termine.push(t);
       });
       termine.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : a.id - b.id));
       return termine.slice(0, MAX_TERMINE);
     },
 
-    /** "ok", "not_found" (Zeile ist keine Gruppenstunde), "duplicate" oder "full". */
-    async addEintrag(sheetId, zeile, name) {
-      if (!validRow(zeile)) return "not_found";
+    /**
+     * Trägt [name] als [rolle] ("haupt" oder "hilfs") ein. Ergebnis: "ok",
+     * "not_found" (Zeile hat kein Datum), "duplicate" (Name steht schon in der
+     * Zeile) oder "taken" (die Stelle ist schon besetzt).
+     */
+    async addEintrag(sheetId, zeile, rolle, name) {
+      if (!validRow(zeile) || !(rolle in COL)) return "not_found";
       const row = await readRow(sheetId, zeile);
-      if (!parseTermin(row, zeile)) return "not_found";
+      if (cellDate(row[0]) === null) return "not_found";
       const wanted = norm(name);
-      if (names(row).some((n) => norm(n) === wanted)) return "duplicate";
-      let col = -1;
-      for (let c = FIRST_NAME_COL; c <= LAST_COL; c++) {
-        if (text(row[c]) === "") {
-          col = c;
-          break;
-        }
-      }
-      if (col < 0) return "full";
+      if ([COL.haupt, COL.hilfs].some((c) => norm(row[c]) === wanted)) return "duplicate";
+      if (text(row[COL[rolle]]) !== "") return "taken";
       // RAW: Der Name bleibt Text (keine Formel, kein Datum, keine Zahl).
-      await request("PUT", sheetId, `${colLetter(col)}${zeile}?valueInputOption=RAW`, {
+      await request("PUT", sheetId, `${colLetter(COL[rolle])}${zeile}?valueInputOption=RAW`, {
         values: [[name]],
       });
       return "ok";
     },
 
-    /** Leert die Zelle mit [name]; false, wenn der Name nicht (mehr) dasteht. */
-    async removeEintrag(sheetId, zeile, name) {
-      if (!validRow(zeile)) return false;
+    /** Leert die Zelle der [rolle], wenn dort [name] steht; sonst false. */
+    async removeEintrag(sheetId, zeile, rolle, name) {
+      if (!validRow(zeile) || !(rolle in COL)) return false;
       const row = await readRow(sheetId, zeile);
-      if (!parseTermin(row, zeile)) return false;
-      const wanted = norm(name);
-      for (let c = FIRST_NAME_COL; c <= LAST_COL; c++) {
-        if (norm(row[c]) === wanted) {
-          await request("POST", sheetId, `${colLetter(c)}${zeile}:clear`);
-          return true;
-        }
-      }
-      return false;
+      if (cellDate(row[0]) === null || norm(row[COL[rolle]]) !== norm(name)) return false;
+      await request("POST", sheetId, `${colLetter(COL[rolle])}${zeile}:clear`);
+      return true;
     },
   };
 }
 
-module.exports = { createSheets, sheetIdFromLink, cellDate, parseTermin };
+module.exports = { createSheets, sheetIdFromLink, cellDate, parseTermin, knownNames };

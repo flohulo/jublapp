@@ -7,15 +7,19 @@
 // hinzufügen und entfernen darf nur ein Admin (zusätzlich Netlify-Identity-
 // Anmeldung wie bei den Lagern), sonst 403 admin_required.
 //
-// GET [?semester=1]              -> { ok, semester: [{ id, name }], aktiv, termine: [{ id, datum, titel, benoetigt, leitende: [{ name }] }] }
+// GET [?semester=1]              -> { ok, semester: [{ id, name }], aktiv, termine }
 //                                   Termine ab heute (Europe/Zurich); ohne ?semester das neuste. id = Zeile im Sheet.
+//                                   Gruppenstunde: { id, datum, typ: "gruppenstunde", haupt, hilfs, bemerkung } (leer = offen),
+//                                   Hinweis (Ferien usw.): { id, datum, typ: "hinweis", titel, bemerkung }
 // GET ?nur_semester=1            -> { ok, semester, konto }  nur die Semester (ohne das Sheet zu lesen)
-// POST ?semester=1&zeile=5 {name} -> { ok }                 eintragen
-// DELETE ?semester=1&zeile=5&name=Anna -> { ok }            austragen
+// POST ?semester=1&zeile=5&rolle=haupt|hilfs {name} -> { ok }   eintragen (409 duplicate/taken)
+// DELETE ?semester=1&zeile=5&rolle=haupt|hilfs&name=Anna -> { ok } austragen
 // POST {name, link}              -> { ok }                  Semester hinzufügen (Admin)
 // DELETE ?semester=1             -> { ok }                  Semester entfernen (Admin)
 const { corsHeaders } = require("./cors");
 const { validateSemester, validateName } = require("./planung-store");
+
+const ROLLEN = ["haupt", "hilfs"];
 
 function parseId(raw) {
   return /^\d{1,9}$/.test(raw || "") ? Number(raw) : null;
@@ -91,11 +95,12 @@ function createHandler({ getStore, getSheets, isAuthed, isAdmin, today = todayZu
         const id = parseId(query.semester);
         const zeile = parseId(query.zeile);
         if (id === null || zeile === null) return fail(400, "invalid_id");
+        if (!ROLLEN.includes(query.rolle)) return fail(400, "invalid_role");
         const checked = validateName(body);
         if (checked.error) return fail(400, checked.error);
         const semester = (await store.listSemester()).find((s) => s.id === id);
         if (!semester) return fail(404, "not_found");
-        const result = await getSheets().addEintrag(semester.sheetId, zeile, checked.value.name);
+        const result = await getSheets().addEintrag(semester.sheetId, zeile, query.rolle, checked.value.name);
         if (result === "not_found") return fail(404, "not_found");
         if (result !== "ok") return fail(409, result);
         return respond(200, { ok: true });
@@ -118,11 +123,12 @@ function createHandler({ getStore, getSheets, isAuthed, isAdmin, today = todayZu
         const id = parseId(query.semester);
         const zeile = parseId(query.zeile);
         if (id === null || zeile === null) return fail(400, "invalid_id");
+        if (!ROLLEN.includes(query.rolle)) return fail(400, "invalid_role");
         const checked = validateName({ name: query.name });
         if (checked.error) return fail(400, checked.error);
         const semester = (await store.listSemester()).find((s) => s.id === id);
         if (!semester) return fail(404, "not_found");
-        const removed = await getSheets().removeEintrag(semester.sheetId, zeile, checked.value.name);
+        const removed = await getSheets().removeEintrag(semester.sheetId, zeile, query.rolle, checked.value.name);
         return removed ? respond(200, { ok: true }) : fail(404, "not_found");
       }
 

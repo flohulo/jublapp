@@ -146,31 +146,37 @@ class TestEnv {
            {
              2: [
                {
+                 'id': 2,
+                 'datum': '2026-12-04',
+                 'typ': 'hinweis',
+                 'titel': 'Ferien',
+                 'bemerkung': '',
+               },
+               {
                  'id': 3,
                  'datum': '2026-12-05',
-                 'titel': 'Wölfe',
-                 'benoetigt': 2,
-                 'leitende': [
-                   {'name': 'Anna'},
-                 ],
+                 'typ': 'gruppenstunde',
+                 'haupt': 'Anna',
+                 'hilfs': '',
+                 'bemerkung': 'Vorbereitung Weihnachtsfeier',
                },
                {
                  'id': 4,
                  'datum': '2026-12-12',
-                 'titel': 'Füchse',
-                 'benoetigt': 1,
-                 'leitende': [
-                   {'name': 'Ben'},
-                 ],
+                 'typ': 'gruppenstunde',
+                 'haupt': 'Ben',
+                 'hilfs': 'Cleo',
+                 'bemerkung': '',
                },
              ],
              1: [
                {
                  'id': 2,
                  'datum': '2026-11-21',
-                 'titel': 'Biber',
-                 'benoetigt': 2,
-                 'leitende': <Map<String, Object?>>[],
+                 'typ': 'gruppenstunde',
+                 'haupt': '',
+                 'hilfs': '',
+                 'bemerkung': 'Biberstunde',
                },
              ],
            },
@@ -574,8 +580,6 @@ class TestEnv {
         http.Response('{"ok":false,"error":"$code"}', status, headers: json);
     Map<String, Object?> termin(int semester, int zeile) =>
         termine[semester]!.firstWhere((t) => t['id'] == zeile);
-    List<Map<String, Object?>> people(Map<String, Object?> t) =>
-        (t['leitende'] as List).cast<Map<String, Object?>>();
     switch (request.method) {
       case 'GET' when q.containsKey('nur_semester'):
         return http.Response(
@@ -606,13 +610,11 @@ class TestEnv {
       case 'POST' when q.containsKey('semester'):
         final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
         final name = data['name'] as String;
-        if (people(t).any((e) => e['name'] == name)) {
+        if (t['haupt'] == name || t['hilfs'] == name) {
           return error(409, 'duplicate');
         }
-        t['leitende'] = [
-          ...people(t),
-          {'name': name},
-        ];
+        if ((t[q['rolle']!] as String).isNotEmpty) return error(409, 'taken');
+        t[q['rolle']!] = name;
       case 'POST' when !isAdmin:
       case 'DELETE' when !q.containsKey('zeile') && !isAdmin:
         return error(403, 'admin_required');
@@ -632,7 +634,7 @@ class TestEnv {
         termine[id] = [];
       case 'DELETE' when q.containsKey('zeile'):
         final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
-        t['leitende'] = people(t).where((e) => e['name'] != q['name']).toList();
+        if (t[q['rolle']!] == q['name']) t[q['rolle']!] = '';
       case 'DELETE':
         final id = int.parse(q['semester']!);
         planungSemester.removeWhere((s) => s['id'] == id);

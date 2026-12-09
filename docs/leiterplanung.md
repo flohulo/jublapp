@@ -8,15 +8,17 @@ In der **Leiterplanung** seht ihr, wer welche Gruppenstunde leitet und wo noch j
 
 Die Kopfzeile zeigt den Titel **Leiterplanung**. Das **X** führt zurück zur Gruppenstunde. Gibt es mehrere Semester, wählst du sie oben aus; zuerst siehst du das neuste. Darunter stehen die kommenden Gruppenstunden, die nächste zuoberst. Jede Karte zeigt:
 
-- Wochentag und Datum sowie die Gruppe oder das Programm,
-- ob noch Leitende fehlen (roter Rand und Hinweis) oder ob die Gruppenstunde besetzt ist (grüner Rand),
-- die eingetragenen Leitenden und den Knopf **Eintragen**.
+- Wochentag und Datum sowie eine Bemerkung, falls eine im Sheet steht (zum Beispiel eine Vorbereitung),
+- ob noch jemand fehlt (roter Rand und Hinweis) oder ob die Gruppenstunde besetzt ist (grüner Rand),
+- die **Hauptleitung** und die **Hilfsleitung**: Ist die Stelle besetzt, steht dort der Name. Sonst gibt es den Knopf **Eintragen**.
+
+Tage ohne Gruppenstunde, zum Beispiel Ferien, erscheinen als graue Zeile ohne Knopf.
 
 ## Schritt für Schritt
 
 ### Für eine Gruppenstunde eintragen
 
-1. Tippe bei der gewünschten Gruppenstunde auf **Eintragen**.
+1. Tippe bei der gewünschten Gruppenstunde auf **Eintragen**, und zwar bei der Hauptleitung oder bei der Hilfsleitung.
 2. Gib deinen Namen ein und tippe auf **Eintragen**.
 
 ### Austragen
@@ -31,6 +33,7 @@ Jede Änderung wird sofort im Sheet gespeichert. Die anderen sehen sie, wenn sie
 ## Gut zu wissen
 
 - Jeder Name kann pro Gruppenstunde nur einmal eingetragen werden.
+- Hat dir jemand die Stelle gerade weggeschnappt, meldet die App es und zeigt den neuen Stand.
 - Die App merkt sich deinen Namen, solange die Seite offen ist. So trägst du dich schnell für mehrere Gruppenstunden ein.
 - Trage dich nur selbst aus oder sprich dich vorher mit der betroffenen Person ab.
 - Vergangene Gruppenstunden werden nicht mehr angezeigt.
