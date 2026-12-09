@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.16.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.15.0...jublapp-v0.16.0) (2026-12-09)
+
+
+### Features
+
+* leiterplanung für gruppenstunden ([#101](https://github.com/flohulo/jublapp/issues/101)) ([1014c5b](https://github.com/flohulo/jublapp/commit/1014c5bb48c709ae284a1c50d4a36f5eebb080b4))
+* leiterplanung im laufenden semester bearbeiten und ausfall melden ([#114](https://github.com/flohulo/jublapp/issues/114)) ([67309e2](https://github.com/flohulo/jublapp/commit/67309e262e1bd36c631eb45ed24544898a796e88))
+* leiterplanung passt zum echten sheet mit haupt- und hilfsleitung ([#113](https://github.com/flohulo/jublapp/issues/113)) ([fb0165d](https://github.com/flohulo/jublapp/commit/fb0165d9f295f26274b10d44e54b392169f76c8c))
+* tastenkürzel und alt-menüleiste für die windows-app ergänzen ([#110](https://github.com/flohulo/jublapp/issues/110)) ([0335121](https://github.com/flohulo/jublapp/commit/03351211abf0eecc4b0c5e81ff97c489e929b42c))
+
 ## [0.15.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.14.0...jublapp-v0.15.0) (2026-12-01)
 
 
