@@ -7,7 +7,6 @@
 // (das Sheet muss für ihn zum Bearbeiten freigegeben sein).
 const { httpGet, httpPost, httpPut } = require("./http");
 const { getAccessToken } = require("./google-auth");
-const { sanitizeCell } = require("./sheets-api");
 
 const FIRST_NAME_COL = 3; // Spalte D
 const LAST_COL = 25; // Spalte Z
@@ -46,6 +45,11 @@ function cellDate(value) {
 
 function text(value) {
   return value === undefined || value === null ? "" : String(value).trim();
+}
+
+/** Name für Vergleiche: Leerzeichen zusammengefasst, ohne Gross-/Kleinschreibung. */
+function norm(value) {
+  return text(value).replace(/\s+/g, " ").toLowerCase();
 }
 
 function names(row) {
@@ -127,8 +131,8 @@ function createSheets(request = defaultRequest) {
       if (!validRow(zeile)) return "not_found";
       const row = await readRow(sheetId, zeile);
       if (!parseTermin(row, zeile)) return "not_found";
-      const lower = name.toLowerCase();
-      if (names(row).some((n) => n.toLowerCase() === lower)) return "duplicate";
+      const wanted = norm(name);
+      if (names(row).some((n) => norm(n) === wanted)) return "duplicate";
       let col = -1;
       for (let c = FIRST_NAME_COL; c <= LAST_COL; c++) {
         if (text(row[c]) === "") {
@@ -137,8 +141,9 @@ function createSheets(request = defaultRequest) {
         }
       }
       if (col < 0) return "full";
-      await request("PUT", sheetId, `${colLetter(col)}${zeile}?valueInputOption=USER_ENTERED`, {
-        values: [[sanitizeCell(name)]],
+      // RAW: Der Name bleibt Text (keine Formel, kein Datum, keine Zahl).
+      await request("PUT", sheetId, `${colLetter(col)}${zeile}?valueInputOption=RAW`, {
+        values: [[name]],
       });
       return "ok";
     },
@@ -148,9 +153,9 @@ function createSheets(request = defaultRequest) {
       if (!validRow(zeile)) return false;
       const row = await readRow(sheetId, zeile);
       if (!parseTermin(row, zeile)) return false;
-      const lower = name.toLowerCase();
+      const wanted = norm(name);
       for (let c = FIRST_NAME_COL; c <= LAST_COL; c++) {
-        if (text(row[c]).toLowerCase() === lower) {
+        if (norm(row[c]) === wanted) {
           await request("POST", sheetId, `${colLetter(c)}${zeile}:clear`);
           return true;
         }

@@ -104,14 +104,14 @@ test("addEintrag füllt die erste freie Zelle und prüft Duplikate", async () =>
   const { request, calls } = fakeSheetRequest(rows);
   const sheets = createSheets(request);
   assert.equal(await sheets.addEintrag(ID, 5, "Dora"), "ok");
-  assert.deepEqual(calls.at(-1), ["PUT", "E5?valueInputOption=USER_ENTERED", { values: [["Dora"]] }]);
+  assert.deepEqual(calls.at(-1), ["PUT", "E5?valueInputOption=RAW", { values: [["Dora"]] }]);
   assert.equal(await sheets.addEintrag(ID, 5, "dora"), "duplicate");
   assert.equal(await sheets.addEintrag(ID, 4, "X"), "not_found"); // keine Gruppenstunde
   assert.equal(await sheets.addEintrag(ID, 1, "X"), "not_found"); // Kopfzeile
   assert.equal(await sheets.addEintrag(ID, 9999, "X"), "not_found");
-  // Formeln werden als Text geschrieben.
+  // Formeln und Datumstexte werden roh als Text geschrieben.
   assert.equal(await sheets.addEintrag(ID, 3, "=1+1"), "ok");
-  assert.deepEqual(calls.at(-1)[2], { values: [["'=1+1"]] });
+  assert.deepEqual(calls.at(-1)[2], { values: [["=1+1"]] });
 });
 
 test("addEintrag meldet eine volle Zeile", async () => {
@@ -128,6 +128,10 @@ test("removeEintrag leert die Zelle", async () => {
   assert.equal(await sheets.removeEintrag(ID, 5, "cleo"), true);
   assert.deepEqual(calls.at(-1).slice(0, 2), ["POST", "F5:clear"]);
   assert.equal(await sheets.removeEintrag(ID, 5, "Cleo"), false);
+  // Doppelte Leerzeichen im Sheet verhindern das Austragen nicht.
+  rows[5 - 1][6] = "Eva  Muster";
+  assert.equal(await sheets.addEintrag(ID, 5, "eva muster"), "duplicate");
+  assert.equal(await sheets.removeEintrag(ID, 5, "Eva Muster"), true);
   assert.equal(await sheets.removeEintrag(ID, 4, "Anna"), false);
 });
 

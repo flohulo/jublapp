@@ -33,6 +33,10 @@ class PlanungScreen extends StatefulWidget {
 class _PlanungScreenState extends State<PlanungScreen> {
   PlanungDaten? _daten;
 
+  /// Zuletzt geladene Semester, damit man auch bei einem Ladefehler des
+  /// gewählten Semesters zu einem anderen wechseln kann.
+  List<PlanungSemester> _semester = const [];
+
   /// Vom Nutzer gewähltes Semester; `null` zeigt das neuste.
   int? _semesterId;
   bool _failed = false;
@@ -58,11 +62,21 @@ class _PlanungScreenState extends State<PlanungScreen> {
         semester: _semesterId,
       );
       if (!mounted) return;
-      setState(() => _daten = daten);
+      setState(() {
+        _daten = daten;
+        _semester = daten.semester;
+      });
     } on UnauthorizedException {
       return;
     } catch (e) {
       if (!mounted) return;
+      // Das gewählte Semester wurde inzwischen entfernt: das neuste zeigen.
+      if (e is ApiException &&
+          e.message == 'not_found' &&
+          _semesterId != null) {
+        _semesterId = null;
+        return _load();
+      }
       setState(() {
         _failed = true;
         _errorCode = e is ApiException ? e.detail : null;
@@ -116,7 +130,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
   }
 
   Future<void> _selectSemester(int id) async {
-    if (_busy || id == _daten?.aktiv) return;
+    if (_busy || id == (_daten?.aktiv ?? _semesterId)) return;
     _semesterId = id;
     setState(() => _daten = null);
     await _load();
@@ -183,6 +197,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
     if (_failed) {
       return Column(
         children: [
+          _buildSemesterChips(_semester, _semesterId),
           Text(context.t('planung.load_error'), textAlign: TextAlign.center),
           if (_errorCode != null) ...[
             const SizedBox(height: 8),
@@ -213,22 +228,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (daten.semester.length > 1) ...[
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final s in daten.semester)
-                ChoiceChip(
-                  key: Key('planung-semester-${s.id}'),
-                  label: Text(s.name),
-                  selected: s.id == daten.aktiv,
-                  onSelected: (_) => _selectSemester(s.id),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-        ],
+        _buildSemesterChips(daten.semester, daten.aktiv),
         if (termine.isEmpty)
           Text(
             context.t('planung.empty'),
@@ -240,6 +240,27 @@ class _PlanungScreenState extends State<PlanungScreen> {
           const SizedBox(height: 12),
         ],
       ],
+    );
+  }
+
+  /// Auswahl des Semesters; erst ab zwei Semestern sichtbar.
+  Widget _buildSemesterChips(List<PlanungSemester> semester, int? aktiv) {
+    if (semester.length < 2) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final s in semester)
+            ChoiceChip(
+              key: Key('planung-semester-${s.id}'),
+              label: Text(s.name),
+              selected: s.id == (aktiv ?? semester.first.id),
+              onSelected: (_) => _selectSemester(s.id),
+            ),
+        ],
+      ),
     );
   }
 
