@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { validateSemester, validateName } = require("./planung-store");
-const { createSheets, sheetIdFromLink, cellDate, parseTermin } = require("./planung-sheet");
+const { createSheets, sheetIdFromLink, cellDate, parseTermin, knownNames } = require("./planung-sheet");
 const { createHandler, todayZurich } = require("./planung-handler");
 
 const ID = "1AbCdEfGhIjKlMnOpQrStUvWxYz0123456789";
@@ -41,32 +41,62 @@ test("cellDate versteht Text und Sheets-Datumszahlen", () => {
   assert.equal(cellDate(undefined), null);
 });
 
-test("parseTermin liest Zeile mit Namen und Vorgaben", () => {
-  assert.deepEqual(parseTermin(["7.3.2026", " Wölfe ", 3, "Anna", "", "Ben"], 4), {
-    id: 4,
-    datum: "2026-03-07",
-    titel: "Wölfe",
-    benoetigt: 3,
-    leitende: [{ name: "Anna" }, { name: "Ben" }],
-  });
-  assert.equal(parseTermin(["7.3.2026"], 2).benoetigt, 2);
-  assert.equal(parseTermin(["7.3.2026", "A", "x"], 2).benoetigt, 2);
-  assert.equal(parseTermin(["Datum", "Titel"], 1), null);
-});
-
 test("todayZurich nutzt Schweizer Zeit", () => {
   // 23:30 UTC am 31.12. ist in Zürich schon Neujahr.
   assert.equal(todayZurich(new Date("2026-12-31T23:30:00Z")), "2027-01-01");
 });
 
-// Gefälschtes Sheet: Zeile 1 Überschriften, danach Gruppenstunden.
+// Layout wie im echten Sheet: A Datum, B Hauptleitung, C Hilfsleitung, D Bemerkung.
+const sheetRows = () => [
+  ["", "Hauptleitung", "Hilfsleitung", ""],
+  ["7.8.2026", "Ferien"],
+  ["21.8.2026", "Silvan", "Kathrin"],
+  ["28.8.2026", "Florian", "Michaela", "Vorbereitung Neuzuzügertag"],
+  ["29.8.2026", "Neuzuzügertag"],
+  ["6.11.2026", "(Florian)", "(Magdalena)", "evtl. Pippilangstrumpftag"],
+  ["13.11.2026", "Silvan"], // Hauptleitung gesetzt, Hilfsleitung offen
+  ["20.11.2026", "", ""], // beide offen
+  ["Pause"], // kein Datum
+];
+
+test("knownNames sammelt Namen aus Zeilen mit Hilfsleitung", () => {
+  const known = knownNames(sheetRows().slice(1));
+  assert.deepEqual([...known].sort(), ["florian", "kathrin", "magdalena", "michaela", "silvan"]);
+});
+
+test("parseTermin unterscheidet Gruppenstunde und Hinweis", () => {
+  const rows = sheetRows();
+  const known = knownNames(rows.slice(1));
+  assert.deepEqual(parseTermin(rows[1], 2, known), {
+    id: 2, datum: "2026-08-07", typ: "hinweis", titel: "Ferien", bemerkung: "",
+  });
+  assert.deepEqual(parseTermin(rows[3], 4, known), {
+    id: 4, datum: "2026-08-28", typ: "gruppenstunde", haupt: "Florian", hilfs: "Michaela",
+    bemerkung: "Vorbereitung Neuzuzügertag",
+  });
+  assert.equal(parseTermin(rows[4], 5, known).typ, "hinweis");
+  // Nur ein bekannter Name in B: Gruppenstunde mit offener Hilfsleitung.
+  assert.deepEqual(parseTermin(rows[6], 7, known), {
+    id: 7, datum: "2026-11-13", typ: "gruppenstunde", haupt: "Silvan", hilfs: "", bemerkung: "",
+  });
+  // Leere Zeile mit Datum: beide Stellen offen.
+  assert.deepEqual(parseTermin(rows[7], 8, known), {
+    id: 8, datum: "2026-11-20", typ: "gruppenstunde", haupt: "", hilfs: "", bemerkung: "",
+  });
+  assert.equal(parseTermin(rows[8], 9, known), null);
+  assert.equal(parseTermin(rows[0], 1, known), null);
+  // Klammern (unsichere Zusage) bleiben im Text.
+  assert.equal(parseTermin(rows[5], 6, known).haupt, "(Florian)");
+});
+
+// Gefälschtes Sheet.
 function fakeSheetRequest(rows) {
   const calls = [];
   const request = async (method, sheetId, path, body) => {
     calls.push([method, path, body]);
     const range = path.split("?")[0];
     if (method === "GET") {
-      const one = /^A(\d+):Z\1$/.exec(range);
+      const one = /^A(\d+):D\1$/.exec(range);
       if (one) return { values: [rows[Number(one[1]) - 1] || []] };
       return { values: rows };
     }
@@ -79,60 +109,55 @@ function fakeSheetRequest(rows) {
   return { request, calls };
 }
 
-const sheetRows = () => [
-  ["Datum", "Gruppe", "Benötigt", "Leitende"],
-  [46000, "Alt", 2, "Zoe"], // Dezember 2025
-  ["5.12.2026", "Wölfe", 2, "Anna"],
-  ["Pause"],
-  [46400, "Füchse", 1, "Ben", "", "Cleo"], // 13.1.2027
-];
-
 test("readTermine: ab heute, nach Datum, mit Zeilennummer", async () => {
   const { request } = fakeSheetRequest(sheetRows());
-  const termine = await createSheets(request).readTermine(ID, "2026-03-01");
+  const termine = await createSheets(request).readTermine(ID, "2026-08-28");
   assert.deepEqual(
-    termine.map((t) => [t.id, t.datum, t.titel, t.leitende.map((e) => e.name)]),
+    termine.map((t) => [t.id, t.datum, t.typ]),
     [
-      [3, "2026-12-05", "Wölfe", ["Anna"]],
-      [5, "2027-01-13", "Füchse", ["Ben", "Cleo"]],
+      [4, "2026-08-28", "gruppenstunde"],
+      [5, "2026-08-29", "hinweis"],
+      [6, "2026-11-06", "gruppenstunde"],
+      [7, "2026-11-13", "gruppenstunde"],
+      [8, "2026-11-20", "gruppenstunde"],
     ],
   );
 });
 
-test("addEintrag füllt die erste freie Zelle und prüft Duplikate", async () => {
+test("addEintrag füllt die gewählte Stelle und prüft Duplikate", async () => {
   const rows = sheetRows();
   const { request, calls } = fakeSheetRequest(rows);
   const sheets = createSheets(request);
-  assert.equal(await sheets.addEintrag(ID, 5, "Dora"), "ok");
-  assert.deepEqual(calls.at(-1), ["PUT", "E5?valueInputOption=RAW", { values: [["Dora"]] }]);
-  assert.equal(await sheets.addEintrag(ID, 5, "dora"), "duplicate");
-  assert.equal(await sheets.addEintrag(ID, 4, "X"), "not_found"); // keine Gruppenstunde
-  assert.equal(await sheets.addEintrag(ID, 1, "X"), "not_found"); // Kopfzeile
-  assert.equal(await sheets.addEintrag(ID, 9999, "X"), "not_found");
-  // Formeln und Datumstexte werden roh als Text geschrieben.
-  assert.equal(await sheets.addEintrag(ID, 3, "=1+1"), "ok");
+  assert.equal(await sheets.addEintrag(ID, 7, "hilfs", "Dora"), "ok");
+  assert.deepEqual(calls.at(-1), ["PUT", "C7?valueInputOption=RAW", { values: [["Dora"]] }]);
+  assert.equal(await sheets.addEintrag(ID, 8, "haupt", "Eva"), "ok");
+  assert.deepEqual(calls.at(-1)[0] + calls.at(-1)[1], "PUTB8?valueInputOption=RAW");
+  assert.equal(await sheets.addEintrag(ID, 8, "hilfs", "eva"), "duplicate");
+  assert.equal(await sheets.addEintrag(ID, 8, "hilfs", "Silvan"), "ok");
+  assert.equal(await sheets.addEintrag(ID, 8, "hilfs", "Zoe"), "taken");
+  assert.equal(await sheets.addEintrag(ID, 9, "haupt", "X"), "not_found"); // kein Datum
+  assert.equal(await sheets.addEintrag(ID, 1, "haupt", "X"), "not_found"); // Kopfzeile
+  assert.equal(await sheets.addEintrag(ID, 9999, "haupt", "X"), "not_found");
+  assert.equal(await sheets.addEintrag(ID, 7, "chef", "X"), "not_found");
+  // Formeln werden roh als Text geschrieben; (Florian) zählt als Florian.
+  assert.equal(await sheets.addEintrag(ID, 2, "hilfs", "=1+1"), "ok");
   assert.deepEqual(calls.at(-1)[2], { values: [["=1+1"]] });
+  assert.equal(await sheets.addEintrag(ID, 6, "haupt", "florian"), "duplicate");
 });
 
-test("addEintrag meldet eine volle Zeile", async () => {
-  const rows = sheetRows();
-  rows[2] = ["5.12.2026", "W", 2, ...Array.from({ length: 23 }, (_, i) => `P${i}`)];
-  const { request } = fakeSheetRequest(rows);
-  assert.equal(await createSheets(request).addEintrag(ID, 3, "Neu"), "full");
-});
-
-test("removeEintrag leert die Zelle", async () => {
+test("removeEintrag leert nur die Zelle mit dem Namen", async () => {
   const rows = sheetRows();
   const { request, calls } = fakeSheetRequest(rows);
   const sheets = createSheets(request);
-  assert.equal(await sheets.removeEintrag(ID, 5, "cleo"), true);
-  assert.deepEqual(calls.at(-1).slice(0, 2), ["POST", "F5:clear"]);
-  assert.equal(await sheets.removeEintrag(ID, 5, "Cleo"), false);
-  // Doppelte Leerzeichen im Sheet verhindern das Austragen nicht.
-  rows[5 - 1][6] = "Eva  Muster";
-  assert.equal(await sheets.addEintrag(ID, 5, "eva muster"), "duplicate");
-  assert.equal(await sheets.removeEintrag(ID, 5, "Eva Muster"), true);
-  assert.equal(await sheets.removeEintrag(ID, 4, "Anna"), false);
+  assert.equal(await sheets.removeEintrag(ID, 4, "hilfs", "michaela"), true);
+  assert.deepEqual(calls.at(-1).slice(0, 2), ["POST", "C4:clear"]);
+  assert.equal(await sheets.removeEintrag(ID, 4, "hilfs", "Michaela"), false);
+  assert.equal(await sheets.removeEintrag(ID, 4, "haupt", "Silvan"), false); // anderer Name
+  assert.equal(await sheets.removeEintrag(ID, 9, "haupt", "X"), false);
+  // Klammern und doppelte Leerzeichen im Sheet verhindern das Austragen nicht.
+  assert.equal(await sheets.removeEintrag(ID, 6, "haupt", "Florian"), true);
+  rows[7][1] = "Eva  Muster";
+  assert.equal(await sheets.removeEintrag(ID, 8, "haupt", "Eva Muster"), true);
 });
 
 function fakeStore(overrides = {}) {
@@ -156,13 +181,13 @@ function fakeSheets(overrides = {}) {
     check: async (id) => calls.push(["check", id]),
     readTermine: async (id, ab) => (
       calls.push(["readTermine", id, ab]),
-      [{ id: 3, datum: "2026-12-05", titel: "W", benoetigt: 2, leitende: [] }]
+      [{ id: 3, datum: "2026-12-05", typ: "gruppenstunde", haupt: "", hilfs: "", bemerkung: "" }]
     ),
-    addEintrag: async (id, zeile, name) => (
-      calls.push(["addEintrag", id, zeile, name]),
-      zeile === 9 ? "not_found" : name === "Dup" ? "duplicate" : "ok"
+    addEintrag: async (id, zeile, rolle, name) => (
+      calls.push(["addEintrag", id, zeile, rolle, name]),
+      zeile === 9 ? "not_found" : name === "Dup" ? "duplicate" : name === "Spät" ? "taken" : "ok"
     ),
-    removeEintrag: async (id, zeile, name) => (calls.push(["removeEintrag", id, zeile, name]), zeile !== 9),
+    removeEintrag: async (id, zeile, rolle, name) => (calls.push(["removeEintrag", id, zeile, rolle, name]), zeile !== 9),
     ...overrides,
   };
 }
@@ -249,26 +274,32 @@ test("Semester verwalten nur als Admin", async () => {
   assert.deepEqual(store.calls, []);
   // Lesen, ein- und austragen bleiben ohne Admin möglich.
   assert.equal((await h(req("GET"))).status, 200);
-  assert.equal((await h(req("POST", "?semester=2&zeile=3", { name: "Anna" }))).status, 200);
-  assert.equal((await h(req("DELETE", "?semester=2&zeile=3&name=Anna"))).status, 200);
+  assert.equal((await h(req("POST", "?semester=2&zeile=3&rolle=haupt", { name: "Anna" }))).status, 200);
+  assert.equal((await h(req("DELETE", "?semester=2&zeile=3&rolle=haupt&name=Anna"))).status, 200);
 });
 
 test("ein- und austragen", async () => {
   const sheets = fakeSheets();
   const h = handler({ sheets });
-  assert.equal((await h(req("POST", "?semester=2&zeile=3", { name: "Anna" }))).status, 200);
-  assert.deepEqual(sheets.calls.at(-1), ["addEintrag", ID, 3, "Anna"]);
-  const dup = await h(req("POST", "?semester=2&zeile=3", { name: "Dup" }));
+  const url = "?semester=2&zeile=3&rolle=hilfs";
+  assert.equal((await h(req("POST", url, { name: "Anna" }))).status, 200);
+  assert.deepEqual(sheets.calls.at(-1), ["addEintrag", ID, 3, "hilfs", "Anna"]);
+  const dup = await h(req("POST", url, { name: "Dup" }));
   assert.equal(dup.status, 409);
   assert.equal((await dup.json()).error, "duplicate");
-  assert.equal((await h(req("POST", "?semester=2&zeile=9", { name: "A" }))).status, 404);
-  assert.equal((await h(req("POST", "?semester=7&zeile=3", { name: "A" }))).status, 404);
-  assert.equal((await h(req("POST", "?semester=2&zeile=x", { name: "A" }))).status, 400);
-  assert.equal((await h(req("POST", "?semester=2&zeile=3", { name: "" }))).status, 400);
-  assert.equal((await h(req("DELETE", "?semester=2&zeile=3&name=Anna"))).status, 200);
-  assert.deepEqual(sheets.calls.at(-1), ["removeEintrag", ID, 3, "Anna"]);
-  assert.equal((await h(req("DELETE", "?semester=2&zeile=9&name=Anna"))).status, 404);
-  assert.equal((await h(req("DELETE", "?semester=2&zeile=3"))).status, 400);
+  const taken = await h(req("POST", url, { name: "Spät" }));
+  assert.equal(taken.status, 409);
+  assert.equal((await taken.json()).error, "taken");
+  assert.equal((await h(req("POST", "?semester=2&zeile=9&rolle=haupt", { name: "A" }))).status, 404);
+  assert.equal((await h(req("POST", "?semester=7&zeile=3&rolle=haupt", { name: "A" }))).status, 404);
+  assert.equal((await h(req("POST", "?semester=2&zeile=x&rolle=haupt", { name: "A" }))).status, 400);
+  assert.equal((await h(req("POST", "?semester=2&zeile=3&rolle=chef", { name: "A" }))).status, 400);
+  assert.equal((await h(req("POST", url, { name: "" }))).status, 400);
+  assert.equal((await h(req("DELETE", `${url}&name=Anna`))).status, 200);
+  assert.deepEqual(sheets.calls.at(-1), ["removeEintrag", ID, 3, "hilfs", "Anna"]);
+  assert.equal((await h(req("DELETE", "?semester=2&zeile=9&rolle=haupt&name=Anna"))).status, 404);
+  assert.equal((await h(req("DELETE", url))).status, 400);
+  assert.equal((await h(req("DELETE", "?semester=2&zeile=3&name=Anna"))).status, 400);
 });
 
 test("Fehler beim Lesen ergibt 503 mit Code", async () => {

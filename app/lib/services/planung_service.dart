@@ -19,36 +19,60 @@ class PlanungSemester {
   final String name;
 }
 
-/// Ein Gruppenstunden-Termin (eine Zeile im Sheet) mit den eingetragenen
-/// Leitenden. [id] ist die Zeilennummer im Sheet.
+/// Stelle bei einer Gruppenstunde: Haupt- oder Hilfsleitung.
+enum PlanungRolle {
+  haupt,
+  hilfs;
+
+  /// Wert im API-Aufruf.
+  String get api => name;
+}
+
+/// Ein Termin (eine Zeile im Sheet): entweder eine Gruppenstunde mit Haupt- und
+/// Hilfsleitung oder ein Hinweis ohne Gruppenstunde (z. B. Ferien). [id] ist
+/// die Zeilennummer im Sheet.
 class PlanungTermin {
   const PlanungTermin({
     required this.id,
     required this.datum,
+    required this.hinweis,
     required this.titel,
-    required this.benoetigt,
-    required this.leitende,
+    required this.haupt,
+    required this.hilfs,
+    required this.bemerkung,
   });
 
-  factory PlanungTermin.fromJson(Map<String, dynamic> json) => PlanungTermin(
-    id: (json['id'] as num).toInt(),
-    datum: DateTime.parse(json['datum'] as String),
-    titel: json['titel'] as String,
-    benoetigt: (json['benoetigt'] as num).toInt(),
-    leitende: [
-      for (final e in json['leitende'] as List<dynamic>)
-        (e as Map<String, dynamic>)['name'] as String,
-    ],
-  );
+  factory PlanungTermin.fromJson(Map<String, dynamic> json) {
+    final hinweis = json['typ'] == 'hinweis';
+    return PlanungTermin(
+      id: (json['id'] as num).toInt(),
+      datum: DateTime.parse(json['datum'] as String),
+      hinweis: hinweis,
+      titel: hinweis ? json['titel'] as String : '',
+      haupt: hinweis ? '' : json['haupt'] as String,
+      hilfs: hinweis ? '' : json['hilfs'] as String,
+      bemerkung: json['bemerkung'] as String,
+    );
+  }
 
   final int id;
   final DateTime datum;
-  final String titel;
-  final int benoetigt;
-  final List<String> leitende;
 
-  int get fehlend =>
-      benoetigt > leitende.length ? benoetigt - leitende.length : 0;
+  /// `true` bei Ferien, Anlässen usw.: nichts einzutragen.
+  final bool hinweis;
+
+  /// Text des Hinweises (nur bei [hinweis]).
+  final String titel;
+
+  /// Eingetragene Namen, leer = noch offen.
+  final String haupt;
+  final String hilfs;
+  final String bemerkung;
+
+  String name(PlanungRolle rolle) =>
+      rolle == PlanungRolle.haupt ? haupt : hilfs;
+
+  bool get besetzt => haupt.isNotEmpty && hilfs.isNotEmpty;
 }
 
 /// Antwort der Leiterplanung: alle Semester, das angezeigte und dessen Termine.
@@ -119,12 +143,26 @@ class PlanungService {
   Future<void> removeSemester(int id) async =>
       _ensureOk(await _admin.adminRequest('DELETE', '$path?semester=$id'));
 
-  Future<void> eintragen(int semester, int terminId, String name) =>
-      _send('POST', '$path?semester=$semester&zeile=$terminId', {'name': name});
+  Future<void> eintragen(
+    int semester,
+    int terminId,
+    PlanungRolle rolle,
+    String name,
+  ) => _send(
+    'POST',
+    '$path?semester=$semester&zeile=$terminId&rolle=${rolle.api}',
+    {'name': name},
+  );
 
-  Future<void> austragen(int semester, int terminId, String name) => _send(
+  Future<void> austragen(
+    int semester,
+    int terminId,
+    PlanungRolle rolle,
+    String name,
+  ) => _send(
     'DELETE',
-    '$path?semester=$semester&zeile=$terminId&name=${Uri.encodeQueryComponent(name)}',
+    '$path?semester=$semester&zeile=$terminId&rolle=${rolle.api}'
+        '&name=${Uri.encodeQueryComponent(name)}',
   );
 
   Future<void> _send(

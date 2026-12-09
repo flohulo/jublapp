@@ -51,7 +51,7 @@ Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.net
 | `/api/einkauf` | `einkauf.mjs` | GET, POST, PUT `?id=`, DELETE `?id=` | PIN | DB `einkauf` |
 | `/api/einkauf-vorlage` | `einkauf-vorlage.mjs` | GET `?id=`; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `einkauf_vorlage` |
 | `/api/schublade` | `schublade.mjs` | GET `?id=` (Artikel, Menge, mengeFrei), POST `?id=` `{menge?}` (auf die Liste) | ohne Sitzung erreichbar; die Function verlangt PIN-Login, ausser der Code hat `ohne_login` | DB `einkauf_vorlage`, `einkauf` |
-| `/api/planung` | `planung.mjs` | GET `[?semester=]` (Termine ab heute, Zeitzone Europe/Zurich, ohne Angabe das neuste Semester), GET `?nur_semester=1` (Semester und `konto`, ohne das Sheet zu lesen), POST `?semester=&zeile=` `{name}` (eintragen), DELETE `?semester=&zeile=&name=` (austragen); POST `{name, link}` und DELETE `?semester=` (Semester hinzufügen/entfernen) nur Admin (sonst 403 `admin_required`) | PIN, Semester verwalten zusätzlich Admin | DB `planung_semester`, Google Sheet je Semester |
+| `/api/planung` | `planung.mjs` | GET `[?semester=]` (Termine ab heute, Zeitzone Europe/Zurich, ohne Angabe das neuste Semester), GET `?nur_semester=1` (Semester und `konto`, ohne das Sheet zu lesen), POST `?semester=&zeile=&rolle=haupt|hilfs` `{name}` (eintragen), DELETE `?semester=&zeile=&rolle=&name=` (austragen); POST `{name, link}` und DELETE `?semester=` (Semester hinzufügen/entfernen) nur Admin (sonst 403 `admin_required`) | PIN, Semester verwalten zusätzlich Admin | DB `planung_semester`, Google Sheet je Semester |
 | kein HTTP-Endpunkt | `monthly-export.js` | zeitgesteuert, am 1. jedes Monats um 00:00 UTC | intern | liest Sheets, schickt PDF per Mail |
 
 Fehlercodes kommen als `{"ok": false, "error": "<code>"}`; bei Datenbankfehlern zusätzlich ein kurzer `code` (Postgres-Code oder Fehlername) ohne Meldungstext.
@@ -83,16 +83,18 @@ Ein Tabellendokument (`GOOGLE_SHEET_ID`), Zugriff über einen Service-Account. D
 
 ### Sheet der Leiterplanung
 
-Jedes Semester hat ein **eigenes Tabellendokument** (nicht `GOOGLE_SHEET_ID`); der Admin trägt dessen Link in der App ein (`lib/planung-sheet.js`). Gelesen und beschrieben wird das **erste Blatt**, Zeile 1 sind Überschriften, ab Zeile 2 je Gruppenstunde eine Zeile (bis Zeile 300):
+Jedes Semester hat ein **eigenes Tabellendokument** (nicht `GOOGLE_SHEET_ID`); der Admin trägt dessen Link in der App ein (`lib/planung-sheet.js`). Gelesen und beschrieben wird das **erste Blatt**, Zeile 1 sind Überschriften, ab Zeile 2 je Datum eine Zeile (bis Zeile 300):
 
 | Spalte | Inhalt |
 | --- | --- |
 | A | Datum (Datumszelle oder Text `TT.MM.JJJJ`); Zeilen ohne gültiges Datum werden ignoriert |
-| B | Gruppe oder Programm |
-| C | benötigte Leitende (1 bis 20, sonst 2) |
-| D bis Z | je Zelle ein Name |
+| B | Hauptleitung |
+| C | Hilfsleitung |
+| D | Bemerkung (Anzeige, z. B. „Vorbereitung Neuzuzügertag“) |
 
-Die Termin-ID in der API ist die Zeilennummer. Eintragen schreibt den Namen in die erste freie Zelle ab Spalte D, Austragen leert die Zelle (Lücken sind erlaubt). Zwei gleichzeitige Eintragungen in dieselbe Zeile können sich überschreiben, das Risiko ist bei einer Schar klein.
+Die Termin-ID in der API ist die Zeilennummer. Eintragen schreibt den Namen als Text (`RAW`) in B (`rolle=haupt`) oder C (`rolle=hilfs`), Austragen leert die Zelle, wenn dort noch derselbe Name steht. Ist die Stelle inzwischen besetzt, antwortet der Server 409 `taken`, steht der Name schon in der Zeile 409 `duplicate`. Klammern um einen Namen (`(Florian)`, unsichere Zusage) zählen als besetzt und werden beim Vergleich ignoriert.
+
+**Hinweiszeilen:** Steht nur in B ein Text und C ist leer (`Ferien`, `Kinderfestival`), ist die Zeile ein Hinweis ohne Gruppenstunde (`typ: "hinweis"`). Eine Gruppenstunde mit offener Hilfsleitung sieht genauso aus; die App unterscheidet sie daran, dass der Text ein bekannter Name ist, also in einer Zeile mit Hilfsleitung als Haupt- oder Hilfsleitung vorkommt (`knownNames` in `planung-sheet.js`). Ein Name, der im ganzen Semester nur ein einziges Mal und ohne Hilfsleitung steht, erscheint deshalb als Hinweis. Zeilen mit leerem B und C sind Gruppenstunden, bei denen beide Stellen offen sind. Zwei gleichzeitige Eintragungen in dieselbe Zeile können sich überschreiben, das Risiko ist bei einer Schar klein.
 
 ---
 

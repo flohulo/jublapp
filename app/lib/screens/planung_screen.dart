@@ -99,12 +99,12 @@ class _PlanungScreenState extends State<PlanungScreen> {
       final code = e is ApiException ? e.message : '';
       final key = switch (code) {
         'duplicate' => 'planung.error_duplicate',
-        'full' => 'planung.error_full',
+        'taken' => 'planung.error_taken',
         'not_found' => 'planung.error_gone',
         _ => 'planung.error_save',
       };
       messenger.showSnackBar(SnackBar(content: Text(i18n.t(key))));
-      if (code == 'not_found') await _load();
+      if (code == 'not_found' || code == 'taken') await _load();
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -136,14 +136,14 @@ class _PlanungScreenState extends State<PlanungScreen> {
     await _load();
   }
 
-  Future<void> _eintragen(PlanungTermin t) async {
+  Future<void> _eintragen(PlanungTermin t, PlanungRolle rolle) async {
     final name = await showDialog<String>(
       context: context,
       builder: (_) => _NameDialog(initial: _lastName, termin: t),
     );
     if (name == null || name.trim().isEmpty) return;
     _lastName = name.trim();
-    await _change((s) => s.eintragen(_daten!.aktiv!, t.id, name.trim()));
+    await _change((s) => s.eintragen(_daten!.aktiv!, t.id, rolle, name.trim()));
   }
 
   Future<bool> _confirm(String title, String text) async {
@@ -169,16 +169,22 @@ class _PlanungScreenState extends State<PlanungScreen> {
     return ok == true;
   }
 
-  Future<void> _austragen(PlanungTermin t, String name) async {
+  Future<void> _austragen(
+    PlanungTermin t,
+    PlanungRolle rolle,
+    String name,
+  ) async {
     final i18n = context.read<I18n>();
     final ok = await _confirm(
       i18n.t('planung.remove_person_title'),
       i18n.t('planung.remove_person_text', {
         'name': name,
-        'termin': '${planungDateLabel(i18n, t.datum)}, ${t.titel}',
+        'termin': planungDateLabel(i18n, t.datum),
       }),
     );
-    if (ok) await _change((s) => s.austragen(_daten!.aktiv!, t.id, name));
+    if (ok) {
+      await _change((s) => s.austragen(_daten!.aktiv!, t.id, rolle, name));
+    }
   }
 
   @override
@@ -265,14 +271,39 @@ class _PlanungScreenState extends State<PlanungScreen> {
   }
 
   Widget _buildTermin(BuildContext context, PlanungTermin t) {
-    final complete = t.fehlend == 0;
+    final datum = Text(
+      planungDateLabel(context.watch<I18n>(), t.datum),
+      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+    );
+    if (t.hinweis) {
+      return Container(
+        key: Key('planung-termin-${t.id}'),
+        color: Colors.white,
+        padding: const EdgeInsets.fromLTRB(16, 8, 12, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            datum,
+            Text(t.titel, style: const TextStyle(color: AppColors.muted)),
+            if (t.bemerkung.isNotEmpty)
+              Text(t.bemerkung, style: const TextStyle(color: AppColors.muted)),
+          ],
+        ),
+      );
+    }
+    final status = switch ((t.haupt.isEmpty, t.hilfs.isEmpty)) {
+      (false, false) => 'planung.status_complete',
+      (true, false) => 'planung.status_missing_haupt',
+      (false, true) => 'planung.status_missing_hilfs',
+      (true, true) => 'planung.status_missing_both',
+    };
     return Container(
       key: Key('planung-termin-${t.id}'),
       decoration: BoxDecoration(
         color: Colors.white,
         border: Border(
           left: BorderSide(
-            color: complete ? AppColors.success : AppColors.error,
+            color: t.besetzt ? AppColors.success : AppColors.error,
             width: 4,
           ),
         ),
@@ -281,62 +312,49 @@ class _PlanungScreenState extends State<PlanungScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      planungDateLabel(context.watch<I18n>(), t.datum),
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    Text(t.titel),
-                  ],
-                ),
-              ),
-            ],
-          ),
+          datum,
+          if (t.bemerkung.isNotEmpty)
+            Text(t.bemerkung, style: const TextStyle(color: AppColors.muted)),
           const SizedBox(height: 4),
           Text(
-            complete
-                ? context.t('planung.status_complete', {
-                    'count': t.leitende.length,
-                  })
-                : context.t('planung.status_missing', {
-                    'missing': t.fehlend,
-                    'needed': t.benoetigt,
-                  }),
+            context.t(status),
             key: Key('planung-status-${t.id}'),
             style: TextStyle(
-              color: complete ? AppColors.success : AppColors.error,
+              color: t.besetzt ? AppColors.success : AppColors.error,
               fontSize: 13,
             ),
           ),
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              for (final name in t.leitende)
-                InputChip(
-                  key: Key('planung-person-${t.id}-$name'),
-                  label: Text(name),
-                  onDeleted: _busy ? null : () => _austragen(t, name),
-                  deleteButtonTooltipMessage: context.t('common.remove'),
-                ),
-              ActionChip(
-                key: Key('planung-eintragen-${t.id}'),
-                avatar: const FaIcon(FontAwesomeIcons.userPlus, size: 14),
-                label: Text(context.t('planung.sign_up')),
-                onPressed: _busy ? null : () => _eintragen(t),
-              ),
-            ],
-          ),
+          for (final rolle in PlanungRolle.values) _buildStelle(t, rolle),
+        ],
+      ),
+    );
+  }
+
+  /// Eine Stelle (Haupt- oder Hilfsleitung): Name zum Austragen oder Knopf zum Eintragen.
+  Widget _buildStelle(PlanungTermin t, PlanungRolle rolle) {
+    final name = t.name(rolle);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Wrap(
+        spacing: 8,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          Text('${context.t('planung.role_${rolle.api}')}:'),
+          if (name.isNotEmpty)
+            InputChip(
+              key: Key('planung-person-${t.id}-${rolle.api}'),
+              label: Text(name),
+              onDeleted: _busy ? null : () => _austragen(t, rolle, name),
+              deleteButtonTooltipMessage: context.t('common.remove'),
+            )
+          else
+            ActionChip(
+              key: Key('planung-eintragen-${t.id}-${rolle.api}'),
+              avatar: const FaIcon(FontAwesomeIcons.userPlus, size: 14),
+              label: Text(context.t('planung.sign_up')),
+              onPressed: _busy ? null : () => _eintragen(t, rolle),
+            ),
         ],
       ),
     );
