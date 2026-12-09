@@ -36,15 +36,15 @@ Höchstens 200 Codes. Die Liste zeigt hinter der Menge, welche Einstellungen akt
 
 ## Leiterplanung verwalten
 
-Die Gruppenstunden und eingetragenen Leitenden stehen je Semester in einem eigenen Google Sheet (Aufbau: [Aufbau](aufbau.md#sheet-der-leiterplanung)). Leitende dürfen sich nur ein- und austragen; Semester hinzufügen und entfernen geht nur in der Verwaltung.
+Die Gruppenstunden und eingetragenen Leitenden stehen je Semester in einem eigenen Google Sheet (Aufbau: [Aufbau](aufbau.md#sheet-der-leiterplanung)). Leitende dürfen im laufenden Semester alles ändern (eintragen, austragen, wechseln, Bemerkung ändern, Termin anlegen); jede Änderung steht im Verlauf (Spalte E) des Sheets. Semester hinzufügen und entfernen geht nur in der Verwaltung.
 
-1. Neues Google Sheet für das Semester anlegen: Zeile 1 Überschriften, ab Zeile 2 je Datum eine Zeile mit Datum (A), Hauptleitung (B), Hilfsleitung (C) und Bemerkung (D). Tage ohne Gruppenstunde (Ferien, Anlässe) nur mit Text in B eintragen.
+1. Neues Google Sheet für das Semester anlegen: Zeile 1 Überschriften, ab Zeile 2 je Datum eine Zeile mit Datum (A), Hauptleitung (B), Hilfsleitung (C) und Bemerkung (D); Spalten E (Verlauf) und F (Ausfall) füllt die App. Tage ohne Gruppenstunde (Ferien, Anlässe) nur mit Text in B eintragen.
 2. Das Sheet zum **Bearbeiten** für den Service-Account (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) freigeben. Die Verwaltung zeigt die Adresse an.
 3. Auf **Leiterplanung** fünfmal auf den Titel tippen und anmelden.
 4. **Semester hinzufügen:** Name (z. B. „Frühling 2027“) und Link zum Sheet eingeben. Die App prüft dabei, ob sie das Sheet lesen kann; sonst erscheint „Das Sheet konnte nicht gelesen werden“.
 5. Mit dem **Papierkorb** ein Semester aus der App entfernen. Das Sheet bleibt unverändert.
 
-Die Leitenden sehen zuerst das neuste (zuletzt hinzugefügte) Semester und wechseln oben zu älteren. Es erscheinen nur kommende Gruppenstunden. Einzelne Eintragungen oder Tippfehler korrigiert man direkt im Sheet. Eine Zeile, in der nur ein einzelner Name steht und der im ganzen Semester sonst nie vorkommt, zeigt die App als Hinweis statt als Gruppenstunde; dann die Hilfsleitung oder die Zeile anders eintragen. Zeigt die Leiterplanung einen Fehlercode `sheets_403`, ist das Sheet nicht für den Service-Account freigegeben; `sheets_404` heisst, das Sheet gibt es nicht mehr.
+Die Leitenden sehen zuerst das neuste (zuletzt hinzugefügte) Semester und wechseln oben zu älteren. Es erscheinen nur kommende Gruppenstunden. Falsche Daten oder gelöschte Termine korrigiert man direkt im Sheet (die App ändert kein Datum und löscht keine Zeile). Eine Zeile, in der nur ein einzelner Name steht und der im ganzen Semester sonst nie vorkommt, zeigt die App als Hinweis statt als Gruppenstunde; dann die Hilfsleitung oder die Zeile anders eintragen. Zeigt die Leiterplanung einen Fehlercode `sheets_403`, ist das Sheet nicht für den Service-Account freigegeben; `sheets_404` heisst, das Sheet gibt es nicht mehr.
 
 ## PIN ändern
 

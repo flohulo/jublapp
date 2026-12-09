@@ -151,6 +151,7 @@ class TestEnv {
                  'typ': 'hinweis',
                  'titel': 'Ferien',
                  'bemerkung': '',
+                 'verlauf': '',
                },
                {
                  'id': 3,
@@ -159,6 +160,7 @@ class TestEnv {
                  'haupt': 'Anna',
                  'hilfs': '',
                  'bemerkung': 'Vorbereitung Weihnachtsfeier',
+                 'verlauf': '',
                },
                {
                  'id': 4,
@@ -167,6 +169,7 @@ class TestEnv {
                  'haupt': 'Ben',
                  'hilfs': 'Cleo',
                  'bemerkung': '',
+                 'verlauf': '',
                },
              ],
              1: [
@@ -177,6 +180,7 @@ class TestEnv {
                  'haupt': '',
                  'hilfs': '',
                  'bemerkung': 'Biberstunde',
+                 'verlauf': '',
                },
              ],
            },
@@ -608,15 +612,58 @@ class TestEnv {
           headers: json,
         );
       case 'POST' when q.containsKey('semester'):
-        final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
-        final name = data['name'] as String;
-        if (t['haupt'] == name || t['hilfs'] == name) {
-          return error(409, 'duplicate');
+        final sem = int.parse(q['semester']!);
+        final aktion = data['aktion'];
+        if (aktion == 'termin') {
+          final d = (data['datum'] as String).split('.');
+          termine[sem]!.add({
+            'id': termine[sem]!.length + 10,
+            'datum': '${d[2]}-${d[1]}-${d[0]}',
+            'typ': data['typ'],
+            if (data['typ'] == 'hinweis') 'titel': data['titel'],
+            if (data['typ'] != 'hinweis') 'haupt': '',
+            if (data['typ'] != 'hinweis') 'hilfs': '',
+            'bemerkung': data['bemerkung'],
+            'verlauf': 'Termin angelegt von ${data['von']}',
+          });
+          break;
         }
-        if ((t[q['rolle']!] as String).isNotEmpty) return error(409, 'taken');
-        t[q['rolle']!] = name;
+        final t = termin(sem, data['zeile'] as int);
+        final rolle = data['rolle'] as String?;
+        switch (aktion) {
+          case 'eintragen':
+            final name = data['name'] as String;
+            if (t['haupt'] == name || t['hilfs'] == name) {
+              return error(409, 'duplicate');
+            }
+            if ((t[rolle!] as String).isNotEmpty) return error(409, 'taken');
+            if ((t['ausfall'] as String?)?.isNotEmpty ?? false) {
+              return error(409, 'cancelled');
+            }
+            t[rolle] = name;
+          case 'austragen':
+            if (t[rolle!] == data['name']) {
+              t[rolle] = '';
+              t['verlauf'] =
+                  '${t['verlauf']}Ausgetragen von ${data['von']}: ${data['grund']}';
+            }
+          case 'wechseln':
+            if (t[rolle!] != data['alt']) return error(409, 'changed');
+            t[rolle] = data['neu'];
+            t['verlauf'] =
+                '${t['verlauf']}Gewechselt von ${data['von']}: ${data['grund']}';
+          case 'ausfall':
+            t['ausfall'] = data['ausfall'] == true ? data['grund'] : '';
+            t['verlauf'] =
+                '${t['verlauf']}Ausfall von ${data['von']}: ${data['grund']}';
+          case 'bemerkung':
+            t['bemerkung'] = data['bemerkung'];
+            if (data.containsKey('titel')) t['titel'] = data['titel'];
+            t['verlauf'] =
+                '${t['verlauf']}Bemerkung von ${data['von']}: ${data['grund']}';
+        }
       case 'POST' when !isAdmin:
-      case 'DELETE' when !q.containsKey('zeile') && !isAdmin:
+      case 'DELETE' when !isAdmin:
         return error(403, 'admin_required');
       case 'POST':
         if (!(data['link'] as String).contains('/spreadsheets/d/')) {
@@ -632,9 +679,6 @@ class TestEnv {
         final id = planungSemester.length + 10;
         planungSemester.insert(0, {'id': id, 'name': data['name']});
         termine[id] = [];
-      case 'DELETE' when q.containsKey('zeile'):
-        final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
-        if (t[q['rolle']!] == q['name']) t[q['rolle']!] = '';
       case 'DELETE':
         final id = int.parse(q['semester']!);
         planungSemester.removeWhere((s) => s['id'] == id);

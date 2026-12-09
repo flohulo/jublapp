@@ -40,6 +40,8 @@ class PlanungTermin {
     required this.haupt,
     required this.hilfs,
     required this.bemerkung,
+    required this.verlauf,
+    required this.ausfall,
   });
 
   factory PlanungTermin.fromJson(Map<String, dynamic> json) {
@@ -52,6 +54,8 @@ class PlanungTermin {
       haupt: hinweis ? '' : json['haupt'] as String,
       hilfs: hinweis ? '' : json['hilfs'] as String,
       bemerkung: json['bemerkung'] as String,
+      verlauf: (json['verlauf'] as String?) ?? '',
+      ausfall: (json['ausfall'] as String?) ?? '',
     );
   }
 
@@ -69,8 +73,16 @@ class PlanungTermin {
   final String hilfs;
   final String bemerkung;
 
+  /// Änderungsverlauf aus Spalte E des Sheets, eine Zeile je Änderung.
+  final String verlauf;
+
+  /// Grund, wenn die Gruppenstunde ausfällt (Spalte F), sonst leer.
+  final String ausfall;
+
   String name(PlanungRolle rolle) =>
       rolle == PlanungRolle.haupt ? haupt : hilfs;
+
+  bool get abgesagt => ausfall.isNotEmpty;
 
   bool get besetzt => haupt.isNotEmpty && hilfs.isNotEmpty;
 }
@@ -143,27 +155,104 @@ class PlanungService {
   Future<void> removeSemester(int id) async =>
       _ensureOk(await _admin.adminRequest('DELETE', '$path?semester=$id'));
 
+  String _url(int semester) => '$path?semester=$semester';
+
   Future<void> eintragen(
     int semester,
     int terminId,
     PlanungRolle rolle,
     String name,
-  ) => _send(
-    'POST',
-    '$path?semester=$semester&zeile=$terminId&rolle=${rolle.api}',
-    {'name': name},
-  );
+  ) => _send('POST', _url(semester), {
+    'aktion': 'eintragen',
+    'zeile': terminId,
+    'rolle': rolle.api,
+    'name': name,
+  });
 
+  /// [von] ist, wer die Änderung macht; [grund] steht im Verlauf des Sheets.
   Future<void> austragen(
     int semester,
     int terminId,
     PlanungRolle rolle,
-    String name,
-  ) => _send(
-    'DELETE',
-    '$path?semester=$semester&zeile=$terminId&rolle=${rolle.api}'
-        '&name=${Uri.encodeQueryComponent(name)}',
-  );
+    String name, {
+    required String von,
+    required String grund,
+  }) => _send('POST', _url(semester), {
+    'aktion': 'austragen',
+    'zeile': terminId,
+    'rolle': rolle.api,
+    'name': name,
+    'von': von,
+    'grund': grund,
+  });
+
+  Future<void> wechseln(
+    int semester,
+    int terminId,
+    PlanungRolle rolle, {
+    required String alt,
+    required String neu,
+    required String von,
+    required String grund,
+  }) => _send('POST', _url(semester), {
+    'aktion': 'wechseln',
+    'zeile': terminId,
+    'rolle': rolle.api,
+    'alt': alt,
+    'neu': neu,
+    'von': von,
+    'grund': grund,
+  });
+
+  /// [titel] nur bei Hinweisen (Text der Zeile).
+  Future<void> bemerkungAendern(
+    int semester,
+    int terminId, {
+    required String bemerkung,
+    String? titel,
+    required String von,
+    required String grund,
+  }) => _send('POST', _url(semester), {
+    'aktion': 'bemerkung',
+    'zeile': terminId,
+    'bemerkung': bemerkung,
+    'titel': ?titel,
+    'von': von,
+    'grund': grund,
+  });
+
+  /// Gruppenstunde fällt aus ([aus] true, [grund] steht auf der Karte) oder
+  /// findet doch statt ([aus] false).
+  Future<void> ausfallSetzen(
+    int semester,
+    int terminId, {
+    required bool aus,
+    required String von,
+    required String grund,
+  }) => _send('POST', _url(semester), {
+    'aktion': 'ausfall',
+    'zeile': terminId,
+    'ausfall': aus,
+    'von': von,
+    'grund': grund,
+  });
+
+  /// [datum] als `TT.MM.JJJJ`.
+  Future<void> terminAnlegen(
+    int semester, {
+    required String datum,
+    required bool hinweis,
+    String titel = '',
+    String bemerkung = '',
+    required String von,
+  }) => _send('POST', _url(semester), {
+    'aktion': 'termin',
+    'datum': datum,
+    'typ': hinweis ? 'hinweis' : 'gruppenstunde',
+    'titel': titel,
+    'bemerkung': bemerkung,
+    'von': von,
+  });
 
   Future<void> _send(
     String method,

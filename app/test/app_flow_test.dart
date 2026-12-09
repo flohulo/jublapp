@@ -1387,7 +1387,10 @@ void main() {
       expect(find.text('Es fehlt noch die Hilfsleitung'), findsOneWidget);
       expect(find.text('Besetzt'), findsOneWidget);
       expect(find.text('Anna'), findsOneWidget);
-      expect(find.byKey(const Key('planung-eintragen-3-hilfs')), findsOneWidget);
+      expect(
+        find.byKey(const Key('planung-eintragen-3-hilfs')),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('planung-eintragen-3-haupt')), findsNothing);
     });
 
@@ -1416,9 +1419,12 @@ void main() {
           .where('/api/planung')
           .singleWhere((r) => r.method == 'POST');
       expect(post.url.queryParameters['semester'], '2');
-      expect(post.url.queryParameters['zeile'], '3');
-      expect(post.url.queryParameters['rolle'], 'hilfs');
-      expect(post.json, {'name': 'Chiara'});
+      expect(post.json, {
+        'aktion': 'eintragen',
+        'zeile': 3,
+        'rolle': 'hilfs',
+        'name': 'Chiara',
+      });
       expect(find.text('Chiara'), findsOneWidget);
       expect(find.text('Besetzt'), findsNWidgets(2));
 
@@ -1430,15 +1436,227 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Austragen?'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('planung-confirm')));
+      // Der Grund ist Pflicht.
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte einen Grund angeben.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'krank',
+      );
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
       await tester.pumpAndSettle();
       final delete = env
           .where('/api/planung')
-          .singleWhere((r) => r.method == 'DELETE');
-      expect(delete.url.queryParameters['rolle'], 'haupt');
-      expect(delete.url.queryParameters['name'], 'Anna');
+          .where((r) => r.method == 'POST')
+          .last;
+      expect(delete.json['aktion'], 'austragen');
+      expect(delete.json['rolle'], 'haupt');
+      expect(delete.json['name'], 'Anna');
+      expect(delete.json['von'], 'Ben');
+      expect(delete.json['grund'], 'krank');
       expect(find.text('Anna'), findsNothing);
-      expect(find.byKey(const Key('planung-eintragen-3-haupt')), findsOneWidget);
+      expect(
+        find.byKey(const Key('planung-eintragen-3-haupt')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('Leitung wechseln mit Grund', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tester.tap(find.byKey(const Key('planung-person-3-haupt')));
+      await tester.pumpAndSettle();
+      expect(find.text('Leitung wechseln'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('planung-field-neu')),
+        'Tobias',
+      );
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'Tausch',
+      );
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/planung')
+          .where((r) => r.method == 'POST')
+          .last;
+      expect(post.json['aktion'], 'wechseln');
+      expect(post.json['alt'], 'Anna');
+      expect(post.json['neu'], 'Tobias');
+      expect(find.text('Tobias'), findsOneWidget);
+      expect(find.text('Anna'), findsNothing);
+      // Der Verlauf lässt sich aufklappen.
+      await tapKey(tester, 'planung-history-3');
+      expect(find.textContaining('Gewechselt von Ben: Tausch'), findsOneWidget);
+    });
+
+    testWidgets('Wechsel meldet, wenn inzwischen jemand anderes drin steht', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      env.termine[2]!.firstWhere((t) => t['id'] == 3)['haupt'] = 'Dora';
+      await tester.tap(find.byKey(const Key('planung-person-3-haupt')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('planung-field-neu')),
+        'Tobias',
+      );
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.enterText(find.byKey(const Key('planung-field-grund')), 'x');
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Hier hat inzwischen jemand anderes'),
+        findsOneWidget,
+      );
+      expect(find.text('Dora'), findsOneWidget);
+    });
+
+    testWidgets('Bemerkung ändern', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-edit-3');
+      expect(find.text('Vorbereitung Weihnachtsfeier'), findsWidgets);
+      await tester.enterText(
+        find.byKey(const Key('planung-field-bemerkung')),
+        'Treffpunkt Bahnhof',
+      );
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'Ort geändert',
+      );
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/planung')
+          .where((r) => r.method == 'POST')
+          .last;
+      expect(post.json['aktion'], 'bemerkung');
+      expect(post.json.containsKey('titel'), isFalse);
+      expect(find.text('Treffpunkt Bahnhof'), findsOneWidget);
+    });
+
+    testWidgets('Text eines Hinweises ändern', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-edit-2');
+      await tester.enterText(
+        find.byKey(const Key('planung-field-titel')),
+        'Weihnachtsferien',
+      );
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'genauer',
+      );
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Weihnachtsferien'), findsOneWidget);
+    });
+
+    testWidgets('Gruppenstunde fällt aus und findet wieder statt', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-ausfall-3');
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte einen Grund angeben.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'Ferien',
+      );
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/planung')
+          .where((r) => r.method == 'POST')
+          .last;
+      expect(post.json['aktion'], 'ausfall');
+      expect(post.json['ausfall'], true);
+      expect(post.json['grund'], 'Ferien');
+      // Die Karte bleibt sichtbar, rot durchgestrichen, ohne Eintragen.
+      expect(find.text('Fällt aus: Ferien'), findsOneWidget);
+      expect(find.byKey(const Key('planung-eintragen-3-hilfs')), findsNothing);
+      expect(find.byKey(const Key('planung-ausfall-3')), findsNothing);
+      final datum = tester.widget<Text>(find.text('Sa 05.12.2026'));
+      expect(datum.style?.decoration, TextDecoration.lineThrough);
+      expect(datum.style?.color, isNotNull);
+
+      await tapKey(tester, 'planung-restore-3');
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'doch genug Leitende',
+      );
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Fällt aus: Ferien'), findsNothing);
+      expect(find.byKey(const Key('planung-eintragen-3-hilfs')), findsOneWidget);
+    });
+
+    testWidgets('Eintragen bei ausgefallener Gruppenstunde wird gemeldet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      env.termine[2]!.firstWhere((t) => t['id'] == 3)['ausfall'] = 'Ferien';
+      await tapKey(tester, 'planung-eintragen-3-hilfs');
+      await tester.enterText(find.byKey(const Key('planung-name')), 'Eva');
+      await tester.tap(find.byKey(const Key('planung-name-ok')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Diese Gruppenstunde fällt aus'),
+        findsOneWidget,
+      );
+      expect(find.text('Fällt aus: Ferien'), findsOneWidget);
+    });
+
+    testWidgets('neuen Termin anlegen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-add-termin');
+      await tester.tap(find.byKey(const Key('planung-termin-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte Datum wählen.'), findsOneWidget);
+      expect(find.text('Bitte einen Namen angeben.'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('planung-termin-date')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planung-kind-note')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planung-termin-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte einen Text angeben.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('planung-termin-title')),
+        'Kinderfestival',
+      );
+      await tester.enterText(
+        find.byKey(const Key('planung-termin-name')),
+        'Ben',
+      );
+      await tester.tap(find.byKey(const Key('planung-termin-ok')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/planung')
+          .where((r) => r.method == 'POST')
+          .last;
+      expect(post.json['aktion'], 'termin');
+      expect(post.json['typ'], 'hinweis');
+      expect(post.json['titel'], 'Kinderfestival');
+      expect(post.json['datum'], matches(RegExp(r'^\d{2}\.\d{2}\.\d{4}$')));
+      expect(find.text('Kinderfestival'), findsOneWidget);
     });
 
     testWidgets('doppelter Name wird gemeldet', (tester) async {

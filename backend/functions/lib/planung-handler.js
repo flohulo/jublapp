@@ -12,14 +12,29 @@
 //                                   Gruppenstunde: { id, datum, typ: "gruppenstunde", haupt, hilfs, bemerkung } (leer = offen),
 //                                   Hinweis (Ferien usw.): { id, datum, typ: "hinweis", titel, bemerkung }
 // GET ?nur_semester=1            -> { ok, semester, konto }  nur die Semester (ohne das Sheet zu lesen)
-// POST ?semester=1&zeile=5&rolle=haupt|hilfs {name} -> { ok }   eintragen (409 duplicate/taken)
-// DELETE ?semester=1&zeile=5&rolle=haupt|hilfs&name=Anna -> { ok } austragen
+// POST ?semester=1 {aktion, ...}  Änderungen im Sheet (alle mit PIN); "von" ist der Name der Person, die ändert:
+//   {aktion:"eintragen", zeile, rolle:"haupt"|"hilfs", name}                    (409 duplicate/taken)
+//   {aktion:"austragen", zeile, rolle, name, von, grund}                        Grund Pflicht
+//   {aktion:"wechseln",  zeile, rolle, alt, neu, von, grund}                    Grund Pflicht (409 changed/duplicate)
+//   {aktion:"bemerkung", zeile, bemerkung, titel?, von, grund}                  Grund Pflicht; titel nur bei Hinweisen
+//   {aktion:"ausfall",   zeile, ausfall: true|false, von, grund}                Grund Pflicht (steht auf der Karte); false = findet doch statt
+//   {aktion:"termin",    datum, typ:"gruppenstunde"|"hinweis", titel?, bemerkung?, von}   neue Zeile (400 date_in_past)
+//   Jede Änderung hängt eine Zeile an den Verlauf (Spalte E).
 // POST {name, link}              -> { ok }                  Semester hinzufügen (Admin)
 // DELETE ?semester=1             -> { ok }                  Semester entfernen (Admin)
 const { corsHeaders } = require("./cors");
 const { validateSemester, validateName } = require("./planung-store");
+const { cellDate, MAX_TEXT } = require("./planung-sheet");
 
 const ROLLEN = ["haupt", "hilfs"];
+const MAX_TITEL = 100;
+
+/** Getrimmter Text bis [max] Zeichen; [required] verlangt mindestens eines. */
+function cleanText(value, { max = MAX_TEXT, required = false } = {}) {
+  const v = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+  if (v.length > max || (required && !v)) return null;
+  return v;
+}
 
 function parseId(raw) {
   return /^\d{1,9}$/.test(raw || "") ? Number(raw) : null;
@@ -33,6 +48,76 @@ function errorCode(e) {
 /** Heutiges Datum in der Schweiz als JJJJ-MM-TT. */
 function todayZurich(now = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(now);
+}
+
+/** Führt eine Änderung aus [body] im Sheet aus; Ergebnis {} oder {status, error}. */
+async function change(sheets, sheetId, body, today) {
+  const bad = (error) => ({ status: 400, error });
+  const data = body && typeof body === "object" ? body : {};
+  const zeile = Number.isInteger(data.zeile) ? data.zeile : null;
+  const fromResult = (result, ok = "ok") =>
+    result === ok ? {} : result === "not_found" ? { status: 404, error: "not_found" } : { status: 409, error: result };
+
+  const von = validateName({ name: data.von });
+  const grund = cleanText(data.grund, { required: true });
+  switch (data.aktion) {
+    case "eintragen": {
+      const name = validateName(data);
+      if (name.error) return bad(name.error);
+      if (zeile === null || !ROLLEN.includes(data.rolle)) return bad("invalid_id");
+      return fromResult(await sheets.addEintrag(sheetId, zeile, data.rolle, name.value.name));
+    }
+    case "austragen": {
+      const name = validateName(data);
+      if (name.error) return bad(name.error);
+      if (zeile === null || !ROLLEN.includes(data.rolle)) return bad("invalid_id");
+      if (von.error) return bad("invalid_by");
+      if (grund === null) return bad("invalid_reason");
+      const removed = await sheets.removeEintrag(sheetId, zeile, data.rolle, name.value.name, von.value.name, grund);
+      return removed ? {} : { status: 404, error: "not_found" };
+    }
+    case "wechseln": {
+      const alt = validateName({ name: data.alt });
+      const neu = validateName({ name: data.neu });
+      if (alt.error || neu.error) return bad("invalid_name");
+      if (zeile === null || !ROLLEN.includes(data.rolle)) return bad("invalid_id");
+      if (von.error) return bad("invalid_by");
+      if (grund === null) return bad("invalid_reason");
+      return fromResult(
+        await sheets.wechsel(sheetId, zeile, data.rolle, alt.value.name, neu.value.name, von.value.name, grund),
+      );
+    }
+    case "bemerkung": {
+      const bemerkung = cleanText(data.bemerkung);
+      const titel = data.titel === undefined ? undefined : cleanText(data.titel, { max: MAX_TITEL, required: true });
+      if (bemerkung === null) return bad("invalid_note");
+      if (titel === null) return bad("invalid_title");
+      if (zeile === null) return bad("invalid_id");
+      if (von.error) return bad("invalid_by");
+      if (grund === null) return bad("invalid_reason");
+      return fromResult(await sheets.setBemerkung(sheetId, zeile, { bemerkung, titel }, von.value.name, grund));
+    }
+    case "ausfall": {
+      if (zeile === null || typeof data.ausfall !== "boolean") return bad("invalid_id");
+      if (von.error) return bad("invalid_by");
+      if (grund === null) return bad("invalid_reason");
+      return fromResult(await sheets.setAusfall(sheetId, zeile, data.ausfall, von.value.name, grund));
+    }
+    case "termin": {
+      const datum = cellDate(data.datum);
+      if (!datum) return bad("invalid_date");
+      if (datum < today) return bad("date_in_past");
+      if (!["gruppenstunde", "hinweis"].includes(data.typ)) return bad("invalid_type");
+      const titel = data.typ === "hinweis" ? cleanText(data.titel, { max: MAX_TITEL, required: true }) : "";
+      const bemerkung = cleanText(data.bemerkung);
+      if (titel === null) return bad("invalid_title");
+      if (bemerkung === null) return bad("invalid_note");
+      if (von.error) return bad("invalid_by");
+      return fromResult(await sheets.addTermin(sheetId, { datum, typ: data.typ, titel, bemerkung }, von.value.name));
+    }
+    default:
+      return bad("invalid_action");
+  }
 }
 
 /**
@@ -93,16 +178,11 @@ function createHandler({ getStore, getSheets, isAuthed, isAdmin, today = todayZu
 
       if (req.method === "POST" && query.semester !== undefined) {
         const id = parseId(query.semester);
-        const zeile = parseId(query.zeile);
-        if (id === null || zeile === null) return fail(400, "invalid_id");
-        if (!ROLLEN.includes(query.rolle)) return fail(400, "invalid_role");
-        const checked = validateName(body);
-        if (checked.error) return fail(400, checked.error);
+        if (id === null) return fail(400, "invalid_id");
         const semester = (await store.listSemester()).find((s) => s.id === id);
         if (!semester) return fail(404, "not_found");
-        const result = await getSheets().addEintrag(semester.sheetId, zeile, query.rolle, checked.value.name);
-        if (result === "not_found") return fail(404, "not_found");
-        if (result !== "ok") return fail(409, result);
+        const outcome = await change(getSheets(), semester.sheetId, body, today());
+        if (outcome.error) return fail(outcome.status, outcome.error);
         return respond(200, { ok: true });
       }
 
@@ -117,19 +197,6 @@ function createHandler({ getStore, getSheets, isAuthed, isAdmin, today = todayZu
         }
         await store.createSemester(checked.value);
         return respond(200, { ok: true });
-      }
-
-      if (req.method === "DELETE" && query.zeile !== undefined) {
-        const id = parseId(query.semester);
-        const zeile = parseId(query.zeile);
-        if (id === null || zeile === null) return fail(400, "invalid_id");
-        if (!ROLLEN.includes(query.rolle)) return fail(400, "invalid_role");
-        const checked = validateName({ name: query.name });
-        if (checked.error) return fail(400, checked.error);
-        const semester = (await store.listSemester()).find((s) => s.id === id);
-        if (!semester) return fail(404, "not_found");
-        const removed = await getSheets().removeEintrag(semester.sheetId, zeile, query.rolle, checked.value.name);
-        return removed ? respond(200, { ok: true }) : fail(404, "not_found");
       }
 
       if (req.method === "DELETE") {
