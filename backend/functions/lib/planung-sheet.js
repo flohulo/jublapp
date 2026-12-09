@@ -2,7 +2,8 @@
 
 // Leiterplanung im Google Sheet eines Semesters. Das erste Blatt hat in Zeile 1
 // Überschriften; ab Zeile 2 steht je Datum eine Zeile:
-//   A Datum | B Hauptleitung | C Hilfsleitung | D Bemerkung | E Verlauf
+//   A Datum | B Hauptleitung | C Hilfsleitung | D Bemerkung | E Verlauf | F Ausfall
+// Steht in F ein Text (der Grund), fällt die Gruppenstunde aus.
 // Spalte E führt die App: jede Änderung hängt eine Zeile "Zeitpunkt Name: Text" an.
 // Zeilen wie "Ferien" oder "Kinderfestival" (Text in B, sonst nichts) sind
 // Hinweise ohne Gruppenstunde. Die Termin-ID ist die Zeilennummer im Sheet.
@@ -101,9 +102,10 @@ function parseTermin(row, zeile, known = new Set()) {
   const hilfs = text(row[COL.hilfs]);
   const bemerkung = text(row[3]);
   const verlauf = text(row[4]);
+  const ausfall = text(row[5]);
   const hinweis = hilfs === "" && haupt !== "" && !known.has(norm(haupt));
   if (hinweis) return { id: zeile, datum, typ: "hinweis", titel: haupt, bemerkung, verlauf };
-  return { id: zeile, datum, typ: "gruppenstunde", haupt, hilfs, bemerkung, verlauf };
+  return { id: zeile, datum, typ: "gruppenstunde", haupt, hilfs, bemerkung, verlauf, ausfall };
 }
 
 function colLetter(index) {
@@ -141,7 +143,7 @@ const ROLLEN = { haupt: "Hauptleitung", hilfs: "Hilfsleitung" };
 /** @param request (method, sheetId, path, body) => geparste Antwort; @param now () => Zeitpunkt (Tests setzen eigene ein) */
 function createSheets(request = defaultRequest, now = nowZurich) {
   async function readRow(sheetId, zeile) {
-    const res = await request("GET", sheetId, `A${zeile}:E${zeile}?${RENDER}`);
+    const res = await request("GET", sheetId, `A${zeile}:F${zeile}?${RENDER}`);
     return (res.values && res.values[0]) || [];
   }
 
@@ -167,12 +169,12 @@ function createSheets(request = defaultRequest, now = nowZurich) {
   return {
     /** Prüft, dass das Sheet lesbar ist (wirft sonst). */
     async check(sheetId) {
-      await request("GET", sheetId, "A1:E1");
+      await request("GET", sheetId, "A1:F1");
     },
 
     /** Termine und Hinweise ab [ab] (JJJJ-MM-TT), aufsteigend nach Datum und Zeile. */
     async readTermine(sheetId, ab) {
-      const res = await request("GET", sheetId, `A1:E${MAX_ROWS}?${RENDER}`);
+      const res = await request("GET", sheetId, `A1:F${MAX_ROWS}?${RENDER}`);
       const rows = res.values || [];
       const known = knownNames(rows.slice(1));
       const termine = [];
@@ -196,6 +198,7 @@ function createSheets(request = defaultRequest, now = nowZurich) {
       const wanted = norm(name);
       if ([COL.haupt, COL.hilfs].some((c) => norm(row[c]) === wanted)) return "duplicate";
       if (text(row[COL[rolle]]) !== "") return "taken";
+      if (text(row[5]) !== "") return "cancelled";
       await write(sheetId, [
         { range: `${colLetter(COL[rolle])}${zeile}`, value: name },
         verlauf(row, zeile, name, `als ${ROLLEN[rolle]} eingetragen`),
@@ -252,6 +255,27 @@ function createSheets(request = defaultRequest, now = nowZurich) {
       }
       const v = verlauf(row, zeile, von, `${lines.join(", ") || "Bemerkung bestätigt"}${withGrund(grund)}`);
       await write(sheetId, [...cells, v]);
+      return "ok";
+    },
+
+    /**
+     * Setzt den Ausfall (F) einer Gruppenstunde: [ausfall] true schreibt [grund]
+     * als Text in F, false leert F (die Gruppenstunde findet doch statt).
+     * Ergebnis: "ok" oder "not_found".
+     */
+    async setAusfall(sheetId, zeile, ausfall, von, grund) {
+      if (!validRow(zeile)) return "not_found";
+      const row = await readRow(sheetId, zeile);
+      if (!isTermin(row)) return "not_found";
+      await write(sheetId, [
+        { range: `F${zeile}`, value: ausfall ? grund : "" },
+        verlauf(
+          row,
+          zeile,
+          von,
+          ausfall ? `Gruppenstunde fällt aus (${grund})` : `Gruppenstunde findet doch statt${withGrund(grund)}`,
+        ),
+      ]);
       return "ok";
     },
 

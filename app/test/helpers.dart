@@ -637,6 +637,9 @@ class TestEnv {
               return error(409, 'duplicate');
             }
             if ((t[rolle!] as String).isNotEmpty) return error(409, 'taken');
+            if ((t['ausfall'] as String?)?.isNotEmpty ?? false) {
+              return error(409, 'cancelled');
+            }
             t[rolle] = name;
           case 'austragen':
             if (t[rolle!] == data['name']) {
@@ -649,6 +652,10 @@ class TestEnv {
             t[rolle] = data['neu'];
             t['verlauf'] =
                 '${t['verlauf']}Gewechselt von ${data['von']}: ${data['grund']}';
+          case 'ausfall':
+            t['ausfall'] = data['ausfall'] == true ? data['grund'] : '';
+            t['verlauf'] =
+                '${t['verlauf']}Ausfall von ${data['von']}: ${data['grund']}';
           case 'bemerkung':
             t['bemerkung'] = data['bemerkung'];
             if (data.containsKey('titel')) t['titel'] = data['titel'];

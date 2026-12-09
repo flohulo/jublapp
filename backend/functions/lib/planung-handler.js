@@ -17,6 +17,7 @@
 //   {aktion:"austragen", zeile, rolle, name, von, grund}                        Grund Pflicht
 //   {aktion:"wechseln",  zeile, rolle, alt, neu, von, grund}                    Grund Pflicht (409 changed/duplicate)
 //   {aktion:"bemerkung", zeile, bemerkung, titel?, von, grund}                  Grund Pflicht; titel nur bei Hinweisen
+//   {aktion:"ausfall",   zeile, ausfall: true|false, von, grund}                Grund Pflicht (steht auf der Karte); false = findet doch statt
 //   {aktion:"termin",    datum, typ:"gruppenstunde"|"hinweis", titel?, bemerkung?, von}   neue Zeile (400 date_in_past)
 //   Jede Änderung hängt eine Zeile an den Verlauf (Spalte E).
 // POST {name, link}              -> { ok }                  Semester hinzufügen (Admin)
@@ -95,6 +96,12 @@ async function change(sheets, sheetId, body, today) {
       if (von.error) return bad("invalid_by");
       if (grund === null) return bad("invalid_reason");
       return fromResult(await sheets.setBemerkung(sheetId, zeile, { bemerkung, titel }, von.value.name, grund));
+    }
+    case "ausfall": {
+      if (zeile === null || typeof data.ausfall !== "boolean") return bad("invalid_id");
+      if (von.error) return bad("invalid_by");
+      if (grund === null) return bad("invalid_reason");
+      return fromResult(await sheets.setAusfall(sheetId, zeile, data.ausfall, von.value.name, grund));
     }
     case "termin": {
       const datum = cellDate(data.datum);

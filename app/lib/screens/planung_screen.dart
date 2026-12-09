@@ -102,13 +102,16 @@ class _PlanungScreenState extends State<PlanungScreen> {
         'duplicate' => 'planung.error_duplicate',
         'taken' => 'planung.error_taken',
         'changed' => 'planung.error_changed',
+        'cancelled' => 'planung.error_cancelled',
         'date_in_past' => 'planung.error_past',
         'full' => 'planung.error_full',
         'not_found' => 'planung.error_gone',
         _ => 'planung.error_save',
       };
       messenger.showSnackBar(SnackBar(content: Text(i18n.t(key))));
-      if (const {'not_found', 'taken', 'changed'}.contains(code)) await _load();
+      if (const {'not_found', 'taken', 'changed', 'cancelled'}.contains(code)) {
+        await _load();
+      }
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -276,6 +279,58 @@ class _PlanungScreenState extends State<PlanungScreen> {
     );
   }
 
+  Future<void> _ausfallMelden(PlanungTermin t) async {
+    final i18n = context.read<I18n>();
+    final eingabe = await showPlanungFormDialog(
+      context,
+      title: i18n.t('planung.cancel_title'),
+      intro: planungDateLabel(i18n, t.datum),
+      okLabel: i18n.t('planung.cancel'),
+      felder: [
+        PlanungFeld(
+          id: 'grund',
+          label: i18n.t('planung.cancel_reason'),
+          hint: i18n.t('planung.cancel_placeholder'),
+          errorKey: 'planung.error_reason',
+        ),
+        _nameFeld(i18n),
+      ],
+    );
+    if (eingabe == null) return;
+    _lastName = eingabe['von']!;
+    await _change(
+      (s) => s.ausfallSetzen(
+        _daten!.aktiv!,
+        t.id,
+        aus: true,
+        von: eingabe['von']!,
+        grund: eingabe['grund']!,
+      ),
+    );
+  }
+
+  Future<void> _ausfallAufheben(PlanungTermin t) async {
+    final i18n = context.read<I18n>();
+    final eingabe = await showPlanungFormDialog(
+      context,
+      title: i18n.t('planung.restore_title'),
+      intro: planungDateLabel(i18n, t.datum),
+      okLabel: i18n.t('planung.restore'),
+      felder: [_nameFeld(i18n), _grundFeld(i18n)],
+    );
+    if (eingabe == null) return;
+    _lastName = eingabe['von']!;
+    await _change(
+      (s) => s.ausfallSetzen(
+        _daten!.aktiv!,
+        t.id,
+        aus: false,
+        von: eingabe['von']!,
+        grund: eingabe['grund']!,
+      ),
+    );
+  }
+
   Future<void> _terminAnlegen() async {
     final neu = await showPlanungTerminDialog(context, initialName: _lastName);
     if (neu == null) return;
@@ -393,7 +448,14 @@ class _PlanungScreenState extends State<PlanungScreen> {
         Expanded(
           child: Text(
             planungDateLabel(context.watch<I18n>(), t.datum),
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 16,
+              color: t.abgesagt ? AppColors.error : null,
+              decoration: t.abgesagt ? TextDecoration.lineThrough : null,
+              decorationColor: AppColors.error,
+              decorationThickness: 2,
+            ),
           ),
         ),
         IconButton(
@@ -427,6 +489,7 @@ class _PlanungScreenState extends State<PlanungScreen> {
         ),
       );
     }
+    if (t.abgesagt) return _buildAbgesagt(t, datum);
     final status = switch ((t.haupt.isEmpty, t.hilfs.isEmpty)) {
       (false, false) => 'planung.status_complete',
       (true, false) => 'planung.status_missing_haupt',
@@ -463,6 +526,64 @@ class _PlanungScreenState extends State<PlanungScreen> {
             ),
             const SizedBox(height: 8),
             for (final rolle in PlanungRolle.values) _buildStelle(t, rolle),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: Key('planung-ausfall-${t.id}'),
+                onPressed: _busy ? null : () => _ausfallMelden(t),
+                child: Text(context.t('planung.cancel')),
+              ),
+            ),
+            _buildVerlauf(t),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Ausgefallene Gruppenstunde: bleibt sichtbar, rot und durchgestrichen.
+  Widget _buildAbgesagt(PlanungTermin t, Widget datum) {
+    const struck = TextStyle(
+      color: AppColors.error,
+      decoration: TextDecoration.lineThrough,
+      decorationColor: AppColors.error,
+    );
+    return Material(
+      key: Key('planung-termin-${t.id}'),
+      color: Colors.white,
+      child: Container(
+        decoration: const BoxDecoration(
+          border: Border(left: BorderSide(color: AppColors.error, width: 4)),
+        ),
+        padding: const EdgeInsets.fromLTRB(12, 8, 4, 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            datum,
+            if (t.bemerkung.isNotEmpty) Text(t.bemerkung, style: struck),
+            const SizedBox(height: 4),
+            Text(
+              context.t('planung.cancelled', {'grund': t.ausfall}),
+              key: Key('planung-status-${t.id}'),
+              style: const TextStyle(
+                color: AppColors.error,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            for (final rolle in PlanungRolle.values)
+              if (t.name(rolle).isNotEmpty)
+                Text(
+                  '${context.t('planung.role_${rolle.api}')}: ${t.name(rolle)}',
+                  style: struck,
+                ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                key: Key('planung-restore-${t.id}'),
+                onPressed: _busy ? null : () => _ausfallAufheben(t),
+                child: Text(context.t('planung.restore')),
+              ),
+            ),
             _buildVerlauf(t),
           ],
         ),
