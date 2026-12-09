@@ -21,7 +21,7 @@ Eine Codebasis für Web, Android und Windows (`app/`). Plattformspezifisches nur
 
 | Pfad | Inhalt |
 | --- | --- |
-| `app/lib/screens/` | Screens (Login, Übersicht, Gruppenstunde, Strike, Ereignis, Meldung, Rapport, Einkaufsliste und Schubladen-Codes, Wetter, Links, Lager und Lager-Verwaltung, Feedback) |
+| `app/lib/screens/` | Screens (Login, Übersicht, Gruppenstunde, Strike, Ereignis, Meldung, Rapport, Leiterplanung und Leiterplanung-Verwaltung, Einkaufsliste und Schubladen-Codes, Wetter, Links, Lager und Lager-Verwaltung, Feedback) |
 | `app/lib/services/` | `api_client.dart` (HTTP, Cookie), `forms_service.dart` (Netlify Forms), `lager_service.dart` (inkl. Admin-Anmeldung), `einkauf_service.dart`, `vorlage_service.dart`, Wetter, Update, Fehlerberichte |
 | `app/lib/router.dart` | Routen (`Routes`), Weiterleitung und Login-Pflicht |
 | `app/lib/widgets/` | Gemeinsame Bausteine: `PageScaffold`, Formularfelder, Seitenleiste, Sprachwahl, Admin-Dialog |
@@ -51,6 +51,7 @@ Die App ruft das Backend über `/api/*` auf; `netlify.toml` leitet das an `/.net
 | `/api/einkauf` | `einkauf.mjs` | GET, POST, PUT `?id=`, DELETE `?id=` | PIN | DB `einkauf` |
 | `/api/einkauf-vorlage` | `einkauf-vorlage.mjs` | GET `?id=`; GET `?all=1`, POST, PUT, DELETE | PIN; Verwalten zusätzlich Identity | DB `einkauf_vorlage` |
 | `/api/schublade` | `schublade.mjs` | GET `?id=` (Artikel, Menge, mengeFrei), POST `?id=` `{menge?}` (auf die Liste) | ohne Sitzung erreichbar; die Function verlangt PIN-Login, ausser der Code hat `ohne_login` | DB `einkauf_vorlage`, `einkauf` |
+| `/api/planung` | `planung.mjs` | GET `[?semester=]` (Termine ab heute, Zeitzone Europe/Zurich, ohne Angabe das neuste Semester), GET `?nur_semester=1` (Semester und `konto`, ohne das Sheet zu lesen), POST `?semester=&zeile=` `{name}` (eintragen), DELETE `?semester=&zeile=&name=` (austragen); POST `{name, link}` und DELETE `?semester=` (Semester hinzufügen/entfernen) nur Admin (sonst 403 `admin_required`) | PIN, Semester verwalten zusätzlich Admin | DB `planung_semester`, Google Sheet je Semester |
 | kein HTTP-Endpunkt | `monthly-export.js` | zeitgesteuert, am 1. jedes Monats um 00:00 UTC | intern | liest Sheets, schickt PDF per Mail |
 
 Fehlercodes kommen als `{"ok": false, "error": "<code>"}`; bei Datenbankfehlern zusätzlich ein kurzer `code` (Postgres-Code oder Fehlername) ohne Meldungstext.
@@ -62,6 +63,7 @@ Fehlercodes kommen als `{"ok": false, "error": "<code>"}`; bei Datenbankfehlern 
 | `lager` | `20261118120000_create_lager.sql` | Name, Padlet-Adresse, aufgeschaltet |
 | `einkauf` | `20261120120000_create_einkauf.sql` | Artikel, Menge, erledigt (höchstens 500) |
 | `einkauf_vorlage` | `20261129120000_create_einkauf_vorlage.sql`, `20261129150000_einkauf_vorlage_optionen.sql` | Schubladen-Codes: Artikel, Menge, `ohne_login`, `menge_frei` (höchstens 200) |
+| `planung_semester` | `20261209120000_planung_semester.sql` | Leiterplanung: Name und Tabellen-ID des Google Sheets je Semester. Die Termine und Namen stehen im Sheet. Die Migration löscht die früheren Tabellen `planung_termin` und `planung_eintrag` (`20261129160000_create_planung.sql`) |
 
 Migrationen laufen beim Deploy automatisch. Wichtig:
 
@@ -77,7 +79,22 @@ Ein Tabellendokument (`GOOGLE_SHEET_ID`), Zugriff über einen Service-Account. D
 | --- | --- | --- |
 | `Strikes` | `strikes.js` | Zeitstempel, Datum, Leiter:in, Name Kind, Strikes, Ausschluss (JA/NEIN), Version, Begründung (optional, höchstens 300 Zeichen, Formularfeld `child_reason_N`, Auslesen in `lib/strike-kids.js`) |
 | `Alarme` | `strikes.js` | Zeitstempel, Datum, Name Kind, Strikes, Grund, Leiter:in |
-| `Reporting` (`SHEET_NAME`) | `rapport.js` | Zeitstempel, Datum, Erfasst von, Hauptleitung, Gruppe, Anzahl Kinder, Programm, Dynamik (1–5), Bemerkungen, Weitere Leitende, Version |
+| `Reporting` (`SHEET_NAME`) | `rapport.js` | A timestamp, B Datum, C Melder (= Hauptleitung), D Hauptleitung, E Hilfsleitung (leer), F Anzahl Kinder, G Zusätzliche Leiter (= weitere Leitende), H Dynamik (1–5), I Bemerkungen, J appVersion, K Email (leer), L Gruppe, M Programm |
+
+### Sheet der Leiterplanung
+
+Jedes Semester hat ein **eigenes Tabellendokument** (nicht `GOOGLE_SHEET_ID`); der Admin trägt dessen Link in der App ein (`lib/planung-sheet.js`). Gelesen und beschrieben wird das **erste Blatt**, Zeile 1 sind Überschriften, ab Zeile 2 je Gruppenstunde eine Zeile (bis Zeile 300):
+
+| Spalte | Inhalt |
+| --- | --- |
+| A | Datum (Datumszelle oder Text `TT.MM.JJJJ`); Zeilen ohne gültiges Datum werden ignoriert |
+| B | Gruppe oder Programm |
+| C | benötigte Leitende (1 bis 20, sonst 2) |
+| D bis Z | je Zelle ein Name |
+
+Die Termin-ID in der API ist die Zeilennummer. Eintragen schreibt den Namen in die erste freie Zelle ab Spalte D, Austragen leert die Zelle (Lücken sind erlaubt). Zwei gleichzeitige Eintragungen in dieselbe Zeile können sich überschreiben, das Risiko ist bei einer Schar klein.
+
+---
 
 Der Monatsexport liest aus `Reporting` die Spalten Datum (B), Hauptleitung (D), Kinder (F), Dynamik (H) und Bemerkungen (I) (`COL` in `monthly-export.js`); die Reihenfolge in `lib/rapport.js` muss dazu passen. Texte, die mit `=`, `+`, `-` oder `@` beginnen, bekommen ein `'` vorangestellt (keine Formeln).
 

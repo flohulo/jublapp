@@ -29,17 +29,25 @@ function httpRequest(url, options, body) {
   });
 }
 
-function httpPost(url, body, headers) {
+function sendBody(method, url, body, headers) {
   const bodyBuf = Buffer.from(body);
   return httpRequest(
     url,
-    { method: "POST", headers: { ...headers, "Content-Length": bodyBuf.length } },
+    { method, headers: { ...headers, "Content-Length": bodyBuf.length } },
     bodyBuf,
   );
+}
+
+function httpPost(url, body, headers) {
+  return sendBody("POST", url, body, headers);
+}
+
+function httpPut(url, body, headers) {
+  return sendBody("PUT", url, body, headers);
 }
 
 function httpGet(url, headers) {
   return httpRequest(url, { method: "GET", headers });
 }
 
-module.exports = { httpGet, httpPost };
+module.exports = { httpGet, httpPost, httpPut };

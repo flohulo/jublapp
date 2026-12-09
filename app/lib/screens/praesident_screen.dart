@@ -118,6 +118,10 @@ class _PraesidentdentScreenState extends State<PraesidentdentScreen> {
       ),
       body: FormColumn(
         children: [
+          FormHint(
+            context.t('praesident.hint'),
+            key: const Key('praesident-hint'),
+          ),
           FormGroup(
             label: context.t('praesident.label_date'),
             child: JublaTextField(

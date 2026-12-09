@@ -6,7 +6,7 @@ Die JUBL(A)PP ist fürs Handy gemacht und funktioniert auch am Computer. Fast je
 
 1. Melde dich mit dem PIN an.
 2. Wähle auf der **Übersicht** einen Bereich: **Gruppenstunde**, **Links** oder **Lager**.
-3. In der **Gruppenstunde** findest du zum Beispiel **Strike**, **Ereignis melden**, **Rapport** oder die **Einkaufsliste**.
+3. In der **Gruppenstunde** findest du zum Beispiel **Strike**, **Ereignis melden**, **Rapport**, **Leiterplanung** oder die **Einkaufsliste**.
 4. Mit dem **X** oben links kommst du eine Seite zurück.
 
 ## Die Kopfzeile

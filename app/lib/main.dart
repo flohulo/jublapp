@@ -15,6 +15,7 @@ import 'services/error_reporter.dart';
 import 'services/file_saver.dart';
 import 'services/forms_service.dart';
 import 'services/lager_service.dart';
+import 'services/planung_service.dart';
 import 'services/platform_services.dart';
 import 'services/update_service.dart';
 import 'services/vorlage_service.dart';
@@ -40,6 +41,7 @@ Future<void> main() async {
   final navigatorKey = GlobalKey<NavigatorState>();
   final api = ApiClient(baseUrl: AppConfig.baseUrl);
   final auth = AuthService(api, prefs, reporter);
+  final lager = LagerService(api);
 
   runApp(
     MultiProvider(
@@ -50,8 +52,9 @@ Future<void> main() async {
         reporter: reporter,
         forms: FormsService(api),
         config: ConfigService(api),
-        lager: LagerService(api),
+        lager: lager,
         einkauf: EinkaufService(api),
+        planung: PlanungService(api, lager),
         weather: WeatherService(),
         update: UpdateService(prefs: prefs),
         opener: DefaultUrlOpener(navigatorKey: navigatorKey),
@@ -72,6 +75,7 @@ List<SingleChildWidget> appProviders({
   required ConfigService config,
   required LagerService lager,
   required EinkaufService einkauf,
+  required PlanungService planung,
   required WeatherService weather,
   required UpdateService update,
   required UrlOpener opener,
@@ -88,6 +92,7 @@ List<SingleChildWidget> appProviders({
   Provider<EinkaufService>.value(value: einkauf),
   // Schubladen-Codes: nutzt die Admin-Anmeldung von [lager].
   Provider<VorlageService>.value(value: VorlageService(api, lager)),
+  Provider<PlanungService>.value(value: planung),
   Provider<WeatherService>.value(value: weather),
   ChangeNotifierProvider<UpdateService>.value(value: update),
   Provider<UrlOpener>.value(value: opener),

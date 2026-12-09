@@ -381,6 +381,34 @@ void main() {
     });
   });
 
+  group('Hinweise in den Formularen', () {
+    testWidgets('Ereignis, Rapport und Meldung zeigen zuoberst, wofür sie sind', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      for (final (route, key, text) in [
+        ('/ereignis', 'ereignis-hint', 'Für Unfälle, Verletzungen'),
+        ('/rapport', 'rapport-hint', 'Nach jeder Gruppenstunde'),
+        ('/praesident', 'praesident-hint', 'kein Ereignis und kein Rapport'),
+      ]) {
+        await env.pumpApp(tester, initialLocation: route);
+        final hint = find.byKey(Key(key));
+        expect(hint, findsOneWidget, reason: route);
+        expect(
+          find.descendant(of: hint, matching: find.textContaining(text)),
+          findsOneWidget,
+          reason: route,
+        );
+        // Der Hinweis steht über dem ersten Eingabefeld.
+        expect(
+          tester.getTopLeft(hint).dy,
+          lessThan(tester.getTopLeft(find.byType(TextField).first).dy),
+          reason: route,
+        );
+      }
+    });
+  });
+
   group('Rapport', () {
     testWidgets('ist über die Gruppenstunde erreichbar', (tester) async {
       final env = TestEnv();
@@ -1340,6 +1368,198 @@ void main() {
       expect(find.byKey(const Key('vorlage-add')), findsNothing);
       expect(find.byKey(const Key('einkauf-artikel')), findsOneWidget);
       expect(env.where('/api/einkauf-vorlage'), isEmpty);
+    });
+  });
+
+  group('Leiterplanung', () {
+    testWidgets('zeigt Termine mit fehlenden Leitenden', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/gruppenstunde');
+      await tester.tap(find.text('Leiterplanung'));
+      await tester.pumpAndSettle();
+      expect(find.text('Sa 05.12.2026'), findsOneWidget);
+      expect(find.text('Wölfe'), findsOneWidget);
+      expect(find.text('Es fehlen noch 1 von 2 Leitenden'), findsOneWidget);
+      expect(find.text('Besetzt (1 Leitende)'), findsOneWidget);
+      expect(find.text('Anna'), findsOneWidget);
+    });
+
+    testWidgets('Semester wechseln', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.text('Wölfe'), findsOneWidget);
+      expect(find.text('Biber'), findsNothing);
+      await tapKey(tester, 'planung-semester-1');
+      expect(find.text('Biber'), findsOneWidget);
+      expect(find.text('Wölfe'), findsNothing);
+      expect(
+        env.where('/api/planung').last.url.queryParameters['semester'],
+        '1',
+      );
+    });
+
+    testWidgets('eintragen und austragen', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-eintragen-3');
+      await tester.enterText(find.byKey(const Key('planung-name')), 'Chiara');
+      await tester.tap(find.byKey(const Key('planung-name-ok')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/planung')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.url.queryParameters['semester'], '2');
+      expect(post.url.queryParameters['zeile'], '3');
+      expect(post.json, {'name': 'Chiara'});
+      expect(find.text('Chiara'), findsOneWidget);
+      expect(find.text('Besetzt (2 Leitende)'), findsOneWidget);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const Key('planung-person-3-Anna')),
+          matching: find.byTooltip('Entfernen'),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Austragen?'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('planung-confirm')));
+      await tester.pumpAndSettle();
+      final delete = env
+          .where('/api/planung')
+          .singleWhere((r) => r.method == 'DELETE');
+      expect(delete.url.queryParameters['name'], 'Anna');
+      expect(find.text('Anna'), findsNothing);
+    });
+
+    testWidgets('doppelter Name wird gemeldet', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-eintragen-3');
+      await tester.enterText(find.byKey(const Key('planung-name')), 'Anna');
+      await tester.tap(find.byKey(const Key('planung-name-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Dieser Name ist schon eingetragen.'), findsOneWidget);
+    });
+
+    Future<void> openAdmin(WidgetTester tester) async {
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.byKey(const Key('page-title')));
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('admin-email')),
+        'admin@example.ch',
+      );
+      await tester.enterText(find.byKey(const Key('admin-password')), 'geheim');
+      await tester.tap(find.byKey(const Key('admin-submit')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> addSemester(
+      WidgetTester tester,
+      String name,
+      String link,
+    ) async {
+      await tester.tap(find.byKey(const Key('planung-add-semester')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('planung-semester-name')),
+        name,
+      );
+      await tester.enterText(
+        find.byKey(const Key('planung-semester-link')),
+        link,
+      );
+      await tester.tap(find.byKey(const Key('planung-semester-ok')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Leitende sehen keine Verwaltung', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.byKey(const Key('planung-add-semester')), findsNothing);
+      expect(find.byKey(const Key('planung-delete-2')), findsNothing);
+    });
+
+    testWidgets('Verwaltung ohne Admin-Anmeldung geht zurück', (tester) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung/verwalten');
+      expect(find.byKey(const Key('planung-add-semester')), findsNothing);
+      expect(find.byKey(const Key('planung-eintragen-3')), findsOneWidget);
+    });
+
+    testWidgets('Admin fügt ein Semester hinzu und entfernt es', (
+      tester,
+    ) async {
+      final env = TestEnv(planungSemester: [], termine: {});
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.byKey(const Key('planung-empty')), findsOneWidget);
+      await openAdmin(tester);
+      expect(find.byKey(const Key('planung-admin-empty')), findsOneWidget);
+      expect(
+        find.text(
+          'Gib jedes Sheet zum Bearbeiten für dieses Konto frei: bot@example.iam',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.byKey(const Key('planung-add-semester')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('planung-semester-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte einen Namen angeben.'), findsOneWidget);
+      expect(
+        find.text('Bitte einen Link zu einem Google Sheet angeben.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+
+      await addSemester(
+        tester,
+        'Frühling 2027',
+        'https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz/edit',
+      );
+      final post = env
+          .where('/api/planung')
+          .singleWhere((r) => r.method == 'POST');
+      expect(post.headers['Authorization'], 'Bearer jwt-admin');
+      expect(post.json['name'], 'Frühling 2027');
+      expect(post.json['link'], contains('/spreadsheets/d/'));
+      expect(find.byKey(const Key('planung-admin-row-10')), findsOneWidget);
+
+      await tapKey(tester, 'planung-delete-10');
+      await tester.tap(find.byKey(const Key('planung-admin-confirm')));
+      await tester.pumpAndSettle();
+      expect(env.planungSemester, isEmpty);
+    });
+
+    testWidgets('nicht lesbares Sheet wird gemeldet', (tester) async {
+      final env = TestEnv(planungSemester: [], termine: {});
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await openAdmin(tester);
+      await addSemester(
+        tester,
+        'FS 27',
+        'https://docs.google.com/spreadsheets/d/gesperrt1234567890/edit',
+      );
+      expect(
+        find.text(
+          'Das Sheet konnte nicht gelesen werden. Ist es für das Konto der App zum Bearbeiten freigegeben?',
+        ),
+        findsOneWidget,
+      );
+      expect(env.planungSemester, isEmpty);
+    });
+
+    testWidgets('Ladefehler lässt sich erneut versuchen', (tester) async {
+      final env = TestEnv(planungFails: true);
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      expect(find.text('Fehlercode: TestFehler'), findsOneWidget);
+      env.planungFails = false;
+      await tapKey(tester, 'planung-retry');
+      expect(find.text('Wölfe'), findsOneWidget);
     });
   });
 

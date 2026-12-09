@@ -6,7 +6,7 @@ Mit **Ereignis melden** hältst du Unfälle, medizinische Vorfälle, Konflikte u
 
 ## So ist die Seite aufgebaut
 
-Die Kopfzeile zeigt den Titel **Ereignis melden**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** schickt die Meldung ab. Darunter stehen die Angaben zu dir und zum Ereignis, danach Beschreibung, Massnahmen, weiteres Vorgehen und Fotos.
+Die Kopfzeile zeigt den Titel **Ereignis melden**. Das **X** führt zurück zur Gruppenstunde, das **Häkchen** schickt die Meldung ab. Zuoberst steht ein kurzer Hinweis, wofür das Formular gedacht ist. Darunter stehen die Angaben zu dir und zum Ereignis, danach Beschreibung, Massnahmen, weiteres Vorgehen und Fotos.
 
 ## Schritt für Schritt
 
