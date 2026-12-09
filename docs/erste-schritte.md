@@ -49,6 +49,7 @@ Gibt es eine neue Version, zeigt dir die App einen Hinweis. Mehr dazu unter [Auf
 - [Strike](strike.md): Strikes für Kinder festhalten.
 - [Ereignis melden](ereignis.md): Unfälle, Konflikte oder Schäden melden.
 - [Rapport](rapport.md): Aufschreiben, wie die Gruppenstunde war.
+- [Leiterplanung](leiterplanung.md): Sehen, wer welche Gruppenstunde leitet, und dich eintragen.
 - [Meldung](praesident.md): Eine allgemeine Meldung schicken.
 - [Einkaufsliste](einkauf.md): Gemeinsam festhalten, was eingekauft werden muss.
 - [Links](links.md): Notfallnummern, Webseiten und Kontakte finden.

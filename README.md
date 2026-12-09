@@ -37,6 +37,7 @@ Die Web-App kannst du auf dem Handy auch zum Startbildschirm hinzufügen. Dann �
 | **Strike** | Strikes für mehrere Kinder erfassen |
 | **Ereignis melden** | Unfälle, Konflikte und Sachschäden dokumentieren |
 | **Rapport** | Die Gruppenstunde dokumentieren, landet im Monats-PDF der Scharleitung |
+| **Leiterplanung** | Einfache Einsatzplanung für die Gruppenstunden |
 | **Meldung** | Eine allgemeine Meldung schicken, auch anonym |
 | **Einkaufsliste** | Gemeinsame Liste; Artikel auch per QR-Code an der Schublade hinzufügen |
 | **Wetter** | Wetter und Prognose für die Gruppenstunde |
@@ -58,7 +59,7 @@ Die App gibt es auf Deutsch, Französisch, Italienisch und Englisch. Die Sprache
 
 ## Für Entwickler:innen
 
-Alles Technische steht im **[Entwickler-Handbuch](entwicklung/README.md)**: Einrichten, Aufbau mit API-Endpunkten, Datenbank und Google Sheet, Arbeitsablauf mit CI, Deploys und Release, App-Builds sowie Verwaltung und Betrieb (Admin-Anmeldung, Lager und Schubladen-Codes, PIN). Das Handbuch für die Leitenden in [`docs/`](docs/index.md) bleibt bewusst ohne Technik.
+Alles Technische steht im **[Entwickler-Handbuch](entwicklung/README.md)**: Einrichten, Aufbau mit API-Endpunkten, Datenbank und Google Sheet, Arbeitsablauf mit CI, Deploys und Release, App-Builds sowie Verwaltung und Betrieb (Admin-Anmeldung, Lager, Schubladen-Codes und Leiterplanung, PIN). Das Handbuch für die Leitenden in [`docs/`](docs/index.md) bleibt bewusst ohne Technik.
 
 Schnellstart (Node.js 22, [Flutter](https://docs.flutter.dev/get-started/install) 3.47.9):
 

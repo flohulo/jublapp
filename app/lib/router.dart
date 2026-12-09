@@ -13,6 +13,8 @@ import 'screens/login_screen.dart';
 import 'screens/overview_screen.dart';
 import 'screens/praesident_screen.dart';
 import 'screens/rapport_screen.dart';
+import 'screens/planung_admin_screen.dart';
+import 'screens/planung_screen.dart';
 import 'screens/scan_screen.dart';
 import 'screens/strike_screen.dart';
 import 'screens/success_screen.dart';
@@ -31,6 +33,8 @@ class Routes {
   static const praesident = '/praesident';
   static const weather = '/wetter';
   static const rapport = '/rapport';
+  static const planung = '/leiterplanung';
+  static const planungAdmin = '/leiterplanung/verwalten';
   static const success = '/erfolg';
   static const links = '/links';
   static const lager = '/lager';
@@ -54,6 +58,8 @@ class Routes {
     praesident,
     weather,
     rapport,
+    planung,
+    planungAdmin,
     success,
     links,
     lager,
@@ -162,6 +168,11 @@ GoRouter createRouter(
       ),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
       GoRoute(path: Routes.rapport, builder: (_, _) => const RapportScreen()),
+      GoRoute(path: Routes.planung, builder: (_, _) => const PlanungScreen()),
+      GoRoute(
+        path: Routes.planungAdmin,
+        builder: (_, _) => const PlanungAdminScreen(),
+      ),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
       GoRoute(path: Routes.links, builder: (_, _) => const LinksScreen()),
       GoRoute(path: Routes.lager, builder: (_, _) => const LagerScreen()),

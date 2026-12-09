@@ -16,6 +16,7 @@ import 'package:jublapp/services/error_reporter.dart';
 import 'package:jublapp/services/file_saver.dart';
 import 'package:jublapp/services/forms_service.dart';
 import 'package:jublapp/services/lager_service.dart';
+import 'package:jublapp/services/planung_service.dart';
 import 'package:jublapp/services/platform_services.dart';
 import 'package:jublapp/services/update_service.dart';
 import 'package:jublapp/services/weather_service.dart';
@@ -127,11 +128,53 @@ class TestEnv {
     this.latestReleaseTag = 'jubla-reporting-v0.0.1',
     this.lagerFails = false,
     this.einkaufFails = false,
+    this.planungFails = false,
+    List<Map<String, Object?>>? planungSemester,
+    Map<int, List<Map<String, Object?>>>? termine,
     List<Map<String, Object?>>? vorlagen,
     List<Map<String, Object?>>? einkauf,
     this.identityPassword = 'geheim',
     List<Map<String, Object?>>? lager,
-  }) : vorlagen =
+  }) : planungSemester =
+           planungSemester ??
+           [
+             {'id': 2, 'name': 'Frühling 2027'},
+             {'id': 1, 'name': 'Herbst 2026'},
+           ],
+       termine =
+           termine ??
+           {
+             2: [
+               {
+                 'id': 3,
+                 'datum': '2026-12-05',
+                 'titel': 'Wölfe',
+                 'benoetigt': 2,
+                 'leitende': [
+                   {'name': 'Anna'},
+                 ],
+               },
+               {
+                 'id': 4,
+                 'datum': '2026-12-12',
+                 'titel': 'Füchse',
+                 'benoetigt': 1,
+                 'leitende': [
+                   {'name': 'Ben'},
+                 ],
+               },
+             ],
+             1: [
+               {
+                 'id': 2,
+                 'datum': '2026-11-21',
+                 'titel': 'Biber',
+                 'benoetigt': 2,
+                 'leitende': <Map<String, Object?>>[],
+               },
+             ],
+           },
+       vorlagen =
            vorlagen ??
            [
              {'id': 7, 'artikel': 'Milch', 'menge': '2 l'},
@@ -184,6 +227,11 @@ class TestEnv {
   /// Artikel auf der gefälschten Einkaufsliste.
   List<Map<String, Object?>> einkauf;
   bool einkaufFails;
+
+  /// Semester der gefälschten Leiterplanung (neuste zuerst) und ihre Termine.
+  List<Map<String, Object?>> planungSemester;
+  Map<int, List<Map<String, Object?>>> termine;
+  bool planungFails;
 
   /// Schubladen-Codes in der gefälschten Datenbank.
   List<Map<String, Object?>> vorlagen;
@@ -295,6 +343,8 @@ class TestEnv {
         return _handleLager(request, body, json);
       case '/api/einkauf':
         return _handleEinkauf(request, body, json);
+      case '/api/planung':
+        return _handlePlanung(request, body, json);
       case '/api/einkauf-vorlage':
         return _handleVorlage(request, body, json);
       case '/api/schublade':
@@ -353,11 +403,7 @@ class TestEnv {
         );
       case 'POST':
         if (!(data['padletUrl'] as String).startsWith('https://padlet.com/')) {
-          return http.Response(
-            '{"error":"invalid_url"}',
-            400,
-            headers: json,
-          );
+          return http.Response('{"error":"invalid_url"}', 400, headers: json);
         }
         lager.add({'id': lager.length + 10, ...data});
       case 'PUT':
@@ -492,7 +538,8 @@ class TestEnv {
           headers: json,
         );
       case 'POST':
-        final nextId = einkauf.fold<int>(
+        final nextId =
+            einkauf.fold<int>(
               0,
               (m, a) => (a['id'] as int) > m ? a['id'] as int : m,
             ) +
@@ -504,6 +551,92 @@ class TestEnv {
             .addAll(Map<String, Object?>.from(data));
       case 'DELETE':
         einkauf.removeWhere((a) => a['id'] == id);
+    }
+    return http.Response('{"ok":true}', 200, headers: json);
+  }
+
+  http.Response _handlePlanung(
+    http.BaseRequest request,
+    String body,
+    Map<String, String> json,
+  ) {
+    if (planungFails) {
+      return http.Response(
+        '{"ok":false,"error":"unavailable","code":"TestFehler"}',
+        503,
+        headers: json,
+      );
+    }
+    final q = request.url.queryParameters;
+    final data = body.isEmpty ? <String, dynamic>{} : jsonDecode(body);
+    final isAdmin = request.headers['Authorization'] == 'Bearer jwt-admin';
+    http.Response error(int status, String code) =>
+        http.Response('{"ok":false,"error":"$code"}', status, headers: json);
+    Map<String, Object?> termin(int semester, int zeile) =>
+        termine[semester]!.firstWhere((t) => t['id'] == zeile);
+    List<Map<String, Object?>> people(Map<String, Object?> t) =>
+        (t['leitende'] as List).cast<Map<String, Object?>>();
+    switch (request.method) {
+      case 'GET' when q.containsKey('nur_semester'):
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'semester': planungSemester,
+            'konto': 'bot@example.iam',
+          }),
+          200,
+          headers: json,
+        );
+      case 'GET':
+        final aktiv = q.containsKey('semester')
+            ? int.parse(q['semester']!)
+            : (planungSemester.isEmpty
+                  ? null
+                  : planungSemester.first['id'] as int);
+        return http.Response(
+          jsonEncode({
+            'ok': true,
+            'semester': planungSemester,
+            'aktiv': aktiv,
+            'termine': aktiv == null ? [] : termine[aktiv] ?? [],
+          }),
+          200,
+          headers: json,
+        );
+      case 'POST' when q.containsKey('semester'):
+        final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
+        final name = data['name'] as String;
+        if (people(t).any((e) => e['name'] == name)) {
+          return error(409, 'duplicate');
+        }
+        t['leitende'] = [
+          ...people(t),
+          {'name': name},
+        ];
+      case 'POST' when !isAdmin:
+      case 'DELETE' when !q.containsKey('zeile') && !isAdmin:
+        return error(403, 'admin_required');
+      case 'POST':
+        if (!(data['link'] as String).contains('/spreadsheets/d/')) {
+          return error(400, 'invalid_link');
+        }
+        if ((data['link'] as String).contains('gesperrt')) {
+          return http.Response(
+            '{"ok":false,"error":"sheet_unreachable","code":"sheets_403"}',
+            400,
+            headers: json,
+          );
+        }
+        final id = planungSemester.length + 10;
+        planungSemester.insert(0, {'id': id, 'name': data['name']});
+        termine[id] = [];
+      case 'DELETE' when q.containsKey('zeile'):
+        final t = termin(int.parse(q['semester']!), int.parse(q['zeile']!));
+        t['leitende'] = people(t).where((e) => e['name'] != q['name']).toList();
+      case 'DELETE':
+        final id = int.parse(q['semester']!);
+        planungSemester.removeWhere((s) => s['id'] == id);
+        termine.remove(id);
     }
     return http.Response('{"ok":true}', 200, headers: json);
   }
@@ -528,10 +661,9 @@ class TestEnv {
     i18n = I18n.fromMaps(
       {
         for (final l in I18n.supported)
-          l:
-              (jsonDecode(File('assets/locales/$l.json').readAsStringSync())
-                      as Map<String, dynamic>)
-                  .map((k, v) => MapEntry(k, v as String)),
+          l: (jsonDecode(
+            File('assets/locales/$l.json').readAsStringSync(),
+          ) as Map<String, dynamic>).map((k, v) => MapEntry(k, v as String)),
       },
       lang: I18n.detectLanguage(stored: prefs.getString('lang')),
       prefs: prefs,
@@ -545,6 +677,7 @@ class TestEnv {
     );
     final reporter = ErrorReporter(client: client, enabled: false);
     auth = AuthService(api, prefs, reporter);
+    final lager = LagerService(api);
 
     // Frischer Baum pro Aufruf (sonst bleibt der State/Router des vorigen erhalten).
     await tester.pumpWidget(const SizedBox());
@@ -558,8 +691,9 @@ class TestEnv {
           reporter: reporter,
           forms: FormsService(api),
           config: ConfigService(api),
-          lager: LagerService(api),
+          lager: lager,
           einkauf: EinkaufService(api),
+          planung: PlanungService(api, lager),
           weather: WeatherService(client: client),
           update: UpdateService(client: client, prefs: prefs),
           opener: opener,

@@ -67,6 +67,10 @@ Die Artikel der Einkaufsliste (Artikel, Menge, abgehakt oder nicht) speichert de
 
 Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Artikel, Menge und zwei Einstellungen (ohne Anmeldung, Menge frei eingeben) in derselben Datenbank. Bei Codes ohne Anmeldung kann jede Person mit dem Link den Artikel auf die Liste setzen; sie sieht dabei die Liste nicht und es wird nichts über sie gespeichert. Der Code enthält einen Link mit einer Nummer, aber keine Personendaten. Die QR-Codes erzeugt die App selbst auf dem Gerät, ohne fremden Dienst.
 
+### Leiterplanung
+
+Die Leiterplanung liest die Gruppenstunden (Datum, Gruppe oder Programm, Anzahl benötigter Leitender) und die **Namen der eingetragenen Leitenden** aus einem Google Sheet pro Semester. Wenn du dich einträgst oder austrägst, ändert die App dieses Sheet. In der Datenbank bei Netlify (Netlify DB) liegen nur Name und Link der Semester. Alle angemeldeten Leitenden sehen die Planung; das Sheet selbst sehen nur die Personen, denen es freigegeben ist.
+
 ### Links
 
 Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in der Telefon- oder Mail-App deines Geräts.
@@ -91,8 +95,8 @@ Die App nutzt folgende Dienstleister. Sie bearbeiten Daten in unserem Auftrag od
 
 | Anbieter | Zweck | Daten |
 | --- | --- | --- |
-| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager und Einkaufsliste, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
-| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme und Rapporte, Versand von E-Mails und Monatsexport an die Scharleitung | Strike-, Alarm- und Rapport-Einträge, E-Mail-Inhalte |
+| Netlify | Hosting, Funktionen, Formulare, Datenbank für Lager, Einkaufsliste und Semester der Leiterplanung, Zähler gegen PIN-Raten | alle übermittelten Eingaben, Verbindungsdaten |
+| Google (Sheets, Gmail) | Speicherung der Strikes, Alarme, Rapporte und der Leiterplanung, Versand von E-Mails und Monatsexport an die Scharleitung | Strike-, Alarm- und Rapport-Einträge, Namen in der Leiterplanung, E-Mail-Inhalte |
 | GlitchTip | Fehlerberichte | technische Fehlerdaten |
 | Open-Meteo | Wetterdaten | IP-Adresse des Geräts |
 | GitHub | Update-Prüfung der Android- und Windows-App | IP-Adresse des Geräts |

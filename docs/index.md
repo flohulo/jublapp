@@ -24,6 +24,10 @@ Willkommen! Hier findest du kurze Anleitungen für alles, was du in der Gruppens
 
     Festhalten, wie die Gruppenstunde war.
 
+- **[Leiterplanung](leiterplanung.md)**
+
+    Sehen, wer welche Gruppenstunde leitet, und dich eintragen.
+
 - **[Meldung](praesident.md)**
 
     Eine allgemeine Meldung schicken, auch anonym.

@@ -8,7 +8,7 @@ Alles Technische zur JUBL(A)PP: Einrichten, Aufbau, Backend, Datenbank, Builds, 
 | [Aufbau](aufbau.md) | Architektur, Projektstruktur, API-Endpunkte, Datenbank, Google Sheet, Formulare, Anmeldung |
 | [Arbeitsablauf](arbeitsablauf.md) | Neue Funktion, Qualität, CI, Deploys, Pull Requests und Release, Stolpersteine |
 | [App-Builds](app-builds.md) | Android-APK und Signatur, Windows-Installer |
-| [Verwaltung und Betrieb](verwaltung.md) | Admin-Anmeldung, Lager und Schubladen-Codes verwalten, PIN, Google Sheet, Formulare, Datenbank |
+| [Verwaltung und Betrieb](verwaltung.md) | Admin-Anmeldung, Lager, Schubladen-Codes und Leiterplanung verwalten, PIN, Google Sheet, Formulare, Datenbank |
 
 Regeln für Beiträge und Übersetzungen stehen in [CONTRIBUTING.md](../CONTRIBUTING.md), Sicherheitsmeldungen in [SECURITY.md](../SECURITY.md).
 
