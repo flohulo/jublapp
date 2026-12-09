@@ -11,7 +11,7 @@ import 'lang_switcher.dart';
 import 'logout_dialog.dart';
 
 /// Seitenleiste der Computer-Ansicht: Navigation zu den Hauptbereichen,
-/// Sprachwahl und Abmelden.
+/// Sprachwahl und Abmelden. Tastenkürzel stehen im Alt-Menü der Windows-App.
 class DesktopSidebar extends StatelessWidget {
   const DesktopSidebar({super.key});
 

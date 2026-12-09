@@ -17,6 +17,17 @@ In der Kopfzeile steht, wo du gerade bist. Je nach Seite findest du dort ausserd
 - **Häkchen**: Formular abschicken.
 - **Abmelden-Symbol** (nur auf der Übersicht): Du wirst abgemeldet. Vorher fragt die App nach, ob du das wirklich willst.
 
+## Tastenkürzel in der Windows-App
+
+In der Windows-App kommst du mit der Tastatur schneller ans Ziel:
+
+- **Strg+1** bis **Strg+4**: Übersicht, Gruppenstunde, Links und Lager.
+- **Alt+Pfeil links**: eine Seite zurück.
+- **F1**: zeigt alle Tastenkürzel.
+- **Alt** (kurz drücken): oben erscheint eine Menüleiste. Dort öffnest du Bereiche, die Webseiten der Jubla (zum Beispiel eCamp3), das Handbuch, den Datenschutz und das Feedback direkt. Unter **Hilfe** findest du ausserdem **Version prüfen** (die App sucht nach einer neuen Version) und **Über die JUBL(A)PP** (Kurzbeschreibung, Version und Neuerungen). Mit **Esc** oder nochmals **Alt** verschwindet die Menüleiste wieder.
+
+Im Menü **Gehe zu** steht neben jedem Bereich das passende Kürzel.
+
 ## Formulare ausfüllen
 
 - Fehlt eine Angabe, zeigt dir die App, was noch fehlt, und schickt nichts ab. Freiwillige Felder kannst du leer lassen.

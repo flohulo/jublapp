@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1725,6 +1726,84 @@ void main() {
       expect(find.text('Notfall & Krise'), findsOneWidget);
       // Sprachwahl nur einmal (in der Seitenleiste).
       expect(find.text('DE'), findsOneWidget);
+    });
+
+    testWidgets('Windows-App: Tastenkürzel wechseln den Bereich und zeigen Hilfe', (
+      tester,
+    ) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+      try {
+        final env = TestEnv();
+        await env.pumpApp(
+          tester,
+          initialLocation: Routes.overview,
+          size: const Size(1280, 900),
+        );
+        await settle(tester);
+
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+        await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+        await settle(tester);
+        expect(find.text('Notfall & Krise'), findsOneWidget);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+        await settle(tester);
+        expect(find.byKey(const Key('shortcuts-dialog')), findsOneWidget);
+        expect(find.text('Strg+2'), findsOneWidget);
+        await tester.tap(find.text('Schliessen'));
+        await settle(tester);
+
+        // Alt allein blendet die Menüleiste ein und wieder aus.
+        expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await settle(tester);
+        expect(find.byKey(const Key('app-menu-bar')), findsOneWidget);
+        expect(find.text('Gehe zu'), findsOneWidget);
+        // Die Seitenleiste hat keinen Tastenkürzel-Eintrag mehr; das Alt-Menü
+        // bietet Version prüfen und Über.
+        expect(find.text('Tastenkürzel'), findsNothing);
+        await tester.tap(find.text('Hilfe'));
+        await settle(tester);
+        await tester.tap(find.text('Version prüfen'));
+        await settle(tester);
+        expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await settle(tester);
+        await tester.tap(find.text('Hilfe'));
+        await settle(tester);
+        await tester.tap(find.text('Über die JUBL(A)PP'));
+        await settle(tester);
+        expect(find.byKey(const Key('about-dialog')), findsOneWidget);
+        expect(find.text('Eine App der Jubla Wald/ZH'), findsOneWidget);
+        await tester.tap(find.text('Schliessen'));
+        await settle(tester);
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+        await settle(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await settle(tester);
+        expect(find.byKey(const Key('app-menu-bar')), findsNothing);
+      } finally {
+        debugDefaultTargetPlatformOverride = null;
+      }
+    });
+
+    testWidgets('Browser: keine Tastenkürzel in der Seitenleiste', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(
+        tester,
+        initialLocation: Routes.overview,
+        size: const Size(1280, 900),
+      );
+      await settle(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.f1);
+      await settle(tester);
+      expect(find.byKey(const Key('shortcuts-dialog')), findsNothing);
     });
 
     testWidgets('schmales Fenster hat keine Seitenleiste', (tester) async {

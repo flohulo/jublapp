@@ -42,6 +42,10 @@ flutter build windows --release
 
 Die `AppId` im Skript nicht ändern: Sie sorgt dafür, dass neue Versionen die alte Installation ersetzen. Die früheren GitHub-Secrets `WINDOWS_CERT_BASE64` und `WINDOWS_CERT_PASSWORD` werden nicht mehr gebraucht. Soll die Warnung verschwinden, muss der Installer mit einem Zertifikat einer öffentlichen Zertifizierungsstelle oder mit Azure Trusted Signing signiert werden.
 
+## Tastenkürzel der Windows-App
+
+`app/lib/widgets/desktop_shortcuts.dart` hängt Tastenkürzel an die Computer-Ansicht (`PageScaffold`): Strg+1 bis Strg+4 (Bereiche der Seitenleiste), Alt+Pfeil links (zurück), F1 (Übersicht). Ein kurzer Druck auf Alt blendet die Menüleiste `app/lib/widgets/app_menu_bar.dart` (Material `MenuBar`) ein, Esc oder nochmals Alt blendet sie aus; die Web-Adressen dort stehen doppelt in `links_screen.dart` und müssen zusammen geändert werden. Sie sind nur aktiv, wenn `!kIsWeb` und die Plattform Windows ist, damit sie im Browser nicht mit den Browser-Kürzeln kollidieren. Die Seitenleiste zeigt weder Kürzel-Eintrag noch Tooltips; die Kürzel stehen nur im Menü „Gehe zu“ und im Dialog (F1). Das Menü „Hilfe“ enthält „Version prüfen“ (`UpdateService.checkNow`, Ergebnis als Snackbar) und „Über die JUBL(A)PP“ (Version, Build, Link zum Changelog). Neue Kürzel dort in `DesktopShortcuts`, im `ShortcutsDialog` und (Texte) unter `shortcuts.*` und `menu.*` in allen vier Sprachdateien ergänzen.
+
 ## Links aus QR-Codes
 
 Die Schubladen-Codes (`/einkauf?vorlage=<id>`) öffnen auf allen Geräten die Web-App im Browser. Das Herunterladen des QR-Bilds läuft über `lib/services/file_saver*.dart` (Web: Download per Link mit `download`-Attribut über `dart:js_interop`, Windows: Ordner Downloads über `dart:io`, sonst nicht unterstützt). App-Links in die native Android-App (Intent-Filter und `assetlinks.json`) sind nicht eingerichtet.

@@ -12,6 +12,9 @@ class AppUpdate {
   final String version;
 }
 
+/// Ergebnis einer von Hand ausgelösten Versionsprüfung.
+enum UpdateCheckResult { available, upToDate, failed }
+
 /// Prüft beim Start der App, ob eine neuere Version verfügbar ist.
 ///
 /// - Web: Vergleich mit der `version.json`, die der Flutter-Build neben die
@@ -49,6 +52,9 @@ class UpdateService extends ChangeNotifier {
   /// Im Web wird die App neu geladen, sonst die Release-Seite geöffnet.
   bool get reloadsInPlace => _isWeb;
 
+  /// Installierte Version, z. B. `0.15.0`.
+  String get currentVersion => _currentVersion;
+
   /// Prüft einmal pro App-Start.
   Future<void> check() async {
     if (_checked) return;
@@ -61,6 +67,23 @@ class UpdateService extends ChangeNotifier {
       notifyListeners();
     } catch (_) {
       // Bewusst ignoriert, siehe Klassenkommentar.
+    }
+  }
+
+  /// Prüfung von Hand (Menü "Version prüfen"). Anders als [check] läuft sie
+  /// bei jedem Aufruf, meldet Fehler und zeigt auch eine zuvor mit "Später"
+  /// ausgeblendete Version wieder an.
+  Future<UpdateCheckResult> checkNow() async {
+    _checked = true;
+    try {
+      final remote = await _fetchLatestVersion().timeout(_timeout);
+      if (remote == null) return UpdateCheckResult.failed;
+      if (!isNewer(remote, _currentVersion)) return UpdateCheckResult.upToDate;
+      _available = AppUpdate(remote);
+      notifyListeners();
+      return UpdateCheckResult.available;
+    } catch (_) {
+      return UpdateCheckResult.failed;
     }
   }
 

@@ -77,7 +77,7 @@ Telefonnummern und E-Mail-Adressen öffnen sich erst nach deiner Bestätigung in
 
 ### Update-Prüfung
 
-Beim Start prüft die App, ob eine neuere Version verfügbar ist. Im Browser liest sie dazu die Datei `version.json` von unserem eigenen Hosting. In der Android- und Windows-App fragt sie das neueste Release bei GitHub (`api.github.com`) ab. Dabei werden keine Personendaten der App übermittelt; GitHub sieht technisch bedingt die IP-Adresse. Wenn du ein Update mit **Später** wegklickst, merkt sich die App das nur auf deinem Gerät.
+Beim Start prüft die App, ob eine neuere Version verfügbar ist. Im Browser liest sie dazu die Datei `version.json` von unserem eigenen Hosting. In der Android- und Windows-App fragt sie das neueste Release bei GitHub (`api.github.com`) ab. Dabei werden keine Personendaten der App übermittelt; GitHub sieht technisch bedingt die IP-Adresse. Dasselbe geschieht, wenn du in der Windows-App im Alt-Menü **Version prüfen** wählst. Wenn du ein Update mit **Später** wegklickst, merkt sich die App das nur auf deinem Gerät.
 
 ### Auf deinem Gerät gespeichert
 

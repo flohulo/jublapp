@@ -1,6 +1,29 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { parseKids, MAX_REASON } = require("./strike-kids");
+const { parseKids, parseKidList, MAX_REASON } = require("./strike-kids");
+
+test("JSON-Liste: ungültige Einträge fallen weg, Zahlen als Text werden gelesen", () => {
+  const kids = parseKidList(
+    [
+      { name: " Max ", strikes: "2", begruendung: "laut" },
+      { name: 5, strikes: 1 },
+      { name: "Lea", strikes: -1 },
+      null,
+      "Tim",
+      { name: "Zoe", strikes: 3 },
+    ],
+    20,
+  );
+  assert.deepEqual(kids, [
+    { name: "Max", strikes: 2, begruendung: "laut" },
+    { name: "Zoe", strikes: 3, begruendung: "" },
+  ]);
+  assert.deepEqual(parseKidList("kein Array", 20), []);
+  assert.equal(
+    parseKidList(Array.from({ length: 50 }, (_, i) => ({ name: `K${i}`, strikes: 1 })), 20).length,
+    20,
+  );
+});
 
 test("liest Name, Strikes und optionale Begründung", () => {
   const kids = parseKids({

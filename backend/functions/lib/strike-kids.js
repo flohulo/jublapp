@@ -40,4 +40,20 @@ function parseKids(body, maxKids) {
   return kids;
 }
 
-module.exports = { parseKids, MAX_REASON };
+/**
+ * Kinderliste aus einem JSON-Body (`kids: [{ name, strikes, begruendung }]`).
+ * Läuft durch dieselbe Prüfung wie die Formularfelder: nur Text als Name, nur
+ * ganze Strikes über 0, gekürzte Begründung, höchstens maxKids Einträge.
+ */
+function parseKidList(list, maxKids) {
+  const body = {};
+  (Array.isArray(list) ? list : []).slice(0, maxKids).forEach((kid, i) => {
+    const entry = kid && typeof kid === "object" ? kid : {};
+    body[`child_name_${i + 1}`] = entry.name;
+    body[`child_strikes_${i + 1}`] = entry.strikes;
+    body[`child_reason_${i + 1}`] = entry.begruendung;
+  });
+  return parseKids(body, maxKids);
+}
+
+module.exports = { parseKids, parseKidList, MAX_REASON };
