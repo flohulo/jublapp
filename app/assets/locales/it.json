@@ -20,6 +20,8 @@
   "menu.check_update": "Verifica la versione",
   "menu.about": "Informazioni su JUBL(A)PP",
   "menu.changelog": "Mostra le novità",
+  "about.description": "JUBL(A)PP supporta i responsabili durante l'attività: strike, eventi, rapporto, lista della spesa, meteo e campo in un unico posto.",
+  "about.by": "Un'app della Jubla Wald/ZH",
   "update.up_to_date": "Hai la versione più recente ({version}).",
   "update.check_failed": "Impossibile verificare la versione. Controlla la connessione.",
   "login.greeting": "Ciao",

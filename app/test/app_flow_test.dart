@@ -1557,6 +1557,7 @@ void main() {
         await tester.tap(find.text('Über die JUBL(A)PP'));
         await settle(tester);
         expect(find.byKey(const Key('about-dialog')), findsOneWidget);
+        expect(find.text('Eine App der Jubla Wald/ZH'), findsOneWidget);
         await tester.tap(find.text('Schliessen'));
         await settle(tester);
         await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);

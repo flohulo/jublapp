@@ -169,7 +169,8 @@ class _AppMenuBarState extends State<AppMenuBar> {
   static const _ecampUrl = 'https://app.ecamp3.ch/';
 }
 
-/// "Über die JUBL(A)PP": Version, Build und Link zu den Neuerungen.
+/// "Über die JUBL(A)PP": Kurzbeschreibung, Herausgeberin, Version, Build und
+/// Link zu den Neuerungen.
 class _AboutDialog extends StatelessWidget {
   const _AboutDialog();
 
@@ -178,11 +179,22 @@ class _AboutDialog extends StatelessWidget {
     return AlertDialog(
       key: const Key('about-dialog'),
       title: Text(context.t('menu.about')),
-      content: Text(
-        context.t('uebersicht.version', {
-          'version': AppConfig.version,
-          'build': AppConfig.buildNumber,
-        }),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t('about.description')),
+          const SizedBox(height: 12),
+          Text(context.t('about.by')),
+          const SizedBox(height: 12),
+          Text(
+            context.t('uebersicht.version', {
+              'version': AppConfig.version,
+              'build': AppConfig.buildNumber,
+            }),
+            style: const TextStyle(color: Colors.black54),
+          ),
+        ],
       ),
       actions: [
         TextButton(

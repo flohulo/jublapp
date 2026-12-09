@@ -20,6 +20,8 @@
   "menu.check_update": "Version prüfen",
   "menu.about": "Über die JUBL(A)PP",
   "menu.changelog": "Neuerungen anzeigen",
+  "about.description": "Die JUBL(A)PP unterstützt die Leitenden bei der Gruppenstunde: Strikes, Ereignisse, Rapport, Einkaufsliste, Wetter und Lager an einem Ort.",
+  "about.by": "Eine App der Jubla Wald/ZH",
   "update.up_to_date": "Du hast die aktuelle Version {version}.",
   "update.check_failed": "Version konnte nicht geprüft werden. Bitte Verbindung prüfen.",
   "login.greeting": "Grüezi",

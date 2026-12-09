@@ -20,6 +20,8 @@
   "menu.check_update": "Check version",
   "menu.about": "About JUBL(A)PP",
   "menu.changelog": "Show what's new",
+  "about.description": "JUBL(A)PP supports leaders during the group session: strikes, incidents, report, shopping list, weather and camp in one place.",
+  "about.by": "An app by Jubla Wald/ZH",
   "update.up_to_date": "You have the latest version ({version}).",
   "update.check_failed": "Could not check the version. Please check your connection.",
   "login.greeting": "Hello",
