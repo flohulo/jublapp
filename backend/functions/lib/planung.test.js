@@ -72,16 +72,16 @@ test("parseTermin unterscheidet Gruppenstunde und Hinweis", () => {
   });
   assert.deepEqual(parseTermin(rows[3], 4, known), {
     id: 4, datum: "2026-08-28", typ: "gruppenstunde", haupt: "Florian", hilfs: "Michaela",
-    bemerkung: "Vorbereitung Neuzuzügertag", verlauf: "",
+    bemerkung: "Vorbereitung Neuzuzügertag", verlauf: "", ausfall: "",
   });
   assert.equal(parseTermin(rows[4], 5, known).typ, "hinweis");
   // Nur ein bekannter Name in B: Gruppenstunde mit offener Hilfsleitung.
   assert.deepEqual(parseTermin(rows[6], 7, known), {
-    id: 7, datum: "2026-11-13", typ: "gruppenstunde", haupt: "Silvan", hilfs: "", bemerkung: "", verlauf: "",
+    id: 7, datum: "2026-11-13", typ: "gruppenstunde", haupt: "Silvan", hilfs: "", bemerkung: "", verlauf: "", ausfall: "",
   });
   // Leere Zeile mit Datum: beide Stellen offen.
   assert.deepEqual(parseTermin(rows[7], 8, known), {
-    id: 8, datum: "2026-11-20", typ: "gruppenstunde", haupt: "", hilfs: "", bemerkung: "", verlauf: "",
+    id: 8, datum: "2026-11-20", typ: "gruppenstunde", haupt: "", hilfs: "", bemerkung: "", verlauf: "", ausfall: "",
   });
   assert.equal(parseTermin(rows[8], 9, known), null);
   assert.equal(parseTermin(rows[0], 1, known), null);
@@ -101,7 +101,7 @@ function fakeSheetRequest(rows) {
     calls.push([method, path, body]);
     const range = path.split("?")[0];
     if (method === "GET") {
-      const one = /^A(\d+):E\1$/.exec(range);
+      const one = /^A(\d+):[EF]\1$/.exec(range);
       if (one) return { values: [rows[Number(one[1]) - 1] || []] };
       return { values: rows };
     }
@@ -204,6 +204,26 @@ test("setBemerkung ändert Bemerkung und bei Hinweisen den Text", async () => {
   assert.equal(await sheets.setBemerkung(ID, 9, { bemerkung: "x" }, "Anna", "x"), "not_found");
 });
 
+test("Ausfall: setzen, anzeigen, keine Eintragung, aufheben", async () => {
+  const rows = sheetRows();
+  const { sheets } = sheetsFor(rows);
+  assert.equal(await sheets.setAusfall(ID, 4, true, "Anna", "zu wenig Leitende"), "ok");
+  assert.equal(rows[3][5], "zu wenig Leitende");
+  assert.equal(rows[3][4], `${NOW} Anna: Gruppenstunde fällt aus (zu wenig Leitende)`);
+  const termine = await sheets.readTermine(ID, "2026-08-28");
+  assert.equal(termine.find((t) => t.id === 4).ausfall, "zu wenig Leitende");
+  assert.equal(termine.find((t) => t.id === 7).ausfall, "");
+  // Bei einer ausfallenden Gruppenstunde trägt sich niemand ein.
+  assert.equal(await sheets.addEintrag(ID, 4, "haupt", "Neu"), "taken");
+  rows[7][1] = "";
+  assert.equal(await sheets.setAusfall(ID, 8, true, "Anna", "Ferien"), "ok");
+  assert.equal(await sheets.addEintrag(ID, 8, "haupt", "Neu"), "cancelled");
+  assert.equal(await sheets.setAusfall(ID, 4, false, "Anna", "doch genug"), "ok");
+  assert.equal(rows[3][5], "");
+  assert.match(rows[3][4], /Gruppenstunde findet doch statt \(doch genug\)$/);
+  assert.equal(await sheets.setAusfall(ID, 9, true, "Anna", "x"), "not_found");
+});
+
 test("addTermin hängt eine neue Zeile an", async () => {
   const rows = sheetRows();
   const n = rows.length;
@@ -242,6 +262,7 @@ function fakeSheets(overrides = {}) {
     addEintrag: rec("addEintrag", (id, zeile, rolle, name) =>
       zeile === 9 ? "not_found" : name === "Dup" ? "duplicate" : name === "Spät" ? "taken" : "ok"),
     removeEintrag: rec("removeEintrag", (id, zeile) => zeile !== 9),
+    setAusfall: rec("setAusfall", (id, zeile) => (zeile === 9 ? "not_found" : "ok")),
     wechsel: rec("wechsel", (id, zeile, rolle, alt) => (zeile === 9 ? "not_found" : alt === "Alt" ? "changed" : "ok")),
     setBemerkung: rec("setBemerkung", (id, zeile) => (zeile === 9 ? "not_found" : "ok")),
     addTermin: rec("addTermin", () => "ok"),
@@ -381,6 +402,19 @@ test("Bemerkung ändern", async () => {
   assert.equal((await (await post(h, { ...body, titel: " " })).json()).error, "invalid_title");
   assert.equal((await (await post(h, { ...body, bemerkung: "x".repeat(201) })).json()).error, "invalid_note");
   assert.equal((await (await post(h, { ...body, grund: "" })).json()).error, "invalid_reason");
+});
+
+test("Ausfall melden und aufheben", async () => {
+  const sheets = fakeSheets();
+  const h = handler({ sheets });
+  const body = { aktion: "ausfall", zeile: 3, ausfall: true, von: "Ben", grund: "Ferien" };
+  assert.equal((await post(h, body)).status, 200);
+  assert.deepEqual(sheets.calls.at(-1), ["setAusfall", ID, 3, true, "Ben", "Ferien"]);
+  assert.equal((await post(h, { ...body, ausfall: false, grund: "findet statt" })).status, 200);
+  assert.equal((await (await post(h, { ...body, grund: "" })).json()).error, "invalid_reason");
+  assert.equal((await (await post(h, { ...body, von: "" })).json()).error, "invalid_by");
+  assert.equal((await (await post(h, { ...body, ausfall: "ja" })).json()).error, "invalid_id");
+  assert.equal((await post(h, { ...body, zeile: 9 })).status, 404);
 });
 
 test("Termin anlegen", async () => {

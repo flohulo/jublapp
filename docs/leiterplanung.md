@@ -11,6 +11,7 @@ Die Kopfzeile zeigt den Titel **Leiterplanung**. Das **X** führt zurück zur Gr
 - Wochentag und Datum sowie eine Bemerkung, falls eine im Sheet steht (zum Beispiel eine Vorbereitung),
 - ob noch jemand fehlt (roter Rand und Hinweis) oder ob die Gruppenstunde besetzt ist (grüner Rand),
 - die **Hauptleitung** und die **Hilfsleitung**: Ist die Stelle besetzt, steht dort der Name. Sonst gibt es den Knopf **Eintragen**,
+- den Knopf **Fällt aus**, wenn die Gruppenstunde nicht stattfindet,
 - den **Verlauf**: Tippe darauf, dann siehst du, wer wann was geändert hat und warum,
 - oben rechts den **Stift**, mit dem du die Bemerkung änderst.
 
@@ -38,6 +39,13 @@ Tage ohne Gruppenstunde, zum Beispiel Ferien, erscheinen als graue Zeile ohne Kn
 1. Tippe bei der Gruppenstunde auf den **Stift**.
 2. Ändere die Bemerkung, gib deinen Namen und den Grund ein und tippe auf **Speichern**. Bei Tagen ohne Gruppenstunde (zum Beispiel Ferien) kannst du auch den Text ändern.
 
+### Gruppenstunde fällt aus
+
+1. Tippe bei der Gruppenstunde auf **Fällt aus**.
+2. Gib den Grund, zum Beispiel „zu wenig Leitende“, und deinen Namen ein und tippe auf **Fällt aus**.
+
+Die Gruppenstunde bleibt in der Liste, ist aber rot durchgestrichen und zeigt „Fällt aus“ mit dem Grund. Eintragen geht dann nicht mehr. Findet sie doch statt, tippe auf **Findet doch statt**, gib deinen Namen und einen Grund ein.
+
 ### Neuen Termin anlegen
 
 1. Tippe oben auf **Termin hinzufügen**.
@@ -52,7 +60,7 @@ Jede Änderung wird sofort im Sheet gespeichert. Die anderen sehen sie, wenn sie
 
 - Jeder Name kann pro Gruppenstunde nur einmal eingetragen werden.
 - Hat dir jemand die Stelle gerade weggeschnappt, meldet die App es und zeigt den neuen Stand.
-- Austragen, Wechseln und Bemerkung ändern brauchen immer einen Grund. Jede Änderung steht mit Datum, Name und Grund im Verlauf.
+- Austragen, Wechseln, Bemerkung ändern und Ausfall brauchen immer einen Grund. Jede Änderung steht mit Datum, Name und Grund im Verlauf.
 - Das Datum eines Termins lässt sich nicht ändern. Leg bei einem falschen Datum einen neuen Termin an und schreib beim alten eine Bemerkung.
 - Die App merkt sich deinen Namen, solange die Seite offen ist. So trägst du dich schnell für mehrere Gruppenstunden ein.
 - Trage dich nur selbst aus oder sprich dich vorher mit der betroffenen Person ab.

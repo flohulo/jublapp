@@ -41,6 +41,7 @@ class PlanungTermin {
     required this.hilfs,
     required this.bemerkung,
     required this.verlauf,
+    required this.ausfall,
   });
 
   factory PlanungTermin.fromJson(Map<String, dynamic> json) {
@@ -54,6 +55,7 @@ class PlanungTermin {
       hilfs: hinweis ? '' : json['hilfs'] as String,
       bemerkung: json['bemerkung'] as String,
       verlauf: (json['verlauf'] as String?) ?? '',
+      ausfall: (json['ausfall'] as String?) ?? '',
     );
   }
 
@@ -74,8 +76,13 @@ class PlanungTermin {
   /// Änderungsverlauf aus Spalte E des Sheets, eine Zeile je Änderung.
   final String verlauf;
 
+  /// Grund, wenn die Gruppenstunde ausfällt (Spalte F), sonst leer.
+  final String ausfall;
+
   String name(PlanungRolle rolle) =>
       rolle == PlanungRolle.haupt ? haupt : hilfs;
+
+  bool get abgesagt => ausfall.isNotEmpty;
 
   bool get besetzt => haupt.isNotEmpty && hilfs.isNotEmpty;
 }
@@ -210,6 +217,22 @@ class PlanungService {
     'zeile': terminId,
     'bemerkung': bemerkung,
     'titel': ?titel,
+    'von': von,
+    'grund': grund,
+  });
+
+  /// Gruppenstunde fällt aus ([aus] true, [grund] steht auf der Karte) oder
+  /// findet doch statt ([aus] false).
+  Future<void> ausfallSetzen(
+    int semester,
+    int terminId, {
+    required bool aus,
+    required String von,
+    required String grund,
+  }) => _send('POST', _url(semester), {
+    'aktion': 'ausfall',
+    'zeile': terminId,
+    'ausfall': aus,
     'von': von,
     'grund': grund,
   });

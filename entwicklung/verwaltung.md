@@ -38,7 +38,7 @@ Höchstens 200 Codes. Die Liste zeigt hinter der Menge, welche Einstellungen akt
 
 Die Gruppenstunden und eingetragenen Leitenden stehen je Semester in einem eigenen Google Sheet (Aufbau: [Aufbau](aufbau.md#sheet-der-leiterplanung)). Leitende dürfen im laufenden Semester alles ändern (eintragen, austragen, wechseln, Bemerkung ändern, Termin anlegen); jede Änderung steht im Verlauf (Spalte E) des Sheets. Semester hinzufügen und entfernen geht nur in der Verwaltung.
 
-1. Neues Google Sheet für das Semester anlegen: Zeile 1 Überschriften, ab Zeile 2 je Datum eine Zeile mit Datum (A), Hauptleitung (B), Hilfsleitung (C) und Bemerkung (D); Spalte E (Verlauf) füllt die App. Tage ohne Gruppenstunde (Ferien, Anlässe) nur mit Text in B eintragen.
+1. Neues Google Sheet für das Semester anlegen: Zeile 1 Überschriften, ab Zeile 2 je Datum eine Zeile mit Datum (A), Hauptleitung (B), Hilfsleitung (C) und Bemerkung (D); Spalten E (Verlauf) und F (Ausfall) füllt die App. Tage ohne Gruppenstunde (Ferien, Anlässe) nur mit Text in B eintragen.
 2. Das Sheet zum **Bearbeiten** für den Service-Account (`GOOGLE_SERVICE_ACCOUNT_EMAIL`) freigeben. Die Verwaltung zeigt die Adresse an.
 3. Auf **Leiterplanung** fünfmal auf den Titel tippen und anmelden.
 4. **Semester hinzufügen:** Name (z. B. „Frühling 2027“) und Link zum Sheet eingeben. Die App prüft dabei, ob sie das Sheet lesen kann; sonst erscheint „Das Sheet konnte nicht gelesen werden“.

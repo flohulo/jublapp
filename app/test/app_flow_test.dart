@@ -1560,6 +1560,66 @@ void main() {
       expect(find.text('Weihnachtsferien'), findsOneWidget);
     });
 
+    testWidgets('Gruppenstunde fällt aus und findet wieder statt', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      await tapKey(tester, 'planung-ausfall-3');
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Bitte einen Grund angeben.'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'Ferien',
+      );
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      final post = env
+          .where('/api/planung')
+          .where((r) => r.method == 'POST')
+          .last;
+      expect(post.json['aktion'], 'ausfall');
+      expect(post.json['ausfall'], true);
+      expect(post.json['grund'], 'Ferien');
+      // Die Karte bleibt sichtbar, rot durchgestrichen, ohne Eintragen.
+      expect(find.text('Fällt aus: Ferien'), findsOneWidget);
+      expect(find.byKey(const Key('planung-eintragen-3-hilfs')), findsNothing);
+      expect(find.byKey(const Key('planung-ausfall-3')), findsNothing);
+      final datum = tester.widget<Text>(find.text('Sa 05.12.2026'));
+      expect(datum.style?.decoration, TextDecoration.lineThrough);
+      expect(datum.style?.color, isNotNull);
+
+      await tapKey(tester, 'planung-restore-3');
+      await tester.enterText(find.byKey(const Key('planung-field-von')), 'Ben');
+      await tester.enterText(
+        find.byKey(const Key('planung-field-grund')),
+        'doch genug Leitende',
+      );
+      await tester.tap(find.byKey(const Key('planung-form-ok')));
+      await tester.pumpAndSettle();
+      expect(find.text('Fällt aus: Ferien'), findsNothing);
+      expect(find.byKey(const Key('planung-eintragen-3-hilfs')), findsOneWidget);
+    });
+
+    testWidgets('Eintragen bei ausgefallener Gruppenstunde wird gemeldet', (
+      tester,
+    ) async {
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/leiterplanung');
+      env.termine[2]!.firstWhere((t) => t['id'] == 3)['ausfall'] = 'Ferien';
+      await tapKey(tester, 'planung-eintragen-3-hilfs');
+      await tester.enterText(find.byKey(const Key('planung-name')), 'Eva');
+      await tester.tap(find.byKey(const Key('planung-name-ok')));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('Diese Gruppenstunde fällt aus'),
+        findsOneWidget,
+      );
+      expect(find.text('Fällt aus: Ferien'), findsOneWidget);
+    });
+
     testWidgets('neuen Termin anlegen', (tester) async {
       final env = TestEnv();
       await env.pumpApp(tester, initialLocation: '/leiterplanung');
