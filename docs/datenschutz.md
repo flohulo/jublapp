@@ -69,7 +69,7 @@ Für die Schubladen-Codes (QR-Code oder NFC-Kleber) speichert der Server nur Art
 
 ### Leiterplanung
 
-Die Leiterplanung liest die Termine (Datum, Bemerkung) und die **Namen der eingetragenen Haupt- und Hilfsleitungen** aus einem Google Sheet pro Semester. Wenn du dich einträgst oder austrägst, ändert die App dieses Sheet. In der Datenbank bei Netlify (Netlify DB) liegen nur Name und Link der Semester. Alle angemeldeten Leitenden sehen die Planung; das Sheet selbst sehen nur die Personen, denen es freigegeben ist.
+Die Leiterplanung liest die Termine (Datum, Bemerkung) und die **Namen der eingetragenen Haupt- und Hilfsleitungen** aus einem Google Sheet pro Semester. Wenn du dich einträgst, austrägst, die Leitung wechselst, eine Bemerkung änderst oder einen Termin anlegst, ändert die App dieses Sheet und hält im Verlauf Zeitpunkt, deinen Namen und den Grund fest. In der Datenbank bei Netlify (Netlify DB) liegen nur Name und Link der Semester. Alle angemeldeten Leitenden sehen die Planung; das Sheet selbst sehen nur die Personen, denen es freigegeben ist.
 
 ### Links
 
