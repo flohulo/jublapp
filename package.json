@@ -10,14 +10,14 @@
     "test": "npm run test:backend && cd app && flutter analyze && flutter test"
   },
   "dependencies": {
-    "@netlify/blobs": "11.1.12",
-    "@netlify/database": "2.0.4",
-    "@netlify/functions": "6.1.2",
+    "@netlify/blobs": "11.1.15",
+    "@netlify/database": "2.0.6",
+    "@netlify/functions": "6.2.0",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",
-    "nodemailer": "10.6.2"
+    "nodemailer": "10.6.11"
   },
   "devDependencies": {
-    "netlify-cli": "27.22.0"
+    "netlify-cli": "27.33.0"
   }
 }
