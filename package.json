@@ -12,7 +12,7 @@
   "dependencies": {
     "@netlify/blobs": "11.1.15",
     "@netlify/database": "2.0.6",
-    "@netlify/functions": "6.2.0",
+    "@netlify/functions": "7.1.1",
     "jspdf": "4.2.1",
     "jspdf-autotable": "5.0.9",
     "nodemailer": "10.6.11"
