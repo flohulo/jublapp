@@ -64,6 +64,17 @@ Es zählen nur Kommentare von Inhaber:in, Mitgliedern und Mitarbeitenden, und nu
 
 Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (nur Fast-Forward). Neue Funktionen sind im Web also erst mit dem Release live; einen dringenden Fix gibt es nur über einen Release. Renovate aktualisiert npm, pub und die GitHub Actions; kleine Updates alle 2 Wochen montags. Fremde Actions (nicht `actions/*`) sind auf einen Commit festgesetzt, die Version steht als Kommentar dahinter.
 
+## Funktionen im Test
+
+Eine Funktion im Test ist nur in den Web-Testversionen sichtbar, in der Produktion und in den Apps für Android und Windows nicht. Derzeit im Test: **Meldung** (`/praesident`).
+
+- **Sichtbar:** Deploy-Vorschau pro PR und `main--jubla-wald-reporting.netlify.app`. Lokal und in Builds von GitHub Actions nur mit `--dart-define=TEST_FUNKTIONEN=true`.
+- **Schalter:** `AppConfig.testFunctions`; `scripts/build-web.sh` setzt ihn anhand von `CONTEXT` (Netlify).
+- **Ausgeblendet** sind Karte, Route (führt zur Gruppenstunde), der Verweis im Hinweis bei Ereignis melden und die Seite im Anwender-Handbuch.
+- **Achtung:** Netlify Forms gilt für die ganze Site. Testmeldungen landen im selben Eingang wie echte; schreib deshalb „Test“ in den Betreff.
+- **Wieder freigeben:** Bedingungen auf `testFunctions` entfernen und die Seite im Anwender-Handbuch aus dem Git-Verlauf zurückholen (`docs/praesident.md`, `mkdocs.yml`, `docs/index.md`, `docs/funktionen.md`, `docs/erste-schritte.md`, README).
+- Bereits installierte ältere Apps zeigen die Funktion, bis sie aktualisiert werden.
+
 ## Pull Requests und Release
 
 - Branch und PR, nie direkt auf `main`. Commits und PR-Titel nach Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `i18n:` …), Text auf Deutsch.

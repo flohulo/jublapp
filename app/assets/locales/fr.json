@@ -95,6 +95,7 @@
   "rapport.error_unknown": "Erreur inconnue",
   "ereignis.title": "Signaler un événement",
   "ereignis.hint": "Pour les accidents, blessures, conflits et dégâts matériels. Le déroulement de l'heure de groupe se note dans le rapport. Pour tout le reste, envoie un message.",
+  "ereignis.hint_ohne_meldung": "Pour les accidents, blessures, conflits et dégâts matériels. Le déroulement de l'heure de groupe se note dans le rapport.",
   "ereignis.label_date": "Date/Heure",
   "ereignis.label_reporter_name": "Nom du/de la déclarant·e",
   "ereignis.label_reporter_name_placeholder": "Prénom Nom",

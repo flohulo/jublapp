@@ -6,7 +6,6 @@ Hier siehst du alle Funktionen auf einen Blick. Tippe auf eine Anleitung, um Sch
 
 - **Ereignis melden:** bei Unfällen, Verletzungen, Konflikten und Sachschäden.
 - **Rapport:** nach jeder Gruppenstunde, um festzuhalten, wer geleitet hat, wie viele Kinder da waren und was ihr gemacht habt.
-- **Meldung:** für alles andere, zum Beispiel ein Anliegen, eine Frage oder ein Hinweis. Auf Wunsch auch anonym.
 
 Ist in der Gruppenstunde etwas passiert, schreibst du den Rapport und meldest das Ereignis zusätzlich.
 
@@ -18,7 +17,6 @@ Ist in der Gruppenstunde etwas passiert, schreibst du den Rapport und meldest da
 | Ereignis melden | Unfälle, Konflikte und Schäden festhalten | [Ereignis melden](ereignis.md) |
 | Rapport | Aufschreiben, wie die Gruppenstunde war | [Rapport](rapport.md) |
 | Leiterplanung | Sehen, wer welche Gruppenstunde leitet, und dich eintragen | [Leiterplanung](leiterplanung.md) |
-| Meldung | Eine allgemeine Meldung schicken, auch anonym | [Meldung](praesident.md) |
 | Einkaufsliste | Gemeinsam aufschreiben, was eingekauft werden muss | [Einkaufsliste](einkauf.md) |
 | Wetter | Das Wetter für die Gruppenstunde ansehen | [Wetter](wetter.md) |
 

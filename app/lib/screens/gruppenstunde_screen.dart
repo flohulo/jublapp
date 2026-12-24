@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 
+import '../config.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../widgets/menu_widgets.dart';
@@ -38,11 +39,12 @@ class GruppenstundeScreen extends StatelessWidget {
             label: context.t('gruppenstunde.card_planung'),
             onTap: () => context.push(Routes.planung),
           ),
-          MenuCard(
-            icon: FontAwesomeIcons.envelope,
-            label: context.t('gruppenstunde.card_praesident'),
-            onTap: () => context.push(Routes.praesident),
-          ),
+          if (AppConfig.testFunctions)
+            MenuCard(
+              icon: FontAwesomeIcons.envelope,
+              label: context.t('gruppenstunde.card_praesident'),
+              onTap: () => context.push(Routes.praesident),
+            ),
           MenuCard(
             icon: FontAwesomeIcons.cartShopping,
             label: context.t('gruppenstunde.card_einkauf'),

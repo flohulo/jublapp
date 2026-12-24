@@ -95,6 +95,7 @@
   "rapport.error_unknown": "Unknown error",
   "ereignis.title": "Report incident",
   "ereignis.hint": "For accidents, injuries, conflicts and damage. How the group meeting went goes in the report. Send everything else as a message.",
+  "ereignis.hint_ohne_meldung": "For accidents, injuries, conflicts and damage. How the group meeting went goes in the report.",
   "ereignis.label_date": "Date/Time",
   "ereignis.label_reporter_name": "Reporter name",
   "ereignis.label_reporter_name_placeholder": "Firstname Lastname",
