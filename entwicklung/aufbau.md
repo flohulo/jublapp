@@ -116,4 +116,4 @@ Ereignis (`ereignis`, bis zu zehn Fotos), Meldung (`praesident`) und Feedback (`
 
 - **Open-Meteo** für die Wetterprognose, direkt aus der App, feste Koordinaten (`AppConfig.weatherLat/Lon`).
 - **GlitchTip** für Fehlerberichte der Release-Builds (`error_reporter.dart`), ohne Formularinhalte.
-- **GitHub Releases** für den Update-Hinweis der nativen Apps; im Web vergleicht die App mit `version.json`.
+- **GitHub Releases** im öffentlichen Repository `jublapp-downloads` für Downloads und den Update-Hinweis der nativen Apps; im Web vergleicht die App mit `version.json`.

@@ -364,7 +364,7 @@ class TestEnv {
       case '/v1/forecast':
         if (weatherFails) return http.Response('nope', 500);
         return http.Response(jsonEncode(sampleWeather), 200, headers: json);
-      case '/repos/flohulo/jublapp/releases/latest':
+      case '/repos/flohulo/jublapp-downloads/releases/latest':
         return http.Response(
           jsonEncode({'tag_name': latestReleaseTag}),
           200,

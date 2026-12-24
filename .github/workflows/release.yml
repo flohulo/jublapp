@@ -128,3 +128,34 @@ jobs:
           else
             gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f ref=refs/heads/production -f sha="$sha"
           fi
+
+      # Das Code-Repository ist privat. Die Leitenden und die Update-Prüfung der
+      # Apps holen die Dateien deshalb aus einem öffentlichen Repository, das nur
+      # Releases enthält. Steht bewusst am Schluss: Scheitert der Schritt, ist die
+      # Web-App trotzdem live, und der Job lässt sich neu starten.
+      - name: Downloads im öffentlichen Repository veröffentlichen
+        env:
+          GH_TOKEN: ${{ secrets.DOWNLOADS_TOKEN }}
+          DOWNLOADS_REPO: ${{ github.repository }}-downloads
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret DOWNLOADS_TOKEN fehlt (siehe entwicklung/arbeitsablauf.md)."
+            exit 1
+          fi
+          # Links ins private Repository wären für die Leitenden tot: Verweise auf
+          # PRs und Commits entfernen, bei den übrigen nur den Text behalten.
+          sed -E \
+            -e 's/ ?\(\[[^]]*\]\([^)]*\)\)//g' \
+            -e "s#\[([^]]*)\]\(https://github\.com/$GITHUB_REPOSITORY/[^)]*\)#\1#g" \
+            notes.md > downloads-notes.md
+          if ! gh release view "$TAG" --repo "$DOWNLOADS_REPO" > /dev/null 2>&1; then
+            gh release create "$TAG" --repo "$DOWNLOADS_REPO" --draft --title "$TAG" --notes-file downloads-notes.md
+          fi
+          gh release upload "$TAG" \
+            artifacts/android-apk/JUBLAPP-*.apk \
+            artifacts/windows-exe/JUBLAPP-windows.zip \
+            artifacts/windows-installer/JUBLAPP-Setup.exe \
+            artifacts/web/JUBLAPP-web.zip \
+            --clobber --repo "$DOWNLOADS_REPO"
+          gh release edit "$TAG" --draft=false --latest --repo "$DOWNLOADS_REPO"

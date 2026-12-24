@@ -38,15 +38,16 @@ class AppConfig {
   /// Datenschutzerklärung (Seite im Handbuch).
   static String get privacyUrl => '${handbookUrl}datenschutz/';
 
-  /// Changelog (von release-please gepflegt).
+  /// Neuerungen je Version. Liegt wie die Downloads im öffentlichen Repository
+  /// jublapp-downloads, weil das Code-Repository privat ist.
   static const String changelogUrl =
-      'https://github.com/flohulo/jublapp/blob/main/CHANGELOG.md';
+      'https://github.com/flohulo/jublapp-downloads/releases';
 
   /// Neuestes Release (APK und Windows-ZIP hängen daran).
   static const String latestReleaseUrl =
-      'https://github.com/flohulo/jublapp/releases/latest';
+      'https://github.com/flohulo/jublapp-downloads/releases/latest';
   static const String latestReleaseApiUrl =
-      'https://api.github.com/repos/flohulo/jublapp/releases/latest';
+      'https://api.github.com/repos/flohulo/jublapp-downloads/releases/latest';
 
   /// Wetter-Standort (Wald/ZH).
   static const double weatherLat = 47.2753;

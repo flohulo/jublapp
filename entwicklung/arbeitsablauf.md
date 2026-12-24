@@ -67,8 +67,23 @@ Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (n
 
 - Branch und PR, nie direkt auf `main`. Commits und PR-Titel nach Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `i18n:` …), Text auf Deutsch.
 - Die Version steht nur in `package.json`. `node update-version.js` (oder `npm run build`) überträgt sie nach `app/pubspec.yaml` und `app/lib/version.dart`. Von Hand ändern musst du sie nicht: release-please erledigt das im Release-PR.
-- Release: Nach dem Merge auf `main` legt release-please einen Release-PR an. Mergen löst Build und Veröffentlichung aus (APK, EXE-ZIP, Installer, Web-ZIP am GitHub-Release).
-- Update-Hinweis in der App: Web vergleicht mit `version.json`, Android und Windows mit dem neuesten GitHub-Release. Das Banner erscheint erst bei höherer Versionsnummer, also nach dem Release-PR.
+- Release: Nach dem Merge auf `main` legt release-please einen Release-PR an. Mergen löst Build und Veröffentlichung aus (APK, EXE-ZIP, Installer, Web-ZIP am GitHub-Release). Die Dateien kommen zusätzlich ins öffentliche Download-Repository (siehe unten).
+- Update-Hinweis in der App: Web vergleicht mit `version.json`, Android und Windows mit dem neuesten Release im Download-Repository. Das Banner erscheint erst bei höherer Versionsnummer, also nach dem Release-PR.
+
+## Download-Repository
+
+Dieses Repository ist für den privaten Betrieb ausgelegt. APKs, Windows-Installer und ZIPs liegen deshalb zusätzlich als Release im öffentlichen Repository [`flohulo/jublapp-downloads`](https://github.com/flohulo/jublapp-downloads/releases), das sonst nur eine README enthält. Von dort laden die Leitenden die App, dort prüfen Android und Windows auf Updates, und dorthin führt "Neuerungen anzeigen".
+
+Einmalig einrichten:
+
+1. Öffentliches Repository `flohulo/jublapp-downloads` anlegen, mit README (ohne ersten Commit kann GitHub keinen Release anlegen).
+2. Unter GitHub Settings -> Developer settings ein Fine-grained Token erstellen, nur für dieses Repository, mit "Contents: Read and write".
+3. Das Token in diesem Repository als Actions-Secret `DOWNLOADS_TOKEN` speichern. Läuft es ab, scheitert der letzte Schritt des Release: Token erneuern und den Job neu starten.
+
+Vor dem Umstellen auf privat:
+
+- Einen Release über das Download-Repository veröffentlichen und die installierten Apps darauf aktualisieren. Ältere Versionen suchen Updates noch hier und finden danach keine mehr.
+- Im Gratis-Konto gelten für private Repositories 2000 Actions-Minuten pro Monat (Windows zählt doppelt), und Schutzregeln für `main` werden nicht durchgesetzt.
 
 ## Typische Stolpersteine
 

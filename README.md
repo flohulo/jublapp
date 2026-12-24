@@ -21,7 +21,7 @@ Die JUBL(A)PP unterstützt Leitende der Jubla Wald ZH im Scharalltag: Strikes er
 | --- | --- | --- |
 | **Web-App** | [jubla-wald-reporting.netlify.app](https://jubla-wald-reporting.netlify.app) | Alle Leitenden, aktueller Release |
 | **Vorschau** | [main--jubla-wald-reporting.netlify.app](https://main--jubla-wald-reporting.netlify.app) | Zum Testen: neuester Stand, noch nicht freigegeben, kann Fehler enthalten |
-| **Android und Windows** | [Neuester Release](https://github.com/flohulo/jublapp/releases/latest) | APK für Android, Installer für Windows |
+| **Android und Windows** | [Neuester Release](https://github.com/flohulo/jublapp-downloads/releases/latest) | APK für Android, Installer für Windows |
 | **Handbuch** | [Handbuch öffnen](https://jubla-wald-reporting.netlify.app/handbuch/) | Schritt-für-Schritt-Anleitungen |
 
 **So kommst du rein:** Öffne die App und gib den PIN der Schar ein. Den PIN bekommst du von der Scharleitung. Die Anmeldung gilt 3 Tage, danach fragt die App wieder nach dem PIN.

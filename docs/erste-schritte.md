@@ -30,14 +30,14 @@ Du kannst die JUBL(A)PP einfach im Browser benutzen. Wenn du sie lieber wie eine
 
 ### Android-App
 
-1. Öffne die [Download-Seite](https://github.com/flohulo/jublapp/releases/latest) auf deinem Handy.
+1. Öffne die [Download-Seite](https://github.com/flohulo/jublapp-downloads/releases/latest) auf deinem Handy.
 2. Lade die Datei `JUBLAPP-arm64-v8a.apk` herunter.
 3. Öffne die heruntergeladene Datei. Fragt das Handy, ob du Apps aus dieser Quelle installieren willst, erlaube es.
 4. Tippe auf **Installieren** und danach auf **Öffnen**.
 
 ### Windows-App
 
-1. Öffne die [Download-Seite](https://github.com/flohulo/jublapp/releases/latest) am Computer und lade `JUBLAPP-Setup.exe` herunter.
+1. Öffne die [Download-Seite](https://github.com/flohulo/jublapp-downloads/releases/latest) am Computer und lade `JUBLAPP-Setup.exe` herunter.
 2. Doppelklicke auf die Datei. Warnt Windows vor einer unbekannten App, klicke auf **Weitere Informationen** und dann auf **Trotzdem ausführen**.
 3. Folge den Schritten des Installationsprogramms. Danach findest du JUBL(A)PP im Startmenü.
 
