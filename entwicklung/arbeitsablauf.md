@@ -42,6 +42,7 @@ Der Hook `.claude/hooks/pre-push-check.sh` führt das für Claude-Pushes aus und
 | `app-build.yml` | Release, von Hand | Baut Android (APK), Windows (EXE, Installer) und Web (ZIP) |
 | `pr-build.yml` | Kommentar im Pull Request | Baut auf Zuruf, siehe unten |
 | `release.yml` | Push auf `main` | release-please: Release-PR, danach Build und Veröffentlichung |
+| `cleanup-artifacts.yml` | von Hand | Löscht alle Build-Dateien unter Actions |
 
 Apps werden nie automatisch bei Pull Requests gebaut. Auf Zuruf kommentierst du im PR:
 
@@ -78,7 +79,7 @@ Einmalig einrichten:
 
 1. Öffentliches Repository `flohulo/jublapp-downloads` anlegen, mit README (ohne ersten Commit kann GitHub keinen Release anlegen).
 2. Unter GitHub Settings -> Developer settings ein Fine-grained Token erstellen, nur für dieses Repository, mit "Contents: Read and write".
-3. Das Token in diesem Repository als Actions-Secret `DOWNLOADS_TOKEN` speichern. Läuft es ab, scheitert der letzte Schritt des Release: Token erneuern und den Job neu starten.
+3. Das Token in diesem Repository als Actions-Secret `DOWNLOADS_TOKEN` speichern. Läuft es ab, scheitert der letzte Schritt des Release: Token erneuern und den Job innert 7 Tagen neu starten.
 
 Vor dem Umstellen auf privat:
 
@@ -87,7 +88,7 @@ Vor dem Umstellen auf privat:
 
 ## Typische Stolpersteine
 
-- **`android`-Build scheitert am Upload:** „Artifact storage quota has been hit“. Alte Artefakte unter Settings -> Actions löschen und den Job neu starten.
+- **`android`-Build scheitert am Upload:** „Artifact storage quota has been hit“. Actions -> "Artefakte aufräumen" -> Run workflow, danach den Job neu starten. Nach einem erfolgreichen Release löscht der Workflow seine Build-Dateien selbst. Der Zähler bei GitHub sinkt erst verzögert.
 - **Deploy scheitert mit „out of order“:** Eine Migration hat eine kleinere Nummer als eine bereits angewendete, siehe [Aufbau](aufbau.md#datenbank-netlify-db).
 - **Neuer Form-Eingang kommt nicht an:** Felder in `web-extras/forms.html` müssen exakt zu den Feldern der App passen. Benachrichtigungen unter Netlify -> Forms -> Notifications einrichten.
 - **Login nicht möglich (503):** `PIN` oder `SESSION_SECRET` fehlt.

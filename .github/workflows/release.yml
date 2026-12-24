@@ -88,6 +88,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -159,3 +160,15 @@ jobs:
             artifacts/web/JUBLAPP-web.zip \
             --clobber --repo "$DOWNLOADS_REPO"
           gh release edit "$TAG" --draft=false --latest --repo "$DOWNLOADS_REPO"
+
+      # Die Dateien hängen jetzt an den Releases. Die Zwischendateien würden sonst
+      # den Artefakt-Speicher füllen. Scheitert vorher ein Schritt, bleiben sie
+      # liegen, damit sich der Job neu starten lässt.
+      - name: Build-Artefakte löschen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ids=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?per_page=100" --jq '.artifacts[].id')
+          for id in $ids; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+          done
