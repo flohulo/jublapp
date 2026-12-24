@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Release-PR erstellen oder aktualisieren
         id: release
-        uses: googleapis/release-please-action@v5
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           config-file: .release-please-config.json
@@ -94,6 +94,7 @@ jobs:
         with:
           sparse-checkout: .github/release-notes-footer.md
           sparse-checkout-cone-mode: false
+          persist-credentials: false
 
       - uses: actions/download-artifact@v8
         with:
