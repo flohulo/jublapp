@@ -112,6 +112,12 @@ Ereignis (`ereignis`, bis zu zehn Fotos), Meldung (`praesident`) und Feedback (`
 - **Admin (Netlify Identity):** Die App holt per `/.netlify/identity/token` ein JWT (nur im Speicher, etwa eine Stunde gültig) und sendet es als `Authorization: Bearer`. Die Functions prüfen es gegen `/.netlify/identity/user` (`identityUser` in `lib/lager-function.mjs`).
 - **Deep Links:** Ohne Sitzung leitet der Router auf `/?from=<Seite mit Query>` um; nach dem Login geht es zurück (`Routes.returnTarget` lässt nur bekannte Pfade zu). Ausnahme Schubladen-Codes: Ohne Sitzung leitet der Router `/einkauf?vorlage=<id>` auf die öffentliche Seite `/schublade?vorlage=<id>` (`ScanScreen`) um. Erlaubt der Code das Hinzufügen ohne Anmeldung, fragt sie nach und zeigt nur eine Bestätigung; sonst geht es zum PIN und danach zurück zum Code. Angemeldete landen auf `/einkauf` mit der gleichen Rückfrage. Weil die Links fortlaufende Nummern enthalten, können Codes ohne Anmeldung durch Ausprobieren gefunden werden (bewusst so entschieden; betroffen ist nur das Hinzufügen der angelegten Artikel).
 
+## Content-Security-Policy
+
+Die Web-App auf Netlify erlaubt kein Inline-JavaScript. Die Richtlinie steht in `netlify.toml` als Header für `/` und `/index.html` (beide gleich halten). `scripts/add-csp-meta.js` setzt sie beim Web-Build zusätzlich als Meta-Tag in `dist/index.html`, damit sie für alle Adressen der App gilt. `flutter run` läuft ohne diese Richtlinie.
+
+Neue fremde Adressen (API, Einbettung, Schrift) dort ergänzen und mit `npm run dev` testen. Für `/*` gilt nur die kurze CSP, weil das Handbuch Inline-Skripte braucht.
+
 ## Weitere Dienste
 
 - **Open-Meteo** für die Wetterprognose, direkt aus der App, feste Koordinaten (`AppConfig.weatherLat/Lon`).

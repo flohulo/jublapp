@@ -54,9 +54,8 @@
   path = "/handbuch/*"
 
 # Sicherheits-Header für alle Antworten (die spezifischeren Cache-Regeln unten
-# kommen dazu). Die CSP enthält bewusst nur Direktiven, die die Flutter-Web-App
-# nicht berühren; ein script-src/connect-src/frame-src braucht einen Test mit
-# einem echten Build.
+# kommen dazu). Die CSP hier enthält nur Direktiven, die auch zum Handbuch
+# passen; die strengere CSP der App steht weiter unten.
 [[headers]]
   for = "/*"
   [headers.values]
@@ -66,6 +65,20 @@
     Strict-Transport-Security = "max-age=31536000"
     Permissions-Policy = "payment=(), usb=()"
     Content-Security-Policy = "frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+
+# Strengere CSP der App (kein Inline-JavaScript). Neue fremde Adressen hier
+# eintragen: scripts/add-csp-meta.js übernimmt den Header für "/" beim Build als
+# Meta-Tag in index.html und deckt so alle App-Adressen ab. Nicht für "/*": Das
+# Handbuch braucht Inline-Skripte.
+[[headers]]
+  for = "/"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' blob: data: https://api.open-meteo.com https://app.glitchtip.com https://api.github.com https://fonts.gstatic.com; frame-src https://padlet.com https://*.padlet.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
+
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' blob: data: https://api.open-meteo.com https://app.glitchtip.com https://api.github.com https://fonts.gstatic.com; frame-src https://padlet.com https://*.padlet.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'"
 
 [[headers]]
   for = "/sw.js"

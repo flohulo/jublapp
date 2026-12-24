@@ -18,6 +18,7 @@ node update-version.js
 rm -rf dist
 mkdir -p dist
 cp -R app/build/web/. dist/
+node scripts/add-csp-meta.js
 # Netlify erkennt die Formulare (Ereignis, Feedback) an dieser Datei.
 cp web-extras/forms.html dist/forms.html
 # Zwischenseite für Netlify-Identity-Links (Passwort setzen).
