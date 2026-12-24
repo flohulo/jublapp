@@ -6,23 +6,23 @@
   "changelog-sections": [
     {
       "type": "feat",
-      "section": "Features"
+      "section": "Neu"
     },
     {
       "type": "fix",
-      "section": "Bug Fixes"
+      "section": "Behoben"
     },
     {
       "type": "perf",
-      "section": "Performance Improvements"
+      "section": "Schneller"
     },
     {
       "type": "revert",
-      "section": "Reverts"
+      "section": "Zurückgenommen"
     },
     {
       "type": "i18n",
-      "section": "Languages"
+      "section": "Übersetzungen"
     },
     {
       "type": "docs",
