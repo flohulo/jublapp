@@ -1,0 +1,29 @@
+name: Artefakte aufräumen
+
+# Löscht alle Build-Dateien unter Actions, damit der Artefakt-Speicher nicht
+# vollläuft. Die Dateien an den Releases bleiben erhalten. Nur von Hand, und nicht
+# starten, während ein Build oder Release läuft.
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  cleanup:
+    name: Alle Artefakte löschen
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Artefakte löschen
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Zuerst alle IDs sammeln: Löschen während des Blätterns überspringt Einträge.
+          ids=$(gh api --paginate "repos/$GITHUB_REPOSITORY/actions/artifacts?per_page=100" --jq '.artifacts[].id')
+          count=0
+          for id in $ids; do
+            gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"
+            count=$((count + 1))
+          done
+          echo "$count Artefakte gelöscht."
