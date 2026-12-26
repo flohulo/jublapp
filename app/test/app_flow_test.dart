@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:jublapp/config.dart';
 import 'package:jublapp/i18n/i18n.dart';
 import 'package:jublapp/router.dart';
 import 'package:jublapp/screens/strike_screen.dart';
@@ -54,6 +55,10 @@ Future<void> tapSave(WidgetTester tester) async {
 }
 
 void main() {
+  // Die Funktionen im Test sind hier sichtbar, damit sie geprüft bleiben.
+  setUp(() => AppConfig.testFunctions = true);
+  tearDown(() => AppConfig.testFunctions = false);
+
   group('Routing', () {
     test('alte PWA-Adressen werden auf Routen abgebildet', () {
       expect(Routes.normalize('/pages/ereignis'), Routes.ereignis);
@@ -378,6 +383,33 @@ void main() {
       await tapSave(tester);
       await tester.pumpAndSettle();
       expect(find.text('Fehler beim Speichern: Boom'), findsOneWidget);
+    });
+  });
+
+  group('Meldung im Test', () {
+    testWidgets('ist ohne Testschalter ausgeblendet', (tester) async {
+      AppConfig.testFunctions = false;
+      final env = TestEnv();
+      await env.pumpApp(tester, initialLocation: '/praesident');
+      expect(find.byKey(const Key('praesident-subject')), findsNothing);
+      expect(find.text('Rapport'), findsOneWidget);
+      expect(find.text('Meldung'), findsNothing);
+
+      await env.pumpApp(tester, initialLocation: '/ereignis');
+      expect(find.textContaining('als Meldung'), findsNothing);
+    });
+  });
+
+  group('Leiterplanung im Test', () {
+    testWidgets('ist ohne Testschalter ausgeblendet', (tester) async {
+      AppConfig.testFunctions = false;
+      final env = TestEnv();
+      for (final route in ['/leiterplanung', '/leiterplanung/verwalten']) {
+        await env.pumpApp(tester, initialLocation: route);
+        expect(find.text('Rapport'), findsOneWidget, reason: route);
+        expect(find.text('Leiterplanung'), findsNothing, reason: route);
+      }
+      expect(env.where('/api/planung'), isEmpty);
     });
   });
 
