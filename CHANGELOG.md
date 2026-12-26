@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.2](https://github.com/flohulo/jublapp/compare/jublapp-v0.16.1...jublapp-v0.16.2) (2026-12-26)
+
+
+### Behoben
+
+* neue version auf android im browser des telefons herunterladen ([#128](https://github.com/flohulo/jublapp/issues/128)) ([7fc9b0b](https://github.com/flohulo/jublapp/commit/7fc9b0b00e2c7a1ed24e6425885c3ce952e4eb14))
+
 ## [0.16.1](https://github.com/flohulo/jublapp/compare/jublapp-v0.16.0...jublapp-v0.16.1) (2026-12-26)
 
 
