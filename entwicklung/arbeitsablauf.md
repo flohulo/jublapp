@@ -62,7 +62,7 @@ Es zählen nur Kommentare von Inhaber:in, Mitgliedern und Mitarbeitenden, und nu
 | [main--jubla-wald-reporting.netlify.app](https://main--jubla-wald-reporting.netlify.app) | neuester Stand von `main` |
 | [jubla-wald-reporting.netlify.app](https://jubla-wald-reporting.netlify.app) | Produktion, Branch `production` |
 
-Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (nur Fast-Forward). Neue Funktionen sind im Web also erst mit dem Release live; einen dringenden Fix gibt es nur über einen Release. Renovate aktualisiert npm und pub alle 2 Wochen montags.
+Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (nur Fast-Forward). Neue Funktionen sind im Web also erst mit dem Release live; einen dringenden Fix gibt es nur über einen Release. Renovate aktualisiert npm, pub und die GitHub Actions; kleine Updates alle 2 Wochen montags. Fremde Actions (nicht `actions/*`) sind auf einen Commit festgesetzt, die Version steht als Kommentar dahinter.
 
 ## Pull Requests und Release
 

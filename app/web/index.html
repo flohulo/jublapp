@@ -58,11 +58,7 @@
     das Token im Fragment der Startseite. Die App kennt es nicht, daher geht es
     zur Seite passwort.html, die das Identity-Widget enthält.
   -->
-  <script>
-    if (/^#(recovery|invite|confirmation|email_change)_token=/.test(location.hash)) {
-      location.replace('/passwort.html' + location.hash);
-    }
-  </script>
+  <script src="identity_redirect.js"></script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>
