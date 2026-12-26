@@ -161,7 +161,7 @@ jobs:
             heading != "" && /^\* / { print heading; print "" }
             { heading = ""; print }
           ' > downloads-notes.md
-          if! gh release view "$TAG" --repo "$DOWNLOADS_REPO" > /dev/null 2>&1; then
+          if ! gh release view "$TAG" --repo "$DOWNLOADS_REPO" > /dev/null 2>&1; then
             gh release create "$TAG" --repo "$DOWNLOADS_REPO" --draft --title "$TAG" --notes-file downloads-notes.md
           fi
           gh release upload "$TAG" \
