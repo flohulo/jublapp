@@ -122,4 +122,4 @@ Neue fremde Adressen (API, Einbettung, Schrift) dort ergänzen und mit `npm run 
 
 - **Open-Meteo** für die Wetterprognose, direkt aus der App, feste Koordinaten (`AppConfig.weatherLat/Lon`).
 - **GlitchTip** für Fehlerberichte der Release-Builds (`error_reporter.dart`), ohne Formularinhalte.
-- **GitHub Releases** im öffentlichen Repository `jublapp-downloads` für Downloads und den Update-Hinweis der nativen Apps; im Web vergleicht die App mit `version.json`.
+- **GitHub Releases** im öffentlichen Repository `jublapp-downloads` für Downloads und den Update-Hinweis der nativen Apps; im Web vergleicht die App mit `version.json`. Auf Android öffnet die App Webseiten in der eingebauten Webansicht (`WebViewScreen`); diese kann nichts herunterladen, darum gehen Adressen von `jublapp-downloads` in den Browser des Geräts (`AppConfig.opensInBrowser`).

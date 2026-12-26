@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../config.dart';
 import '../screens/web_view_screen.dart';
 import 'api_client.dart';
 
@@ -32,7 +33,8 @@ class DefaultUrlOpener implements UrlOpener {
       final navigator = navigatorKey?.currentState;
       if (_inAppSupported &&
           navigator != null &&
-          (uri.isScheme('https') || uri.isScheme('http'))) {
+          (uri.isScheme('https') || uri.isScheme('http')) &&
+          !AppConfig.opensInBrowser(uri)) {
         navigator.push<void>(
           MaterialPageRoute(builder: (_) => WebViewScreen(uri: uri)),
         );
