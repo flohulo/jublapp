@@ -68,7 +68,7 @@ Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (n
 
 - Branch und PR, nie direkt auf `main`. Commits und PR-Titel nach Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `i18n:` …), Text auf Deutsch.
 - Die Version steht nur in `package.json`. `node update-version.js` (oder `npm run build`) überträgt sie nach `app/pubspec.yaml` und `app/lib/version.dart`. Von Hand ändern musst du sie nicht: release-please erledigt das im Release-PR.
-- Release: Nach dem Merge auf `main` legt release-please einen Release-PR an. Mergen löst Build und Veröffentlichung aus (APK, EXE-ZIP, Installer, Web-ZIP am GitHub-Release). Die Dateien kommen zusätzlich ins öffentliche Download-Repository (siehe unten).
+- Release: Nach dem Merge auf `main` legt release-please einen Release-PR an. Mergen löst Build und Veröffentlichung aus (APK, EXE-ZIP, Installer, Web-ZIP am GitHub-Release). Die Dateien kommen zusätzlich ins öffentliche Download-Repository (siehe unten). Die Überschriften im Changelog kommen aus `.release-please-config.json`; die Notizen im Download-Repository lassen Paket-Updates (`deps`) weg.
 - Update-Hinweis in der App: Web vergleicht mit `version.json`, Android und Windows mit dem neuesten Release im Download-Repository. Das Banner erscheint erst bei höherer Versionsnummer, also nach dem Release-PR.
 
 ## Download-Repository
