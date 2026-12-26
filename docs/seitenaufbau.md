@@ -53,7 +53,7 @@ Ist das Fenster breit genug, zeigt die App links eine rote Seitenleiste mit den 
 Gibt es eine neue Version der App, erscheint unten ein Hinweis:
 
 - **Im Browser** tippst du auf **Neu laden**.
-- **In der Android- oder Windows-App** tippst du auf **Herunterladen** und installierst die neue Version wie beim ersten Mal.
+- **In der Android- oder Windows-App** tippst du auf **Herunterladen**. Auf dem Handy öffnet sich dafür der Browser. Lade die neue Version dort herunter und installiere sie wie beim ersten Mal.
 
 Mit **Später** blendest du den Hinweis aus. Unten auf der **Übersicht** steht in Grau, welche Version du hast, zum Beispiel _Version 0.15.0 (Build 1500)_. Nenne sie, wenn du einen Fehler meldest.
 

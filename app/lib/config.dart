@@ -49,6 +49,12 @@ class AppConfig {
   static const String latestReleaseApiUrl =
       'https://api.github.com/repos/flohulo/jublapp-downloads/releases/latest';
 
+  /// Seiten mit Downloads gehören in den Browser des Geräts: Die eingebaute
+  /// Webansicht der Android-App kann keine Dateien herunterladen.
+  static bool opensInBrowser(Uri uri) =>
+      uri.host == 'github.com' &&
+      uri.path.startsWith('/flohulo/jublapp-downloads');
+
   /// Wetter-Standort (Wald/ZH).
   static const double weatherLat = 47.2753;
   static const double weatherLon = 8.9168;

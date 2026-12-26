@@ -137,6 +137,14 @@ void main() {
     });
   });
 
+  test('nur die Download-Seiten öffnen im Browser des Geräts', () {
+    bool inBrowser(String url) => AppConfig.opensInBrowser(Uri.parse(url));
+    expect(inBrowser(AppConfig.latestReleaseUrl), isTrue);
+    expect(inBrowser(AppConfig.changelogUrl), isTrue);
+    expect(inBrowser(AppConfig.privacyUrl), isFalse);
+    expect(inBrowser('https://github.com/flohulo'), isFalse);
+  });
+
   group('Update-Banner', () {
     testWidgets('ohne Update kein Banner', (tester) async {
       await TestEnv().pumpApp(tester);

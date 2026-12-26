@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../config.dart';
 import '../i18n/i18n.dart';
 import '../theme.dart';
 import '../widgets/page_scaffold.dart';
@@ -9,7 +10,8 @@ import '../widgets/page_scaffold.dart';
 /// Zeigt eine Webseite innerhalb der App (nur Android/iOS).
 ///
 /// Zurück geht zuerst im Verlauf der Seite, danach schliesst die Seite.
-/// Links mit anderen Schemata (tel, mailto …) öffnen extern.
+/// Links mit anderen Schemata (tel, mailto …) und Download-Seiten öffnen
+/// extern.
 class WebViewScreen extends StatefulWidget {
   const WebViewScreen({super.key, required this.uri});
 
@@ -35,7 +37,9 @@ class _WebViewScreenState extends State<WebViewScreen> {
           onProgress: (value) => _progress.value = value,
           onNavigationRequest: (request) {
             final uri = Uri.tryParse(request.url);
-            if (uri == null || uri.isScheme('http') || uri.isScheme('https')) {
+            if (uri == null ||
+                ((uri.isScheme('http') || uri.isScheme('https')) &&
+                    !AppConfig.opensInBrowser(uri))) {
               return NavigationDecision.navigate;
             }
             launchUrl(uri, mode: LaunchMode.externalApplication).ignore();
