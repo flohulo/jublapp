@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.16.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.15.0...jublapp-v0.16.0) (2026-12-26)
+
+
+### Neu
+
+* leiterplanung für gruppenstunden ([#101](https://github.com/flohulo/jublapp/issues/101)) ([1014c5b](https://github.com/flohulo/jublapp/commit/1014c5bb48c709ae284a1c50d4a36f5eebb080b4))
+* leiterplanung im laufenden semester bearbeiten und ausfall melden ([#114](https://github.com/flohulo/jublapp/issues/114)) ([67309e2](https://github.com/flohulo/jublapp/commit/67309e262e1bd36c631eb45ed24544898a796e88))
+* leiterplanung passt zum echten sheet mit haupt- und hilfsleitung ([#113](https://github.com/flohulo/jublapp/issues/113)) ([fb0165d](https://github.com/flohulo/jublapp/commit/fb0165d9f295f26274b10d44e54b392169f76c8c))
+* meldung und leiterplanung vorerst nur in den testversionen zeigen ([#123](https://github.com/flohulo/jublapp/issues/123)) ([532d5fa](https://github.com/flohulo/jublapp/commit/532d5fa228da8213476c48aa826d66eb6ee468e9))
+* tastenkürzel und alt-menüleiste für die windows-app ergänzen ([#110](https://github.com/flohulo/jublapp/issues/110)) ([0335121](https://github.com/flohulo/jublapp/commit/03351211abf0eecc4b0c5e81ff97c489e929b42c))
+
+
+### Behoben
+
+* **deps:** update all non-major dependencies ([#116](https://github.com/flohulo/jublapp/issues/116)) ([2a209cb](https://github.com/flohulo/jublapp/commit/2a209cb9c4ce0f3329fba76df9c10a9ff0f9bbba))
+* **deps:** update dependency @netlify/functions to v7 ([#115](https://github.com/flohulo/jublapp/issues/115)) ([80ea443](https://github.com/flohulo/jublapp/commit/80ea443611f8de40ddd42fa74b85e88f60e48abf))
+* **deps:** update dependency nodemailer to v11 ([#117](https://github.com/flohulo/jublapp/issues/117)) ([1776946](https://github.com/flohulo/jublapp/commit/1776946836f63d4c7a35cdd877a46f63e4ee7dd9))
+* downloads und update-prüfung auf öffentliches download-repository umstellen ([533c592](https://github.com/flohulo/jublapp/commit/533c59291626c827b78ae9b35475b28752154d4a))
+* verwundbare pakete aktualisieren und skript der passwortseite absichern ([#121](https://github.com/flohulo/jublapp/issues/121)) ([6a5c562](https://github.com/flohulo/jublapp/commit/6a5c562cb990cca38023ad2efe4fbf7c55cac362))
+
 ## [0.15.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.14.0...jublapp-v0.15.0) (2026-12-01)
 
 
