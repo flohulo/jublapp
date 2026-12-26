@@ -62,7 +62,18 @@ Es zählen nur Kommentare von Inhaber:in, Mitgliedern und Mitarbeitenden, und nu
 | [main--jubla-wald-reporting.netlify.app](https://main--jubla-wald-reporting.netlify.app) | neuester Stand von `main` |
 | [jubla-wald-reporting.netlify.app](https://jubla-wald-reporting.netlify.app) | Produktion, Branch `production` |
 
-Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (nur Fast-Forward). Neue Funktionen sind im Web also erst mit dem Release live; einen dringenden Fix gibt es nur über einen Release. Renovate aktualisiert npm und pub alle 2 Wochen montags.
+Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (nur Fast-Forward). Neue Funktionen sind im Web also erst mit dem Release live; einen dringenden Fix gibt es nur über einen Release. Renovate aktualisiert npm, pub und die GitHub Actions; kleine Updates alle 2 Wochen montags. Fremde Actions (nicht `actions/*`) sind auf einen Commit festgesetzt, die Version steht als Kommentar dahinter.
+
+## Funktionen im Test
+
+Eine Funktion im Test ist nur in den Web-Testversionen sichtbar, in der Produktion und in den Apps für Android und Windows nicht. Derzeit im Test: **Meldung** (`/praesident`) und **Leiterplanung** (`/leiterplanung`, samt Verwaltung).
+
+- **Sichtbar:** Deploy-Vorschau pro PR und `main--jubla-wald-reporting.netlify.app`. Lokal und in Builds von GitHub Actions nur mit `--dart-define=TEST_FUNKTIONEN=true`.
+- **Schalter:** `AppConfig.testFunctions`; `scripts/build-web.sh` setzt ihn anhand von `CONTEXT` (Netlify).
+- **Ausgeblendet** sind Karte, Route (führt zur Gruppenstunde), der Verweis im Hinweis bei Ereignis melden und die Seiten im Anwender-Handbuch. Die API `/api/planung` bleibt erreichbar.
+- **Achtung:** Netlify Forms gilt für die ganze Site. Testmeldungen landen im selben Eingang wie echte; schreib deshalb „Test“ in den Betreff. Die Leiterplanung ändert das Google Sheet, das beim Semester hinterlegt ist; teste mit einer Kopie.
+- **Wieder freigeben:** Bedingungen auf `testFunctions` entfernen und die Seiten im Anwender-Handbuch aus dem Git-Verlauf zurückholen (`docs/praesident.md`, `docs/leiterplanung.md`, `docs/seitenaufbau.md`, `mkdocs.yml`, `docs/index.md`, `docs/funktionen.md`, `docs/erste-schritte.md`, README).
+- Bereits installierte ältere Apps zeigen die Meldung, bis sie aktualisiert werden. Die Leiterplanung war noch in keinem Release.
 
 ## Pull Requests und Release
 

@@ -5,6 +5,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../config.dart';
 import '../i18n/i18n.dart';
 import '../router.dart';
 import '../services/api_client.dart';
@@ -290,7 +291,11 @@ class _EreignisScreenState extends State<EreignisScreen> {
       ),
       body: FormColumn(
         children: [
-          FormHint(context.t('ereignis.hint'), key: const Key('ereignis-hint')),
+          FormHint(context.t(
+                    AppConfig.testFunctions
+                        ? 'ereignis.hint'
+                        : 'ereignis.hint_ohne_meldung',
+                  ), key: const Key('ereignis-hint')),
           FormGroup(
             label: context.t('ereignis.label_date'),
             child: JublaTextField(

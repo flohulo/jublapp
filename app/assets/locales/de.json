@@ -95,6 +95,7 @@
   "rapport.error_unknown": "Unbekannter Fehler",
   "ereignis.title": "Ereignis melden",
   "ereignis.hint": "Für Unfälle, Verletzungen, Konflikte und Sachschäden. Wie die Gruppenstunde war, hältst du im Rapport fest. Alles andere schickst du als Meldung.",
+  "ereignis.hint_ohne_meldung": "Für Unfälle, Verletzungen, Konflikte und Sachschäden. Wie die Gruppenstunde war, hältst du im Rapport fest.",
   "ereignis.label_date": "Datum/Zeit",
   "ereignis.label_reporter_name": "Name Melder:in",
   "ereignis.label_reporter_name_placeholder": "Vorname Nachname",

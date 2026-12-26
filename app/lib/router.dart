@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 
+import 'config.dart';
 import 'screens/einkauf_admin_screen.dart';
 import 'screens/einkauf_screen.dart';
 import 'screens/ereignis_screen.dart';
@@ -164,13 +165,19 @@ GoRouter createRouter(
       GoRoute(path: Routes.ereignis, builder: (_, _) => const EreignisScreen()),
       GoRoute(
         path: Routes.praesident,
+        redirect: (_, _) => AppConfig.testFunctions ? null : Routes.groupHour,
         builder: (_, _) => const PraesidentdentScreen(),
       ),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
       GoRoute(path: Routes.rapport, builder: (_, _) => const RapportScreen()),
-      GoRoute(path: Routes.planung, builder: (_, _) => const PlanungScreen()),
+      GoRoute(
+        path: Routes.planung,
+        redirect: (_, _) => AppConfig.testFunctions ? null : Routes.groupHour,
+        builder: (_, _) => const PlanungScreen(),
+      ),
       GoRoute(
         path: Routes.planungAdmin,
+        redirect: (_, _) => AppConfig.testFunctions ? null : Routes.groupHour,
         builder: (_, _) => const PlanungAdminScreen(),
       ),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),
