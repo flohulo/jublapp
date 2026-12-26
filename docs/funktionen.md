@@ -16,7 +16,6 @@ Ist in der Gruppenstunde etwas passiert, schreibst du den Rapport und meldest da
 | Strike | Strikes für mehrere Kinder erfassen | [Strike](strike.md) |
 | Ereignis melden | Unfälle, Konflikte und Schäden festhalten | [Ereignis melden](ereignis.md) |
 | Rapport | Aufschreiben, wie die Gruppenstunde war | [Rapport](rapport.md) |
-| Leiterplanung | Sehen, wer welche Gruppenstunde leitet, und dich eintragen | [Leiterplanung](leiterplanung.md) |
 | Einkaufsliste | Gemeinsam aufschreiben, was eingekauft werden muss | [Einkaufsliste](einkauf.md) |
 | Wetter | Das Wetter für die Gruppenstunde ansehen | [Wetter](wetter.md) |
 

@@ -400,6 +400,19 @@ void main() {
     });
   });
 
+  group('Leiterplanung im Test', () {
+    testWidgets('ist ohne Testschalter ausgeblendet', (tester) async {
+      AppConfig.testFunctions = false;
+      final env = TestEnv();
+      for (final route in ['/leiterplanung', '/leiterplanung/verwalten']) {
+        await env.pumpApp(tester, initialLocation: route);
+        expect(find.text('Rapport'), findsOneWidget, reason: route);
+        expect(find.text('Leiterplanung'), findsNothing, reason: route);
+      }
+      expect(env.where('/api/planung'), isEmpty);
+    });
+  });
+
   group('Hinweise in den Formularen', () {
     testWidgets('Ereignis, Rapport und Meldung zeigen zuoberst, wofür sie sind', (
       tester,

@@ -170,9 +170,14 @@ GoRouter createRouter(
       ),
       GoRoute(path: Routes.weather, builder: (_, _) => const WeatherScreen()),
       GoRoute(path: Routes.rapport, builder: (_, _) => const RapportScreen()),
-      GoRoute(path: Routes.planung, builder: (_, _) => const PlanungScreen()),
+      GoRoute(
+        path: Routes.planung,
+        redirect: (_, _) => AppConfig.testFunctions ? null : Routes.groupHour,
+        builder: (_, _) => const PlanungScreen(),
+      ),
       GoRoute(
         path: Routes.planungAdmin,
+        redirect: (_, _) => AppConfig.testFunctions ? null : Routes.groupHour,
         builder: (_, _) => const PlanungAdminScreen(),
       ),
       GoRoute(path: Routes.success, builder: (_, _) => const SuccessScreen()),

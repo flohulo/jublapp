@@ -59,7 +59,7 @@ class AppConfig {
   static const String glitchtipKey = '6844209f01aa45e6b55f510ebd812e41';
   static const String environment = kReleaseMode ? 'production' : 'development';
 
-  /// Zeigt Funktionen, die noch im Test sind (derzeit: Meldung). Nur die
+  /// Zeigt Funktionen, die noch im Test sind (Meldung, Leiterplanung). Nur die
   /// Web-Testversionen setzen den Wert beim Build (scripts/build-web.sh).
   /// Nicht `const`, damit die Tests beide Fälle prüfen können.
   static bool testFunctions = const bool.fromEnvironment('TEST_FUNKTIONEN');

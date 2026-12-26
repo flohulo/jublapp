@@ -24,10 +24,6 @@ Willkommen! Hier findest du kurze Anleitungen für alles, was du in der Gruppens
 
     Festhalten, wie die Gruppenstunde war.
 
-- **[Leiterplanung](leiterplanung.md)**
-
-    Sehen, wer welche Gruppenstunde leitet, und dich eintragen.
-
 - **[Einkaufsliste](einkauf.md)**
 
     Gemeinsam aufschreiben, was eingekauft werden muss.

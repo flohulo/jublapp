@@ -37,7 +37,6 @@ Die Web-App kannst du auf dem Handy auch zum Startbildschirm hinzuf체gen. Dann �
 | **Strike** | Strikes f체r mehrere Kinder erfassen |
 | **Ereignis melden** | Unf채lle, Konflikte und Sachsch채den dokumentieren |
 | **Rapport** | Die Gruppenstunde dokumentieren, landet im Monats-PDF der Scharleitung |
-| **Leiterplanung** | Einfache Einsatzplanung f체r die Gruppenstunden |
 | **Einkaufsliste** | Gemeinsame Liste; Artikel auch per QR-Code an der Schublade hinzuf체gen |
 | **Wetter** | Wetter und Prognose f체r die Gruppenstunde |
 
