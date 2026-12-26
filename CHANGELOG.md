@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/flohulo/jublapp/compare/jublapp-v0.16.0...jublapp-v0.16.1) (2026-12-26)
+
+
+### Behoben
+
+* downloads der neuen version werden wieder veröffentlicht ([#125](https://github.com/flohulo/jublapp/issues/125)) ([26377ec](https://github.com/flohulo/jublapp/commit/26377ec05cb5bb6f05b8e86423ec4b0e77c21315))
+
 ## [0.16.0](https://github.com/flohulo/jublapp/compare/jublapp-v0.15.0...jublapp-v0.16.0) (2026-12-26)
 
 
