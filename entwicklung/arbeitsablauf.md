@@ -66,20 +66,20 @@ Der Release-Workflow setzt `production` bei jedem Release auf den Release-Tag (n
 
 ## Funktionen im Test
 
-Eine Funktion im Test ist nur in den Web-Testversionen sichtbar, in der Produktion und in den Apps für Android und Windows nicht. Derzeit im Test: **Meldung** (`/praesident`).
+Eine Funktion im Test ist nur in den Web-Testversionen sichtbar, in der Produktion und in den Apps für Android und Windows nicht. Derzeit im Test: **Meldung** (`/praesident`) und **Leiterplanung** (`/leiterplanung`, samt Verwaltung).
 
 - **Sichtbar:** Deploy-Vorschau pro PR und `main--jubla-wald-reporting.netlify.app`. Lokal und in Builds von GitHub Actions nur mit `--dart-define=TEST_FUNKTIONEN=true`.
 - **Schalter:** `AppConfig.testFunctions`; `scripts/build-web.sh` setzt ihn anhand von `CONTEXT` (Netlify).
-- **Ausgeblendet** sind Karte, Route (führt zur Gruppenstunde), der Verweis im Hinweis bei Ereignis melden und die Seite im Anwender-Handbuch.
-- **Achtung:** Netlify Forms gilt für die ganze Site. Testmeldungen landen im selben Eingang wie echte; schreib deshalb „Test“ in den Betreff.
-- **Wieder freigeben:** Bedingungen auf `testFunctions` entfernen und die Seite im Anwender-Handbuch aus dem Git-Verlauf zurückholen (`docs/praesident.md`, `mkdocs.yml`, `docs/index.md`, `docs/funktionen.md`, `docs/erste-schritte.md`, README).
-- Bereits installierte ältere Apps zeigen die Funktion, bis sie aktualisiert werden.
+- **Ausgeblendet** sind Karte, Route (führt zur Gruppenstunde), der Verweis im Hinweis bei Ereignis melden und die Seiten im Anwender-Handbuch. Die API `/api/planung` bleibt erreichbar.
+- **Achtung:** Netlify Forms gilt für die ganze Site. Testmeldungen landen im selben Eingang wie echte; schreib deshalb „Test“ in den Betreff. Die Leiterplanung ändert das Google Sheet, das beim Semester hinterlegt ist; teste mit einer Kopie.
+- **Wieder freigeben:** Bedingungen auf `testFunctions` entfernen und die Seiten im Anwender-Handbuch aus dem Git-Verlauf zurückholen (`docs/praesident.md`, `docs/leiterplanung.md`, `docs/seitenaufbau.md`, `mkdocs.yml`, `docs/index.md`, `docs/funktionen.md`, `docs/erste-schritte.md`, README).
+- Bereits installierte ältere Apps zeigen die Meldung, bis sie aktualisiert werden. Die Leiterplanung war noch in keinem Release.
 
 ## Pull Requests und Release
 
 - Branch und PR, nie direkt auf `main`. Commits und PR-Titel nach Conventional Commits (`feat:`, `fix:`, `docs:`, `ci:`, `i18n:` …), Text auf Deutsch.
 - Die Version steht nur in `package.json`. `node update-version.js` (oder `npm run build`) überträgt sie nach `app/pubspec.yaml` und `app/lib/version.dart`. Von Hand ändern musst du sie nicht: release-please erledigt das im Release-PR.
-- Release: Nach dem Merge auf `main` legt release-please einen Release-PR an. Mergen löst Build und Veröffentlichung aus (APK, EXE-ZIP, Installer, Web-ZIP am GitHub-Release). Die Dateien kommen zusätzlich ins öffentliche Download-Repository (siehe unten).
+- Release: Nach dem Merge auf `main` legt release-please einen Release-PR an. Mergen löst Build und Veröffentlichung aus (APK, EXE-ZIP, Installer, Web-ZIP am GitHub-Release). Die Dateien kommen zusätzlich ins öffentliche Download-Repository (siehe unten). Die Überschriften im Changelog kommen aus `.release-please-config.json`; die Notizen im Download-Repository lassen Paket-Updates (`deps`) weg.
 - Update-Hinweis in der App: Web vergleicht mit `version.json`, Android und Windows mit dem neuesten Release im Download-Repository. Das Banner erscheint erst bei höherer Versionsnummer, also nach dem Release-PR.
 
 ## Download-Repository
