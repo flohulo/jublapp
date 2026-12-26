@@ -5,7 +5,7 @@
 ## Voraussetzungen
 
 - Node.js 22, npm
-- [Flutter](https://docs.flutter.dev/get-started/install) 3.47.9 (stable)
+- [Flutter](https://docs.flutter.dev/get-started/install) 3.50.4 (stable)
 - [Netlify CLI](https://docs.netlify.com/cli/get-started/) (kommt als Dev-Abhängigkeit mit `npm install`)
 - Python 3 mit `pip` (nur fürs Anwender-Handbuch)
 

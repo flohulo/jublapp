@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/flohulo/jublapp/actions/workflows/ci.yml/badge.svg)](https://github.com/flohulo/jublapp/actions/workflows/ci.yml)
 [![Netlify Status](https://api.netlify.com/api/v1/badges/5f437261-5c16-4d69-87a1-6d7bb4cb87f6/deploy-status)](https://app.netlify.com/projects/jubla-wald-reporting/deploys)
-![Flutter](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)
+![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)
 ![Plattformen](https://img.shields.io/badge/Web%20%C2%B7%20Android%20%C2%B7%20Windows-eine%20Codebasis-4c9a2a)
 ![Sprachen](https://img.shields.io/badge/Sprachen-DE%20%C2%B7%20FR%20%C2%B7%20IT%20%C2%B7%20EN-blue)
 [![Lizenz: AGPL-3.0](https://img.shields.io/badge/Lizenz-AGPL--3.0-lightgrey)](LICENSE)
@@ -59,7 +59,7 @@ Die App gibt es auf Deutsch, Französisch, Italienisch und Englisch. Die Sprache
 
 Alles Technische steht im **[Entwickler-Handbuch](entwicklung/README.md)**: Einrichten, Aufbau mit API-Endpunkten, Datenbank und Google Sheet, Arbeitsablauf mit CI, Deploys und Release, App-Builds sowie Verwaltung und Betrieb (Admin-Anmeldung, Lager, Schubladen-Codes und Leiterplanung, PIN). Das Handbuch für die Leitenden in [`docs/`](docs/index.md) bleibt bewusst ohne Technik.
 
-Schnellstart (Node.js 22, [Flutter](https://docs.flutter.dev/get-started/install) 3.47.9):
+Schnellstart (Node.js 22, [Flutter](https://docs.flutter.dev/get-started/install) 3.50.4):
 
 ```bash
 npm install

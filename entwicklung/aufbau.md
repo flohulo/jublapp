@@ -17,6 +17,8 @@ flowchart LR
 
 Eine Codebasis für Web, Android und Windows (`app/`). Plattformspezifisches nur, wo es nicht anders geht (Cookie-Handling in `api_client.dart`, Kamera in `platform_services.dart`, Einbetten in `embedded_page*.dart`).
 
+Die Oberfläche verwendet Material aus dem Paket `material_ui`: `package:material_ui/material_ui.dart` importieren, nicht das veraltete `package:flutter/material.dart`.
+
 ## Projektstruktur
 
 | Pfad | Inhalt |
