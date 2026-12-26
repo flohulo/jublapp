@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -51,11 +50,7 @@ class _JublaAppState extends State<JublaApp> {
       theme: AppTheme.light,
       locale: i18n.locale,
       supportedLocales: [for (final code in I18n.supported) Locale(code)],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       routerConfig: _router,
       builder: (context, child) => UpdateBannerHost(child: child),
     );

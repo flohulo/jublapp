@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Farben und Masse der PWA (assets/css/main.css) 1:1 übernommen.
 class AppColors {
