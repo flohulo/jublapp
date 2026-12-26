@@ -90,7 +90,7 @@ Einmalig einrichten:
 
 1. Öffentliches Repository `flohulo/jublapp-downloads` anlegen, mit README (ohne ersten Commit kann GitHub keinen Release anlegen).
 2. Unter GitHub Settings -> Developer settings ein Fine-grained Token erstellen, nur für dieses Repository, mit "Contents: Read and write".
-3. Das Token in diesem Repository als Actions-Secret `DOWNLOADS_TOKEN` speichern. Läuft es ab, scheitert der letzte Schritt des Release: Token erneuern und den Job innert 7 Tagen neu starten.
+3. Das Token in diesem Repository als Actions-Secret `DOWNLOADS_TOKEN` speichern. Läuft es ab, scheitert der letzte Schritt des Release: Token erneuern und den Job neu starten, solange die Build-Dateien des Laufs noch vorhanden sind. Der Workflow verlangt dafür 7 Tage, beim Release 0.16.0 waren sie aber nur einen Tag gültig. Sind sie verfallen, lädst du die Dateien aus dem GitHub-Release dieses Repositorys herunter und veröffentlichst sie im Download-Repository von Hand als Release mit demselben Tag.
 
 Vor dem Umstellen auf privat:
 
